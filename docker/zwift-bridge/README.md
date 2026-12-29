@@ -7,7 +7,7 @@ tiles, menus, settings and + / - buttons as the Windows and macOS apps.
 
 1. In Unraid, install the **Compose Manager** plugin, add a stack named `zwift-bridge` and paste
    [docker-compose.yml](docker-compose.yml) into it. Set your time zone, and another `WEB_PORT` if 6080 is taken.
-2. Press **Compose Up**. The first start builds the app, which takes a while (roughly 15 to 40 minutes).
+2. Press **Compose Up**. The first start builds the app, which takes roughly 5 to 20 minutes.
 3. Open `http://<server address>:6080`.
 
 To update to the newest code, use **Update Stack** with a rebuild, or run `docker compose build --pull` and then
