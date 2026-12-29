@@ -44,7 +44,10 @@ class FtmsTreadmillControlTest : public ::testing::Test {
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("FtmsTreadmillControl")};
     ControlPointTestTreadmill treadmill;
     CharacteristicWriteProcessor2AD9 processor{1, 0, &treadmill, nullptr};
-    void SetUp() override { settings.activate(); }
+    void SetUp() override {
+        settings.qsettings.clear(); // a previous run leaves its values on disk
+        settings.activate();
+    }
 };
 } // namespace
 
