@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Zwift Bridge</title>
+    <link rel="icon" href="/icons/speed.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <button id="menu-button" class="icon-button" aria-label="Menu" aria-expanded="false">☰</button>
+        <h1 id="title">Zwift Bridge</h1>
+        <button id="run-chip" hidden></button>
+        <button id="edit-button" class="icon-button" aria-label="Edit tiles" title="Edit tiles">✎</button>
+    </header>
+    <div id="offline" role="alert" hidden>Not connected to the app. The buttons work again once it is back. Use the treadmill's own controls until then.</div>
+    <nav id="menu" aria-label="Menu" hidden></nav>
+    <div id="menu-shade" hidden></div>
+    <main id="page"></main>
+    <div id="toasts" role="status" aria-live="polite"></div>
+    <div id="questions"></div>
+    <script src="app.js"></script>
+    <script src="pages.js"></script>
+</body>
+</html>

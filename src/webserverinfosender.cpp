@@ -1,4 +1,5 @@
 #include "webserverinfosender.h"
+#include "webui.h"
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -130,6 +131,61 @@ void WebServerInfoSender::innerStop() {
     reply2Req.clear();
 }
 
+// The built-in web server with the page of the Docker version on it (WebUi)
+bool WebServerInfoSender::webInterface() const {
+    return WebUi::port() > 0 && templateId == QStringLiteral("inner_QZWS");
+}
+
+void WebServerInfoSender::initWebInterface() {
+    folders << QStringLiteral(":/icons/icons");
+    httpServer->route(QStringLiteral("/"), []() {
+        QHttpServerResponse response(QHttpServerResponse::StatusCode::Found);
+        response.setHeader("Location", "/webui/index.html");
+        return response;
+    });
+    // GET tells the page whether it has to ask for the password; POST with the password gives the cookie
+    httpServer->route(QStringLiteral("/login"), [this](const QHttpServerRequest &request) {
+        const bool post = request.method() == QHttpServerRequest::Method::Post;
+        bool ok = signedIn(request.value("Cookie"));
+        if (post && !ok) {
+            // guessing gets one try a second
+            const bool wait = lastWrongPassword.isValid() && lastWrongPassword.elapsed() < 1000;
+            ok = !wait && WebUi::passwordMatches(request.body());
+            if (!ok)
+                lastWrongPassword.start();
+        }
+        QHttpServerResponse response("text/plain", ok ? "ok" : "password",
+                                     ok || !post ? QHttpServerResponse::StatusCode::Ok
+                                                 : QHttpServerResponse::StatusCode::Forbidden);
+        response.setHeader("Cache-Control", "no-store");
+        if (post && ok)
+            response.setHeader("Set-Cookie", "zwift_bridge=" + WebUi::sessionToken() +
+                                                 "; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");
+        return response;
+    });
+}
+
+bool WebServerInfoSender::signedIn(const QByteArray &cookies) const {
+    const QByteArray token = WebUi::sessionToken();
+    if (token.isEmpty())
+        return true;
+    const QList<QByteArray> list = cookies.split(';');
+    for (const QByteArray &cookie : list)
+        if (cookie.trimmed() == "zwift_bridge=" + token)
+            return true;
+    return false;
+}
+
+// Another website open in the same browser may connect to this server too: its Origin gives it away
+bool WebServerInfoSender::allowed(const QWebSocket *socket) const {
+    if (!webInterface())
+        return true;
+    const QString origin = socket->origin();
+    if (!origin.isEmpty() && QUrl(origin).authority() != socket->requestUrl().authority())
+        return false;
+    return signedIn(socket->request().rawHeader("Cookie"));
+}
+
 bool WebServerInfoSender::init() {
     bool ok;
     folders = settings.value(QStringLiteral("template_") + templateId + QStringLiteral("_folders")).toStringList();
@@ -142,6 +198,8 @@ bool WebServerInfoSender::init() {
         if (!httpServer)
             httpServer = new QHttpServer(this);
         relative2Absolute.clear();
+        if (webInterface())
+            initWebInterface();
         for (auto fld : folders) {
             idx = fld.lastIndexOf('/');
             qDebug() << QStringLiteral("Folder") << fld;
@@ -287,6 +345,13 @@ void WebServerInfoSender::onNewConnection() {
     QWebSocket *pSocket = httpServer->nextPendingWebSocketConnection();
     QUrl requestUrl = pSocket->requestUrl();
     qDebug() << QStringLiteral("WebSocket connection") << requestUrl;
+
+    if (!allowed(pSocket)) {
+        qDebug() << QStringLiteral("WebSocket refused") << pSocket->origin();
+        pSocket->close(QWebSocketProtocol::CloseCodePolicyViolated);
+        pSocket->deleteLater();
+        return;
+    }
 
     QMutexLocker locker(&clientsMutex);
     

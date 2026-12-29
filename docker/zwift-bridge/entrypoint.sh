@@ -1,9 +1,12 @@
 #!/bin/bash
-# Starts Bluetooth, the virtual screen, its web page and the app.
+# Starts Bluetooth and the app, which serves the web page itself.
 set -e
 mkdir -p /config/training /run/dbus
 cd /config
-export DISPLAY=:20 LIBGL_ALWAYS_SOFTWARE=1 QT_QUICK_BACKEND=software XDG_RUNTIME_DIR=/tmp/runtime
+# The app draws its window nowhere: it is used through its web page on WEB_PORT. VNC_PASSWORD is the name of the
+# password in older setups
+export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software XDG_RUNTIME_DIR=/tmp/runtime
+export ZWIFT_BRIDGE_WEB_PORT="$WEB_PORT" ZWIFT_BRIDGE_WEB_PASSWORD="${WEB_PASSWORD:-$VNC_PASSWORD}"
 mkdir -p -m 700 "$XDG_RUNTIME_DIR"
 
 # Bluetooth: BlueZ runs in here, as Unraid has none. ZWIFT_BRIDGE_BLUETOOTH=off is for tests without an adapter.
@@ -14,19 +17,6 @@ if [ "${ZWIFT_BRIDGE_BLUETOOTH:-on}" != off ]; then
     sleep 2
     timeout 10 bluetoothctl power on || echo "WARNING: the Bluetooth adapter could not be powered on"
 fi
-
-# The virtual screen listens inside the container only; the browser reaches it through websockify
-rm -f /tmp/.X20-lock /tmp/.X11-unix/X20
-security=(-SecurityTypes None)
-if [ -n "$VNC_PASSWORD" ]; then
-    echo "$VNC_PASSWORD" | vncpasswd -f > /tmp/vncpasswd
-    chmod 600 /tmp/vncpasswd
-    security=(-SecurityTypes VncAuth -PasswordFile /tmp/vncpasswd)
-fi
-Xvnc :20 -localhost -rfbport 5920 -geometry 1280x800 -depth 24 -AlwaysShared "${security[@]}" &
-for _ in $(seq 50); do [ -S /tmp/.X11-unix/X20 ] && break; sleep 0.1; done
-openbox --config-file /etc/zwift-bridge/openbox.xml &
-websockify --web /usr/share/novnc "$WEB_PORT" localhost:5920 &
 
 # The app starts a new copy of itself when a setting needs a restart: wait until none is left
 trap 'pkill -INT -x qdomyos-zwift; sleep 3; exit 0' TERM INT

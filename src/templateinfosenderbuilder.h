@@ -52,6 +52,8 @@ class TemplateInfoSenderBuilder : public QObject {
     void autoResistance();
     // a chart page (chartjs/chartfullscreen.js) spread a chart over the page or put it back
     void chartFullscreenChanged(bool fullscreen);
+    // a page of the web interface asks for something, see WebUi
+    void webUiRequest(const QJsonObject &request, TemplateInfoSender *sender);
 
   private:
     bool validFileTemplateType(const QString &tp) const;

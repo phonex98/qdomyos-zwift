@@ -1994,6 +1994,8 @@ public:
     void changePelotonAskStart(bool value);
     void changePelotonProvider(QString value);
     void toastAdded();
+    // the text of the toast just added, for the web interface (WebUi)
+    void toastShown(const QString &text);
     void restartToApplyRequested(QString message);
     void fitshowBikeQuestionRequested();
     void fitshowRowerQuestionRequested();
