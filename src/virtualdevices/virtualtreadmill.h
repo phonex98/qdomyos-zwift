@@ -21,6 +21,9 @@
 #include "treadmill.h"
 #include "devices/dircon/dirconmanager.h"
 #include "virtualdevice.h"
+#if defined(Q_OS_LINUX)
+#include "virtualdevices/bluezadvertisement.h"
+#endif
 
 class virtualtreadmill : public virtualdevice {
     Q_OBJECT
@@ -46,6 +49,9 @@ class virtualtreadmill : public virtualdevice {
 #if defined(Q_OS_LINUX)
     QLowEnergyService *genericAccessServer = nullptr;
     QLowEnergyService *genericAttributeService = nullptr;
+    BluezAdvertisement *bluezAdvertisement = nullptr;
+    void startAdvertising(const QLowEnergyAdvertisingParameters &pars,
+                          const QLowEnergyAdvertisingData &scanResponse = QLowEnergyAdvertisingData());
 #endif       
 
     QLowEnergyAdvertisingData advertisingData;

@@ -314,7 +314,7 @@ class QZSettings {
     static constexpr bool default_treadmill_force_running_activity = false;
 
     static const QString pause_on_start_treadmill;
-    static constexpr bool default_pause_on_start_treadmill = false;
+    static constexpr bool default_pause_on_start_treadmill = true;
 
     /**
      *@brief Flag to indicate if it should be ignored (true) that the user has stopped doing work.
@@ -2390,7 +2390,7 @@ class QZSettings {
     static constexpr float default_treadmill_incline_max = 100.0;
 
     static const QString treadmill_speed_max;
-    static constexpr float default_treadmill_speed_max = 100.0;
+    static constexpr float default_treadmill_speed_max = 20.0;
 
     static const QString treadmill_speed_min;
     static constexpr float default_treadmill_speed_min = 0.0;

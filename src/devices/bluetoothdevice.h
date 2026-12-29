@@ -624,6 +624,11 @@ class bluetoothdevice : public QObject {
     void instantaneousStrideLengthChanged(double length);
     void groundContactChanged(double groundContact);
     void verticalOscillationChanged(double verticalOscillation);
+    /**
+     * @brief remoteDeviceForgotten The system does not know the device any more: it can be connected again only
+     * after a search has found it.
+     */
+    void remoteDeviceForgotten();
 
   protected:
     /**

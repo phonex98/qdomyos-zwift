@@ -260,6 +260,18 @@ HomeForm {
     }
 
     UiMessageDialog {
+        id: workoutChoiceDialog
+        text: qsTr("Choose a workout?")
+        informativeText: qsTr("Pick one and press Start Workout: the treadmill follows its speeds.")
+        buttons: (MessageDialog.Yes | MessageDialog.No | MessageDialog.Cancel)
+        yesText: qsTr("Choose workout")
+        noText: qsTr("Just run")
+        cancelText: qsTr("Cancel")
+        onYesClicked: window.drawerAction("trainprogram")
+        onNoClicked: rootItem.startWithoutWorkout()
+    }
+
+    UiMessageDialog {
         id: stopConfirmationDialog
         text: qsTr("Stop Workout")
         informativeText: qsTr("Do you really want to stop the current workout?")
@@ -828,7 +840,12 @@ HomeForm {
             stackView.push("ChartsEndWorkout.qml")
     }
 
-    start.onClicked: { start_clicked(); }
+    start.onClicked: {
+        if (rootItem.workoutChoiceNeeded())
+            workoutChoiceDialog.open();
+        else
+            start_clicked();
+    }
     stop.onClicked: {
         if (rootItem.confirmStopEnabled()) {
             stopConfirmationDialog.open();

@@ -7957,8 +7957,8 @@ Please enter it below:</source>
         <translation>Max. sebesség:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Felülbírálja a futópad maximális sebességét (így korlátozható a legnagyobb sebesség). Alapértelmezett: 100&#xa0;km/h (62.1&#xa0;mph).</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Felülbírálja a futópad maximális sebességét (így korlátozható a legnagyobb sebesség). Alapértelmezett: 20&#xa0;km/h (12.4&#xa0;mph).</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

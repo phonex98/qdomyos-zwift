@@ -35,6 +35,15 @@ bluetoothdevice::VirtualTreadmillControl treadmill::virtualTreadmillControl() co
     return control;
 }
 
+// The last check before a speed goes to the belt: the difficulty, the incline simulation and the power
+// following change the request after changeSpeed() has limited it.
+double treadmill::limitToMaxSpeed(double speed) const {
+    QSettings settings;
+    const double maxSpeed =
+        settings.value(QZSettings::treadmill_speed_max, QZSettings::default_treadmill_speed_max).toDouble();
+    return speed > maxSpeed ? maxSpeed : speed;
+}
+
 void treadmill::changeSpeed(double speed) {
     // Reset target watts only if called from external source
     if (!callingFromFollowPower) {

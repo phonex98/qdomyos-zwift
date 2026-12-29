@@ -1674,7 +1674,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property bool miles_unit: false
             property bool pause_on_start: false
             property bool treadmill_force_speed: false
-            property bool pause_on_start_treadmill: false
+            property bool pause_on_start_treadmill: true
             property bool continuous_moving: false
             property bool bike_cadence_sensor: false
             property bool run_cadence_sensor: false
@@ -2850,7 +2850,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             property string kettler_usb_serialport: ""			
             property int kettler_usb_baudrate: 9600
             property bool nordictrack_se7i: false
-            property real treadmill_speed_max: 100
+            property real treadmill_speed_max: 20
 
             // Intervals.icu settings
             property string intervalsicu_accesstoken: ""
@@ -13505,7 +13505,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     Label {
-                        text: qsTr("Turn this on to have QZ go into Pause mode upon opening when using a treadmill. This is for treadmills only. Default is off.")
+                        text: qsTr("Turn this on to have QZ go into Pause mode upon opening when using a treadmill. This is for treadmills only. Default is on.")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint
@@ -13783,7 +13783,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     Label {
-                        text: qsTr("This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)")
+                        text: qsTr("This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)")
                         font.bold: !window.ui.modern
                         font.italic: !window.ui.modern
                         font.pixelSize: window.fontHint

@@ -8005,8 +8005,8 @@ Zadejte ho níže:</translation>
         <translation>Max. rychlost:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Nahradí maximální rychlost vašeho běžeckého pásu (aby se omezila nejvyšší rychlost). Výchozí: 100 km/h (62.1 mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Nahradí maximální rychlost vašeho běžeckého pásu (aby se omezila nejvyšší rychlost). Výchozí: 20 km/h (12.4 mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

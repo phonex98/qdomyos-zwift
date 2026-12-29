@@ -8537,6 +8537,24 @@ void homeform::Minus(const QString &name) {
 
 void homeform::Start() { Start_inner(true); }
 
+bool homeform::workoutChoiceNeeded() const {
+    if (!stopped || m_resumeHeld || !bluetoothManager || !bluetoothManager->device() ||
+        bluetoothManager->device()->deviceType() != TREADMILL)
+        return false;
+    if (pelotonHandler && pelotonHandler->isWorkoutInProgress())
+        return false;
+    const bool chosen = trainProgram && !trainProgram->rows.isEmpty() && trainProgram != m_lastStartedProgram;
+    return !chosen;
+}
+
+void homeform::startWithoutWorkout() {
+    // the program of the last workout is still loaded and would run again
+    delete trainProgram;
+    trainProgram = new trainprogram(QList<trainrow>(), bluetoothManager);
+    trainProgramSignals();
+    Start();
+}
+
 void homeform::setTargetPowerReleaseVisible(bool value) {
     if (m_targetPowerReleaseVisible == value) {
         return;
@@ -8633,6 +8651,7 @@ void homeform::Start_inner(bool send_event_to_device) {
         setWatchAwake(true, !watchWorkoutStarted);
 
         if (stopped) {
+            m_lastStartedProgram = trainProgram;
             trainProgram->restart();
             if (bluetoothManager->device()) {
 

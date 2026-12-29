@@ -8177,8 +8177,8 @@ Sisestage see allpool:</translation>
         <translation>Maks. kiirus:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Alistab teie jooksulindi suurima kiiruse (suurima kiiruse piiramiseks). Vaikimisi: 100 km/h (62.1 mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Alistab teie jooksulindi suurima kiiruse (suurima kiiruse piiramiseks). Vaikimisi: 20 km/h (12.4 mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

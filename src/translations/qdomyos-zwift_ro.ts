@@ -7781,8 +7781,8 @@ Introdu-l mai jos:</translation>
         <translation>Viteză maximă:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Înlocuiește viteza maximă a benzii de alergare (pentru a o limita). Implicit: 100&#xa0;km/h (62.1&#xa0;mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Înlocuiește viteza maximă a benzii de alergare (pentru a o limita). Implicit: 20&#xa0;km/h (12.4&#xa0;mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

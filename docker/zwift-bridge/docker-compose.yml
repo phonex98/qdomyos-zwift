@@ -1,0 +1,19 @@
+services:
+  zwift-bridge:
+    container_name: zwift-bridge
+    image: zwift-bridge
+    build:
+      context: https://github.com/phonex98/qdomyos-zwift.git#master
+      dockerfile: docker/zwift-bridge/Dockerfile
+    # Bluetooth adapters are only reachable from the network of the host
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    environment:
+      TZ: America/New_York
+      WEB_PORT: 6080
+      VNC_PASSWORD: ""
+    volumes:
+      - /mnt/user/appdata/zwift-bridge:/config
+    restart: unless-stopped

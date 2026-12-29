@@ -8177,8 +8177,8 @@ Vnesite jo spodaj:</translation>
         <translation>Najv. hitrost:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Nadomesti največjo hitrost vaše tekalne steze (da omejite največjo hitrost). Privzeto: 100 km/h (62.1 mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Nadomesti največjo hitrost vaše tekalne steze (da omejite največjo hitrost). Privzeto: 20 km/h (12.4 mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

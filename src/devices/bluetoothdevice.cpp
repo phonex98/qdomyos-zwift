@@ -246,8 +246,16 @@ void bluetoothdevice::connectBackLater() {
     connectBackPending = true;
     QTimer::singleShot(1000, this, [this]() {
         connectBackPending = false;
-        if (m_control && m_control->state() == QLowEnergyController::UnconnectedState)
-            m_control->connectToDevice();
+        if (!m_control || m_control->state() != QLowEnergyController::UnconnectedState)
+            return;
+        m_control->connectToDevice();
+        // Some failures are reported without a change of state, so the state handler does not schedule the next retry.
+        // One of them: BlueZ forgets a device it has not heard for a while, until a search finds it again.
+        if (m_control->state() == QLowEnergyController::UnconnectedState) {
+            if (m_control->error() == QLowEnergyController::UnknownRemoteDeviceError)
+                emit remoteDeviceForgotten();
+            connectBackLater();
+        }
     });
 }
 

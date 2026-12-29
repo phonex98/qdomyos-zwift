@@ -7781,8 +7781,8 @@ Introdueix-lo a continuació:</translation>
         <translation>Velocitat màxima:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Substitueix el valor de velocitat màxima de la cinta de córrer (per limitar la velocitat màxima). Per defecte: 100 km/h (62.1 mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Substitueix el valor de velocitat màxima de la cinta de córrer (per limitar la velocitat màxima). Per defecte: 20 km/h (12.4 mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

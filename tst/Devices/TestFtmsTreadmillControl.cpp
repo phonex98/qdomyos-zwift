@@ -16,6 +16,7 @@ class ControlPointTestTreadmill : public treadmill {
     void start() override { ++startCalls; }
     void stop(bool pause) override { ++stopCalls; treadmill::stop(pause); }
     bool canStartStop() override { return permitsStartStop; }
+    double limitedSpeedForTest(double speed) const { return limitToMaxSpeed(speed); }
     void queueStartForTest() { treadmill::start(); }
     int queuedStart() const { return requestStart; }
     int queuedStop() const { return requestStop; }
@@ -43,7 +44,10 @@ class FtmsTreadmillControlTest : public ::testing::Test {
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("FtmsTreadmillControl")};
     ControlPointTestTreadmill treadmill;
     CharacteristicWriteProcessor2AD9 processor{1, 0, &treadmill, nullptr};
-    void SetUp() override { settings.activate(); }
+    void SetUp() override {
+        settings.qsettings.clear(); // a previous run leaves its values on disk
+        settings.activate();
+    }
 };
 } // namespace
 
@@ -58,6 +62,14 @@ TEST_F(FtmsTreadmillControlTest, DecodesSpeedTargetsAcrossHighBitByteBoundaries)
         ASSERT_EQ(processor.writeProcess(0x2AD9, QByteArray::fromHex(example.packet), reply), CP_OK);
         EXPECT_DOUBLE_EQ(treadmill.receivedSpeed, example.speed) << example.packet;
     }
+}
+
+TEST_F(FtmsTreadmillControlTest, LimitsTheSpeedSentToTheBelt) {
+    EXPECT_DOUBLE_EQ(treadmill.limitedSpeedForTest(20.5), 20.0); // the default limit
+    EXPECT_DOUBLE_EQ(treadmill.limitedSpeedForTest(12.0), 12.0);
+    EXPECT_DOUBLE_EQ(treadmill.limitedSpeedForTest(-1), -1); // no request
+    settings.qsettings.setValue(QZSettings::treadmill_speed_max, 10.0);
+    EXPECT_DOUBLE_EQ(treadmill.limitedSpeedForTest(12.0), 10.0);
 }
 
 TEST_F(FtmsTreadmillControlTest, DecodesSignedInclineAndHighBitPositiveTargets) {
