@@ -494,7 +494,7 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
 
 #if   defined(Q_OS_LINUX)
         pars.setInterval(30, 50);
-        leController->startAdvertising(pars, advertisingData);
+        startAdvertising(pars);
 #else
         leController->startAdvertising(pars, advertisingData, advertisingData);
 #endif
@@ -514,6 +514,10 @@ virtualtreadmill::virtualtreadmill(bluetoothdevice *t, bool noHeartService) {
 virtualtreadmill::~virtualtreadmill() {
     treadmillTimer.stop();
 
+#if defined(Q_OS_LINUX)
+    if (bluezAdvertisement)
+        bluezAdvertisement->stop();
+#endif
     if (leController) {
         leController->disconnect(this);
         leController->stopAdvertising();
@@ -785,7 +789,23 @@ void virtualtreadmill::wahooCharacteristicChanged(const QLowEnergyCharacteristic
     }
 }
 
+#if defined(Q_OS_LINUX)
+void virtualtreadmill::startAdvertising(const QLowEnergyAdvertisingParameters &pars,
+                                        const QLowEnergyAdvertisingData &scanResponse) {
+    if (!bluezAdvertisement && BluezAdvertisement::needed())
+        bluezAdvertisement = new BluezAdvertisement(this);
+    if (bluezAdvertisement)
+        bluezAdvertisement->start(leController, pars, advertisingData);
+    else
+        leController->startAdvertising(pars, advertisingData, scanResponse);
+}
+#endif
+
 void virtualtreadmill::reconnect() {
+#if defined(Q_OS_LINUX)
+    if (bluezAdvertisement)
+        bluezAdvertisement->stop(); // nothing listens for the apps until the services are added again
+#endif
     QSettings settings;
     bool bluetooth_relaxed =
         settings.value(QZSettings::bluetooth_relaxed, QZSettings::default_bluetooth_relaxed).toBool();
@@ -858,7 +878,11 @@ void virtualtreadmill::reconnect() {
     pars.setInterval(100, 100);
 
     if (serviceFTMS || serviceRSC || serviceWahoo || serviceEchelon) {
+#if defined(Q_OS_LINUX)
+        startAdvertising(pars, advertisingData);
+#else
         leController->startAdvertising(pars, advertisingData, advertisingData);
+#endif
     }
 }
 

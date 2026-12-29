@@ -48,6 +48,10 @@ COPY docker/zwift-bridge/entrypoint.sh /entrypoint.sh
 COPY docker/zwift-bridge/index.html /usr/share/novnc/index.html
 COPY docker/zwift-bridge/openbox.xml /etc/zwift-bridge/openbox.xml
 RUN chmod +x /entrypoint.sh && ldconfig
+# Advertise every 100 to 150 ms (in steps of 0.625 ms), so that Zwift finds the treadmill quickly: Linux waits 1.28 s
+RUN sed -i -e 's/^#MinAdvertisementInterval=.*/MinAdvertisementInterval=160/' \
+        -e 's/^#MaxAdvertisementInterval=.*/MaxAdvertisementInterval=240/' /etc/bluetooth/main.conf \
+    && grep -q '^MaxAdvertisementInterval=240' /etc/bluetooth/main.conf
 # Settings, workouts and history. The app keeps its files in the folder it runs in.
 ENV HOME=/config WEB_PORT=6080
 VOLUME /config

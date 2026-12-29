@@ -3,6 +3,7 @@ QTPLUGIN += qavfmediaplayer
 QT+= charts
 
 QT += serialport
+linux: QT += dbus
 
 INCLUDEPATH += $$PWD/src/qmdnsengine/src/include
 
