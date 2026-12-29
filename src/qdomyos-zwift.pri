@@ -965,6 +965,12 @@ win32: DISTFILES += \
 	$$PWD/adb/AdbWinUsbApi.dll \
 	$$PWD/adb/adb.exe
 
+linux {
+    QT += dbus
+    HEADERS += $$PWD/virtualdevices/bluezadvertisement.h
+    SOURCES += $$PWD/virtualdevices/bluezadvertisement.cpp
+}
+
 HEADERS += \
     mqttpublisher.h \
     androidstatusbar.h \
