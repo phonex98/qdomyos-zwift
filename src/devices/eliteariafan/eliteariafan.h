@@ -12,15 +12,7 @@
 #include <QtBluetooth/qlowenergyservicedata.h>
 #include <QtCore/qbytearray.h>
 
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
-
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 
 #include <QtCore/qlist.h>
 #include <QtCore/qmutex.h>
@@ -56,10 +48,6 @@ class eliteariafan : public bluetoothdevice {
     bool initRequest = false;
 
     QTimer *refresh;
-
-#ifdef Q_OS_IOS
-    lockscreen* iOS_EliteAriaFan = nullptr;
-#endif
 
 
   signals:

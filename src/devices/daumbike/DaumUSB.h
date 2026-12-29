@@ -26,10 +26,6 @@
 #endif
 #endif
 
-#ifdef Q_OS_ANDROID
-#include <QAndroidJniObject>
-#endif
-
 #include <stdint.h>
 
 #define DAUM_RUNNING 0x01

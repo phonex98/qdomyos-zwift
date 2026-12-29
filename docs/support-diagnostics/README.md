@@ -9,7 +9,6 @@ This directory contains reusable diagnostic intake guidance for QZ support. It f
 - [Third-party app integration](third-party-apps.md), including [video-class integration goals](third-party-apps.md#a-video-class-app-integration-request-does-not-specify-what-should-connect) and [controller buttons shifting in the same direction](third-party-apps.md#two-controller-buttons-shift-in-the-same-direction)
 - [Crashes and unexpected exits](crashes.md), including [iOS floating-window and background comparisons](crashes.md#ios-floating-metrics-picture-in-picture-freezes-or-qz-exits-when-switching-apps) and [iPhone heat and battery diagnostics](crashes.md#iphone-becomes-hot-or-drains-battery-rapidly-during-a-qz-workout)
 - [Heart rate source diagnostics](heart-rate.md)
-- [Android installation and embedded consoles](android-installation.md)
 - [USB and serial-connected machines](usb-serial.md), including [Daum TCP initialization on iOS](usb-serial.md#daum-premium-tcp-settings-are-saved-but-qz-never-attempts-a-connection-on-ios)
 - [External speed and cadence sensors](external-sensors.md)
 - [Rower telemetry and protocol intake](rower-telemetry.md)

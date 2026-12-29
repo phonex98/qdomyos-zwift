@@ -142,12 +142,10 @@ class peloton : public QObject {
     bool exchangeAuthorizationCode(const QString &code);
     bool isAcceptedCallbackUrl(const QUrl &url) const;
     void completeOAuthLogin();
-#if !defined(Q_OS_ANDROID)
     bool ensureDesktopRelayServer();
     void stopDesktopRelayServer();
     void handleDesktopRelayConnection();
     void handleDesktopRelaySocketReadyRead();
-#endif
     // Save token with user-specific suffix
     QString getPelotonSettingKey(const QString& baseKey, const QString& userId) {
         if (userId.isEmpty()) {

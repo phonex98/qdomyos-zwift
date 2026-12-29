@@ -5,10 +5,8 @@
 #include "characteristics/characteristicnotifier2acd.h"
 #include "characteristics/characteristicwriteprocessor2ad9.h"
 #include "devices/elliptical.h"
-#include "devices/ypootreadmill/ypoom5control.h"
 #include "devices/treadmill.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
-#include "devices/kingsmithr2treadmill/kingsmithnativesteps.h"
 
 namespace {
 class ControlPointTestTreadmill : public treadmill {
@@ -166,11 +164,12 @@ TEST_F(FtmsTreadmillControlTest, PreservesDeclineInVirtualTreadmillTelemetry) {
         treadmill.reportIncline(incline);
         QByteArray packet;
         ASSERT_EQ(notifier.notify(packet), CN_OK);
-        double reportedSpeed = 0;
-        double reportedIncline = 0;
-        ASSERT_TRUE(YpooM5Control::readTelemetry(reinterpret_cast<const uint8_t *>(packet.constData()),
-                                                packet.size(), reportedSpeed, reportedIncline));
-        EXPECT_DOUBLE_EQ(reportedIncline, incline);
+        // FTMS Treadmill Data: flags, speed, average speed (bit 1), total distance (bit 2, 3 bytes), inclination (bit 3)
+        const uint8_t *data = reinterpret_cast<const uint8_t *>(packet.constData());
+        ASSERT_TRUE(data[0] & 0x08);
+        const int offset = 4 + ((data[0] & 0x02) ? 2 : 0) + ((data[0] & 0x04) ? 3 : 0);
+        ASSERT_GT(packet.size(), offset + 1);
+        EXPECT_DOUBLE_EQ(int16_t(data[offset] | (data[offset + 1] << 8)) / 10.0, incline);
     }
 }
 
@@ -192,41 +191,13 @@ TEST_F(FtmsTreadmillControlTest, NewWorkoutStartsStepCountAtZero) {
     EXPECT_DOUBLE_EQ(treadmill.currentStepCount().value(), 8.0);
 }
 
-TEST(KingsmithNativeStepsTest, UsesRealCounterDeltaRatherThanLifetimeTotal) {
-    KingsmithNativeSteps tracker;
-    EXPECT_DOUBLE_EQ(tracker.update(1965, 1000, true, true).delta, 0);
-    const auto sample = tracker.update(1968, 3000, true, true);
-    EXPECT_DOUBLE_EQ(sample.delta, 3);
-    EXPECT_DOUBLE_EQ(sample.cadence, 90);
-    EXPECT_DOUBLE_EQ(tracker.update(1968, 5000, true, true).delta, 0);
-    EXPECT_DOUBLE_EQ(tracker.update(1970, 7000, true, true).delta, 2);
-}
-
-TEST(KingsmithNativeStepsTest, HandlesResetPauseAndNewSessionWithoutDoubleCounting) {
-    KingsmithNativeSteps tracker;
-    tracker.update(2300, 1000, true, true);
-    EXPECT_DOUBLE_EQ(tracker.update(2304, 3000, true, true).delta, 4);
-    EXPECT_DOUBLE_EQ(tracker.update(0, 5000, true, false).delta, 0);
-    EXPECT_DOUBLE_EQ(tracker.update(3, 7000, true, true).delta, 3);
-    EXPECT_DOUBLE_EQ(tracker.update(5, 9000, false, true).delta, 0);
-    EXPECT_DOUBLE_EQ(tracker.update(7, 11000, true, true).delta, 0);
-    EXPECT_DOUBLE_EQ(tracker.update(9, 13000, true, true).delta, 2);
-    tracker.reset();
-    EXPECT_DOUBLE_EQ(tracker.update(1000, 15000, true, true).delta, 0);
-    EXPECT_DOUBLE_EQ(tracker.update(1004, 17000, true, true).delta, 4);
-}
-
-TEST(KingsmithNativeStepsTest, IgnoresInvalidCountersAndCadenceSpikes) {
-    KingsmithNativeSteps tracker;
-    tracker.update(100, 1000, true, true);
-    EXPECT_DOUBLE_EQ(tracker.update(-1, 2000, true, true).delta, 0);
-    EXPECT_DOUBLE_EQ(tracker.update(103.5, 2000, true, true).delta, 0);
-    const auto valid = tracker.update(104, 3000, true, true);
-    EXPECT_DOUBLE_EQ(valid.delta, 4);
-    EXPECT_DOUBLE_EQ(valid.cadence, 120);
-    EXPECT_DOUBLE_EQ(tracker.update(108, 3000, true, true).cadence, 0);
-    EXPECT_DOUBLE_EQ(tracker.update(120, 4000, true, true).cadence, 0);
-    EXPECT_DOUBLE_EQ(tracker.update(121, 5000, true, false).cadence, 0);
+TEST_F(FtmsTreadmillControlTest, AdvertisesBroadVirtualFtmsRangesWithoutIdleStop) {
+    treadmill.stopWhenIdle();
+    EXPECT_EQ(treadmill.stopCalls, 0u);
+    const auto control = treadmill.virtualTreadmillControl();
+    EXPECT_TRUE(control.enabled);
+    EXPECT_EQ(control.speedRange, QByteArray::fromHex("000088130a00"));
+    EXPECT_EQ(control.inclineRange, QByteArray::fromHex("0cfef4010100"));
 }
 
 // Exercise the actual guard shared by physical speed and incline commands.
@@ -275,4 +246,20 @@ TEST(DomyosTcFtmsControl, OtherModelsKeepLegacyPreambleDecision) {
         DomyosTcFtmsControlTestAccess::report(device, machine, machine);
         EXPECT_TRUE(DomyosTcFtmsControlTestAccess::needsPreamble(device));
     }
+}
+
+TEST(TreadmillStepCountTest, SpeedDerivedWalkingCadenceIsAlreadyStepsPerMinute) {
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 61000, 1.0, true), 46.665, 1e-9);
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 61000, 1.0), 93.33, 1e-9);
+    EXPECT_NEAR(treadmill::stepCountIncrement(2.0, 45.9, 180000, 1.48, true), 203.796, 1e-9);
+}
+
+TEST(TreadmillStepCountTest, SpeedDerivedRunningAndExternalSensorThresholds) {
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 110, 60000, 1, true), 110);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 110, 60000, 1), 220);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(7.0, 120, 60000, 1), 120);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(6.0, 59, 60000, 1), 118);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(6.0, 60, 60000, 1), 60);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(0, 45, 60000, 1), 45);
+    EXPECT_DOUBLE_EQ(treadmill::stepCountIncrement(2, 0, 60000, 1, true), 0);
 }

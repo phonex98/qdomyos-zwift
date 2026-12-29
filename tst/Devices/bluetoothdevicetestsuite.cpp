@@ -221,16 +221,8 @@ bool BluetoothDeviceTestSuite::chainWaitsForAccessory(const QString &deviceName)
 }
 
 void BluetoothDeviceTestSuite::test_registryMatchesDetection(const bool validNames, const bool enablingConfigs) {
-    // Chosen in the settings (fake, serial/USB, Wi-Fi/IP, ANT+, iFit ADB), not by a Bluetooth advertisement
-    static const QStringList settingsChosenDrivers = {
-        QStringLiteral("fakebike"), QStringLiteral("fakeelliptical"), QStringLiteral("fakerower"),
-        QStringLiteral("faketreadmill"), QStringLiteral("proformwifibike"), QStringLiteral("proformtelnetbike"),
-        QStringLiteral("proformwifitreadmill"), QStringLiteral("computrainerbike"), QStringLiteral("volavausbbike"),
-        QStringLiteral("kettlerusbbike"), QStringLiteral("daumbike"), QStringLiteral("freebeatbike"),
-        QStringLiteral("csaferower"), QStringLiteral("waterrowerusb"), QStringLiteral("csafeelliptical"),
-        QStringLiteral("antbike"), QStringLiteral("android_antbike"), QStringLiteral("trixterxdreambike"),
-        QStringLiteral("nordictrackifitadbtreadmill"), QStringLiteral("nordictrackifitadbbike"),
-        QStringLiteral("nordictrackifitadbelliptical"), QStringLiteral("nordictrackifitadbrower")};
+    // Chosen in the settings (fake), not by a Bluetooth advertisement
+    static const QStringList settingsChosenDrivers = {QStringLiteral("faketreadmill")};
 
     auto testData = this->testParam;
 
@@ -383,82 +375,11 @@ void BluetoothDeviceTestSuite::test_deviceDetection_exclusions() {
 }
 
 
-// Merach T12 uses FitShow even if a FitPlus bike was discovered first.
-// This is intentional priority, not an exclusion as for other device families.
-class MerachT12PriorityTestSuite : public BluetoothDeviceTestSuite {};
-
-TEST_P(MerachT12PriorityTestSuite, FitShowTakesPriorityOverFitPlus) {
-#if 0 // rowing and cycling
-    const auto *fitPlusData = DeviceTestDataIndex::GetTestData(DeviceIndex::FitPlusVirtufitEtappeX100);
-    ASSERT_NE(nullptr, fitPlusData);
-#endif
-
-#if 0 // rowing and cycling
-    auto fitPlusConfigs = this->getConfigurations(fitPlusData, QStringLiteral("X100-"), true);
-#endif
-    auto merachConfigs = this->getConfigurations(this->testParam, QStringLiteral("mrk-t12-1562"), true);
-#if 0 // rowing and cycling
-    ASSERT_FALSE(fitPlusConfigs.empty());
-#endif
-    ASSERT_FALSE(merachConfigs.empty());
-
-    bluetooth bt(this->defaultDiscoveryOptions);
-
-#if 0 // rowing and cycling
-    this->testSettings.loadFrom(fitPlusConfigs[0]);
-    this->applyCiSafeRuntimeSettings();
-    this->testDeviceDetection(fitPlusData, bt, *fitPlusConfigs[0].DeviceInfo(), true, false,
-                              QStringLiteral("FitPlus bike should be detected first"));
-#endif
-
-    this->testSettings.loadFrom(merachConfigs[0]);
-    this->applyCiSafeRuntimeSettings();
-    this->testDeviceDetection(this->testParam, bt, *merachConfigs[0].DeviceInfo(), true, true,
-                              QStringLiteral("Merach T12 should use FitShow even when FitPlus was detected first"));
-}
-
-INSTANTIATE_TEST_SUITE_P(MerachT12Priority, MerachT12PriorityTestSuite,
-                         testing::Values(DeviceIndex::FitShowMerachT12));
-
-// Every "YPTM-U" name uses the YPOO driver, whatever follows the U. The YPOO treadmill has no enabling
-// configuration, so the valid-name test above never tries its names: check the rule here.
-class YpooTreadmillNameTestSuite : public BluetoothDeviceTestSuite {};
-
-TEST_P(YpooTreadmillNameTestSuite, YptmUNameUsesTheYpooDriver) {
-    const auto *horizonData = DeviceTestDataIndex::GetTestData(DeviceIndex::HorizonTreadmill);
-    ASSERT_NE(nullptr, horizonData);
-
-    bluetooth bt(this->defaultDiscoveryOptions);
-
-    for (const QString &name : {QStringLiteral("YPTM-UA1B2C3"), QStringLiteral("yptm-ua1b2c3"),
-                                QStringLiteral("YPTM-U0A1B2C"), QStringLiteral("YPTM-U1")}) {
-        auto configs = this->getConfigurations(this->testParam, name, true);
-        ASSERT_FALSE(configs.empty());
-        this->testSettings.loadFrom(configs[0]);
-        this->applyCiSafeRuntimeSettings();
-        this->testDeviceDetection(this->testParam, bt, *configs[0].DeviceInfo(), true, true,
-                                  QStringLiteral("A YPTM-U name should use the YPOO driver, got a {typeName}"));
-    }
-
-    // A YPTM- name without the U keeps the Horizon driver's YPTM- match.
-    for (const QString &name : {QStringLiteral("YPTM-A1B2C3"), QStringLiteral("yptm-a1b2c3")}) {
-        auto configs = this->getConfigurations(horizonData, name, true);
-        ASSERT_FALSE(configs.empty());
-        this->testSettings.loadFrom(configs[0]);
-        this->applyCiSafeRuntimeSettings();
-        this->testDeviceDetection(horizonData, bt, *configs[0].DeviceInfo(), true, true,
-                                  QStringLiteral("Other YPTM- names should stay with Horizon, got a {typeName}"));
-    }
-}
-
-INSTANTIATE_TEST_SUITE_P(YpooTreadmillName, YpooTreadmillNameTestSuite,
-                         testing::Values(DeviceIndex::YpooTreadmill));
-
 // The RENPHO Smart Treadmill advertises exactly "R-Q004" and uses the Horizon driver; the longer R-Q names of the
 // RENPHO bike stay with renphobike. The Horizon treadmill has no enabling configuration, so check the names here.
-class RenphoTreadmillNameTestSuite : public BluetoothDeviceTestSuite {};
+class HorizonNameTestSuite : public BluetoothDeviceTestSuite {};
 
-TEST_P(RenphoTreadmillNameTestSuite, RQ004UsesTheHorizonDriver) {
+TEST_P(HorizonNameTestSuite, RQ004UsesTheHorizonDriver) {
 #if 0 // rowing and cycling
     const auto *renphoBikeData = DeviceTestDataIndex::GetTestData(DeviceIndex::RenphoBike2);
     ASSERT_NE(nullptr, renphoBikeData);
@@ -487,7 +408,22 @@ TEST_P(RenphoTreadmillNameTestSuite, RQ004UsesTheHorizonDriver) {
 #endif
 }
 
-INSTANTIATE_TEST_SUITE_P(RenphoTreadmillName, RenphoTreadmillNameTestSuite,
+// The Bowflex T6 is the treadmill this fork is for: its name uses the Horizon driver, in the registry too.
+TEST_P(HorizonNameTestSuite, BowflexT6UsesTheHorizonDriver) {
+    bluetooth bt(this->defaultDiscoveryOptions);
+    auto configs = this->getConfigurations(this->testParam, QStringLiteral("BFX_T6-01/-21SPK_0440"), true);
+    ASSERT_FALSE(configs.empty());
+    this->testSettings.loadFrom(configs[0]);
+    this->applyCiSafeRuntimeSettings();
+    const QBluetoothDeviceInfo info = *configs[0].DeviceInfo();
+    const DeviceRegistry::Entry *entry = DeviceRegistry::match(info);
+    ASSERT_NE(nullptr, entry);
+    EXPECT_EQ(entry->id, QStringLiteral("horizontreadmill"));
+    this->testDeviceDetection(this->testParam, bt, info, true, true,
+                              QStringLiteral("The Bowflex T6 should use the Horizon driver, got a {typeName}"));
+}
+
+INSTANTIATE_TEST_SUITE_P(HorizonName, HorizonNameTestSuite,
                          testing::Values(DeviceIndex::HorizonTreadmill));
 
 #if 0 // rowing and cycling

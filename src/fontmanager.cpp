@@ -16,18 +16,6 @@ FontManager::FontManager(QObject *parent)
 
 void FontManager::initializeEmojiFont()
 {
-#ifdef Q_OS_ANDROID
-    QString cacheFile = getCacheFilePath();
-    QFile file(cacheFile);
-    
-    if (file.exists()) {
-        // Font già in cache, caricalo
-        loadLocalEmojiFont();
-    } else {
-        // Scarica il font
-        downloadEmojiFont();
-    }
-#else
     // Su desktop/iOS usa il font locale
     QString localFontPath = QCoreApplication::applicationDirPath() + "/fonts/NotoColorEmoji_WindowsCompatible.ttf";
     QFile file(localFontPath);
@@ -50,7 +38,6 @@ void FontManager::initializeEmojiFont()
     qWarning() << "Failed to load local emoji font, using fallback";
     m_emojiFontReady = true; // Use fallback
     emit emojiFontReadyChanged();
-#endif
 }
 
 void FontManager::downloadEmojiFont()

@@ -1915,11 +1915,7 @@ void TemplateInfoSenderBuilder::buildContext(bool forceReinit) {
         BLUETOOTH_TYPE tp = device->deviceType();
 
         metric dep;
-#ifdef Q_OS_IOS
-        obj.setProperty("deviceId", device->bluetoothDevice.deviceUuid().toString());
-#else
         obj.setProperty(QStringLiteral("deviceId"), device->bluetoothDevice.address().toString());
-#endif
         obj.setProperty(QStringLiteral("deviceName"),
                         (name = device->bluetoothDevice.name()).isEmpty() ? QString(QStringLiteral("N/A")) : name);
         obj.setProperty(QStringLiteral("deviceRSSI"), device->bluetoothDevice.rssi());

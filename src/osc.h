@@ -8,6 +8,7 @@
 #include <QSettings>
 #include <QHash>
 #include <QVariant>
+#include <QUdpSocket>
 #include "bluetoothdevice.h"
 #include "devices/bike.h"
 #include "devices/treadmill.h"

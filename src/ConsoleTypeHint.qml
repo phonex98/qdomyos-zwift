@@ -4,8 +4,7 @@ import QtQml 2.15
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Material 2.12
 
-// An iConsole console (TOORX, I-CONSOLE+, ICONSOLE+) that QZ connected as a treadmill says in its answer to the first
-// command that it is a bike or an elliptical (homeform::consoleTypeHint, trxappgateusbtreadmill::consoleTypeHint), or
+// A machine nearby isn't known, is connected but sends no data, or works only after a choice (homeform::FtmsHint), or
 // a Matrix console connected as an FTMS treadmill sends only bike data (horizontreadmill::sendsOnlyBikeData).
 // QZ changes nothing by itself: the working setting differs from console to console, so the bar asks and opens the
 // settings at the switch to try first. The look is the one of the heart rate sensor bar (HeartRateSuggestion.qml):
@@ -17,7 +16,6 @@ UiFrame {
     property Item above: null
 
     readonly property var hint: window.rootReady ? rootItem.consoleTypeHint : ({})
-    // trxappgateusbtreadmill::ConsoleTypeHint: 1 a bike or an elliptical (meter 01), 2 a bike (meter C8);
     // 3 a Matrix console with only Indoor Bike Data (horizontreadmill::BikeDataConsoleTypeHint)
     // 4 nothing connected and an FTMS machine nearby QZ doesn't know, 5 connected but no data comes, 6 the type
     // chosen on 4 or 5 works (homeform::FtmsHint)
@@ -26,8 +24,6 @@ UiFrame {
     // Help on 4 and 5: the support email of the "?" button, which is hidden meanwhile (main.qml)
     signal helpClicked()
     readonly property string deviceName: hint && hint.name ? hint.name : ""
-    // Toorx FTMS Bike doesn't connect I-CONSOLE+ consoles
-    readonly property bool ftms: hint && hint.ftms === true
 
     // not under the questions a driver asks about the same machine (main.qml), and not over the chart options while
     // the tiles are edited (ChartTilePanel, at the bottom of the home page too)
@@ -37,8 +33,8 @@ UiFrame {
     onAtHomeChanged: if (window.rootReady) rootItem.ftmsHintHomeShown(atHome)
 
     // 4 comes while the wizard of the first start is open: its buttons are at the bottom too
-    // 2 and 3 only lead to the bike settings: rowing and cycling commented out in this fork
-    visible: kind > 0 && kind !== 2 && kind !== 3 && (kind < 4 || atHome)
+    // 3 only leads to the bike settings: rowing and cycling commented out in this fork
+    visible: kind > 3 && atHome
     z: 1000
     anchors.left: parent.left
     anchors.right: parent.right
@@ -89,11 +85,7 @@ UiFrame {
                   ? qsTr("%1 is connected but sends no data. If you are already exercising, what is it?").arg(bar.deviceName)
                   : bar.kind === 6
                   ? qsTr("%1 works with QZ now. Send the debug log, so that QZ connects it by itself for everyone?").arg(bar.deviceName)
-                  : bar.kind === 1
-                  ? qsTr("%1 says it is a bike or an elliptical, not a treadmill. Which one is it?").arg(bar.deviceName)
-                  : bar.kind === 3
-                    ? qsTr("%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.").arg(bar.deviceName)
-                    : qsTr("%1 says it is a bike, not a treadmill.").arg(bar.deviceName)
+                  : qsTr("%1 sends bike data, not treadmill data. If it is a bike, choose it in FTMS Bike.").arg(bar.deviceName)
             color: window.ui.modern ? window.ui.bg : window.ui.ink(Material.foreground)
             font.weight: window.ui.modern ? Font.Normal : Font.Bold
             Binding on font.pixelSize { when: window.ui.modern; value: window.ui.fontLabel; restoreMode: Binding.RestoreBindingOrValue }
@@ -105,11 +97,7 @@ UiFrame {
             width: parent.width
             visible: text.length > 0
             text: bar.asksType ? qsTr("Your choice opens the setting to turn on. QZ changes nothing by itself.")
-                               : bar.kind === 6 ? qsTr("You see the email before it is sent.")
-                               : bar.kind === 1 ? "" // (bar.ftms ? qsTr("No data with Bike? Then try Toorx FTMS Bike.") : "")
-                                 : bar.kind === 3 ? ""
-                                 : (bar.ftms ? qsTr("Try JLL IC400 Bike, then Toorx FTMS Bike.")
-                                             : qsTr("Try JLL IC400 Bike."))
+                               : bar.kind === 6 ? qsTr("You see the email before it is sent.") : ""
             color: window.ui.modern ? window.ui.bg : window.ui.ink(Material.foreground)
             Binding on font.pixelSize { when: window.ui.modern; value: window.ui.fontLabel; restoreMode: Binding.RestoreBindingOrValue }
             wrapMode: Text.WordWrap
@@ -147,14 +135,6 @@ UiFrame {
 //             }
 
             UiButton {
-                visible: bar.kind === 1 || bar.asksType
-                highlighted: window.ui.modern
-                inverse: true
-                text: qsTr("Elliptical")
-                onClicked: bar.asksType ? bar.chooseType("ftms_elliptical") : bar.openSetting("iconsole_elliptical")
-            }
-
-            UiButton {
                 visible: bar.kind === 6
                 highlighted: window.ui.modern
                 inverse: true
@@ -163,14 +143,6 @@ UiFrame {
                     if (rootItem.composeMachineWorksEmail())
                         rootItem.consoleTypeHintDismiss(true)
                 }
-            }
-
-            UiButton {
-                visible: bar.kind === 2
-                highlighted: window.ui.modern
-                inverse: true
-                text: qsTr("Open settings")
-                onClicked: bar.openSetting("jll_IC400_bike")
             }
 
             UiButton {

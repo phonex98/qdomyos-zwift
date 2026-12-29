@@ -12,11 +12,7 @@
 #include <QtBluetooth/qlowenergyservicedata.h>
 #include <QtCore/qbytearray.h>
 
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
 #include <QtCore/qlist.h>
 #include <QtCore/qmutex.h>
 #include <QtCore/qscopedpointer.h>
@@ -29,10 +25,6 @@
 
 #include "devices/bike.h"
 #include "devices/strydrunpowersensor/strydbatterytoastpolicy.h"
-
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 
 class cscbike : public bike {
     Q_OBJECT
@@ -109,10 +101,6 @@ class cscbike : public bike {
 
     uint16_t oldLastCrankEventTime = 0;
     uint16_t oldCrankRevs = 0;
-
-#ifdef Q_OS_IOS
-    lockscreen *h = 0;
-#endif
 
     uint16_t manualResistanceAdjustedWatts();
     double manualResistancePowerMultiplier();

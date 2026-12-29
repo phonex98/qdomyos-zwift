@@ -13,11 +13,7 @@
 #include <QtCore/qbytearray.h>
 #include <QtCore/qqueue.h>
 
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
 #include <QtCore/qlist.h>
 #include <QtCore/qmutex.h>
 #include <QtCore/qscopedpointer.h>
@@ -30,10 +26,6 @@
 #include "wheelcircumference.h"
 #include "devices/bike.h"
 #include "inclinationresistancetable.h"
-
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 
 enum FtmsControlPointCommand {
     FTMS_REQUEST_CONTROL = 0x00,
@@ -376,10 +368,6 @@ class ftmsbike : public bike {
     uint16_t oldLastCrankEventTime = 0;
     uint16_t oldCrankRevs = 0;
     QDateTime lastGoodCadence = QDateTime::currentDateTime();
-
-#ifdef Q_OS_IOS
-    lockscreen *h = 0;
-#endif
 
   Q_SIGNALS:
     void disconnected();

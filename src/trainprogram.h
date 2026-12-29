@@ -8,10 +8,7 @@
 #include <QSet>
 #include <QTime>
 #include <QTimer>
-
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
+#include <QUdpSocket>
 
 #include "zwift-api/PlayerStateWrapper.h"
 #include "zwift-api/zwift_client_auth.h"
@@ -264,10 +261,6 @@ private slots:
 
     // Track which text events have been shown for each row
     QSet<QString> shownTextEvents;  // Format: "row_index:event_index"
-
-#ifdef Q_OS_IOS
-    lockscreen *h = 0;
-#endif
 
 };
 

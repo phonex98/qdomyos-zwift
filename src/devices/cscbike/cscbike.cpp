@@ -10,10 +10,6 @@
 #include <QThread>
 #include <math.h>
 #include <cmath>
-#ifdef Q_OS_ANDROID
-#include "keepawakehelper.h"
-#include <QLowEnergyConnectionParameters>
-#endif
 #include <chrono>
 #include "homeform.h"
 
@@ -242,12 +238,6 @@ void cscbike::update() {
         settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString();
 
     if (!noVirtualDevice) {
-#ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
-            Heart = (uint8_t)KeepAwakeHelper::heart();
-            debug("Current Heart: " + QString::number(Heart.value()));
-        }
-#endif
         if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
             update_hr_from_external();
         }
@@ -599,18 +589,6 @@ void cscbike::processMeasurement(const QBluetoothUuid &uuid, const QByteArray &n
     lastRefreshCharacteristicChanged = now;
 
     if (!noVirtualDevice) {
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        bool cadence =
-            settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
-        bool ios_peloton_workaround =
-            settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
-        if (ios_peloton_workaround && cadence && h && firstStateChanged) {
-            h->virtualbike_setCadence(currentCrankRevolutions(), lastCrankEventTime());
-            h->virtualbike_setHeartRate((uint8_t)metrics_override_heartrate());
-        }
-#endif
-#endif
     }
 
     emit debug(QStringLiteral("Current CrankRevs: ") + QString::number(CrankRevs));
@@ -725,11 +703,6 @@ void cscbike::stateChanged(QLowEnergyService::ServiceState state) {
 
     // ******************************************* virtual bike init *************************************
     if (!firstStateChanged && !this->hasVirtualDevice() && !noVirtualDevice
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        && !h
-#endif
-#endif
     ) {
         QSettings settings;
         bool virtual_device_enabled =
@@ -737,19 +710,6 @@ void cscbike::stateChanged(QLowEnergyService::ServiceState state) {
 #if 0 // rowing and cycling
         bool virtual_device_rower =
             settings.value(QZSettings::virtual_device_rower, QZSettings::default_virtual_device_rower).toBool();
-#endif
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        bool cadence =
-            settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
-        bool ios_peloton_workaround =
-            settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
-        if (ios_peloton_workaround && cadence) {
-            qDebug() << "ios_peloton_workaround activated!";
-            h = new lockscreen();
-            h->virtualbike_ios();
-        } else
-#endif
 #endif
             if (virtual_device_enabled) {
 #if 0 // rowing and cycling
@@ -798,13 +758,6 @@ void cscbike::characteristicRead(const QLowEnergyCharacteristic &characteristic,
 void cscbike::serviceScanDone(void) {
     emit debug(QStringLiteral("serviceScanDone"));
 
-#ifdef Q_OS_ANDROID
-    QLowEnergyConnectionParameters c;
-    c.setIntervalRange(24, 40);
-    c.setLatency(0);
-    c.setSupervisionTimeout(420);
-    m_control->requestConnectionUpdate(c);
-#endif
     auto services_list = m_control->services();
     for (const QBluetoothUuid &s : qAsConst(services_list)) {
 #ifdef Q_OS_WINDOWS

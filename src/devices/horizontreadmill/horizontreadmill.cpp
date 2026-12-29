@@ -12,17 +12,9 @@
 
 #include <QThread>
 #include <math.h>
-#ifdef Q_OS_ANDROID
-#include "keepawakehelper.h"
-#include <QLowEnergyConnectionParameters>
-#endif
 #include <chrono>
 
 using namespace std::chrono_literals;
-
-#ifdef Q_OS_IOS
-extern quint8 QZ_EnableDiscoveryCharsAndDescripttors;
-#endif
 
 horizontreadmill::horizontreadmill(bool noWriteResistance, bool noHeartService) {
 
@@ -2116,11 +2108,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
-#ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
-            Heart = (uint8_t)KeepAwakeHelper::heart();
-        else
-#endif
         {
             if (Flags.heartRate && !disable_hr_frommachinery && newValue.length() > index) {
                 // Heart is set at the end of the function, as for 0x2ACD
@@ -2327,11 +2314,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
-#ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
-            Heart = (uint8_t)KeepAwakeHelper::heart();
-        else
-#endif
         {
             if (Flags.heartRate) {
                 if (index < newValue.length()) {
@@ -2533,11 +2515,6 @@ void horizontreadmill::processCharacteristic(const QBluetoothUuid &uuid, const Q
 
         emit debug(QStringLiteral("Current KCal: ") + QString::number(KCal.value()));
 
-#ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
-            Heart = (uint8_t)KeepAwakeHelper::heart();
-        else
-#endif
         {
             if (Flags.heartRate && !disable_hr_frommachinery && newValue.length() > index) {
                 // Heart is set at the end of the function, as for 0x2ACD
@@ -2841,11 +2818,6 @@ void horizontreadmill::stateChanged(QLowEnergyService::ServiceState state) {
 
     // ******************************************* virtual treadmill init *************************************
     if (!firstStateChanged && !this->hasVirtualDevice()
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        && !h
-#endif
-#endif
     ) {
 
         QSettings settings;
@@ -3183,18 +3155,9 @@ void horizontreadmill::deviceDiscovered(const QBluetoothDeviceInfo &device) {
         if (device.name().toUpper().startsWith(QStringLiteral("TRX3500"))) {
             trx3500_treadmill = true;
             qDebug() << QStringLiteral("TRX3500 TREADMILL workaround ON!");            
-#ifdef Q_OS_IOS            
-            QZ_EnableDiscoveryCharsAndDescripttors = false;
-#endif            
         } else if(device.name().toUpper().startsWith(QStringLiteral("TRX4500"))) {
             qDebug() << QStringLiteral("TRX4500 TREADMILL workaround ON!");
-#ifdef Q_OS_IOS
-            QZ_EnableDiscoveryCharsAndDescripttors = false;
-#endif
         } else {
-#ifdef Q_OS_IOS            
-            QZ_EnableDiscoveryCharsAndDescripttors = true;
-#endif            
         }
 
         m_control = QLowEnergyController::createCentral(bluetoothDevice, this);

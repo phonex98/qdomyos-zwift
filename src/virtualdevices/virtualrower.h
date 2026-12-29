@@ -13,18 +13,11 @@
 #include <QtBluetooth/qlowenergyservice.h>
 #include <QtBluetooth/qlowenergyservicedata.h>
 #include <QtCore/qbytearray.h>
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
 #include <QtCore/qlist.h>
 #include <QtCore/qloggingcategory.h>
 #include <QtCore/qscopedpointer.h>
 #include <QtCore/qtimer.h>
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 #include "devices/bluetoothdevice.h"
 #include "virtualdevice.h"
 
@@ -114,10 +107,6 @@ class virtualrower : public virtualdevice {
     QByteArray buildPM5AdditionalStatus2();
     QByteArray buildPM5StrokeData();
     QByteArray buildPM5AdditionalStrokeData();
-
-#ifdef Q_OS_IOS
-    lockscreen *h = 0;
-#endif
 
   signals:
     void ftmsCharacteristicChanged(const QLowEnergyCharacteristic &characteristic, const QByteArray &newValue);

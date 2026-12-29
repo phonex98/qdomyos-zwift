@@ -8,7 +8,6 @@ QDomyos-Zwift is a Qt-based application that bridges fitness equipment (treadmil
 3. Dont touch unrelated code and if a file isnt part of the current task, leave it.
 4. Flag uncertainty explicitly or if you're not confident, say so before proceeding as confidence without certainty causes more damage than admitting a gap.
 5. Avoid regular expressions, they are hard for a human to read. Use plain string operations (split, startswith, find, a short loop) instead.
-6. Whenever adding files to the build that are also needed on iOS, update the checked-in [iOS Xcode project](build-qdomyos-zwift-Qt_5_15_2_for_iOS-Debug/qdomyoszwift.xcodeproj/project.pbxproj) in the same change. Add the file references and include compilable sources, generated Qt MOC sources, and bundled resources in the appropriate build phases of the iOS app target.
 
 ## Architecture Overview
 
@@ -124,8 +123,7 @@ the same change:
   `CurrentSetup::SensorKind` and its row in `sensorRow()`. The numbers of `SensorKind` are saved: a new one goes to the
   end, and `devicesFromJson()` checks against the last one.
 - **A new or changed mode of a virtual device**: set `m_protocol`, `m_advertisedName`, `m_heartRoute` and `m_garminUse`
-  where the mode is chosen, in the Qt and in the native iOS branch. On Android `BleAdvertiser.java` advertises most of
-  the modes: `m_heartRoute.advertised` follows it. Pass every new GATT service that notifies apps to `followApps()`,
+  where the mode is chosen. Pass every new GATT service that notifies apps to `followApps()`,
   in `reconnect()` too.
 - **A new connection to other apps or services** (a server, a broker, a sign-in): add its row to the Connections section.
 - **A driver whose `connected()` is always true or always false**: add it to `connectionStateMissing()` in `homeform.cpp`.
@@ -142,7 +140,7 @@ chosen but not found yet. Where QZ cannot know the state, say "Connection unknow
 ### UI & QML
 - QML-based UI with Qt Quick Controls 2
 - Main QML files in `src/` (main.qml, settings.qml, etc.)
-- Platform-specific UI adaptations (iOS, Android, desktop)
+- Platform-specific UI adaptations (Linux, Windows, macOS)
 - When there is no value to show (no pace while standing, no METS target in the workout), show an en dash (`–`, U+2013)
   as the value in the tiles, the floating window and the web pages, not `N/A`, `-1.0`, a false `0:00` or nothing at all.
   A real zero stays a zero, and an optional second line may stay empty. The dash is not a translatable string.
@@ -155,80 +153,7 @@ chosen but not found yet. Where QZ cannot know the state, say "Connection unknow
 
 ## Platform-Specific Notes
 
-### iOS
-- Swift bridge files in `src/ios/`
-- Apple Watch integration via `WatchKitConnection.swift`
-- HealthKit integration for fitness data
-- ConnectIQ SDK for Garmin devices
-
-### Android
-- Java bridge files in `src/android/src/`
-- ANT+ integration via Android ANT SDK
-- Foreground service for background operation
-- USB serial support for wired connections
-
-#### Building a debug APK for on-device testing (Waydroid / real device)
-
-Use `tools/build_android_debug_aab.sh` as the reference recipe (qmake → make →
-`make install` → `androiddeployqt --aux-mode --no-build` → gradle). Known
-Qt/NDK toolchain on this machine: `QT_ANDROID_DIR=/home/cagnulein/qt5.15.0-android-page16/usr/local/Qt-5.15.0`,
-`ANDROID_SDK_ROOT=/home/cagnulein/Android/Sdk`, NDK `ndk/21.3.6528147`.
-
-**Gotchas that will silently produce a broken/crashing APK if skipped** (each one cost 15-30+ min to
-diagnose the hard way — check these BEFORE spending time in logcat):
-
-1. **`ANDROID_ABIS=<one-abi>` is ignored by the top-level `make`/`all` target** — qmake's generated
-   Makefile always aggregates `armeabi-v7a-all arm64-v8a-all x86-all x86_64-all` regardless of the
-   override. To build only the ABI you need, invoke the specific submake target directly, e.g.
-   `make x86_64-all` (`make INSTALL_ROOT=... install` will *also* silently rebuild all 4 ABIs — no
-   known workaround short of patching the generated Makefile). Check the device's actual ABI first:
-   `adb shell getprop ro.product.cpu.abi`.
-2. **`src/translations/*.qm` are untracked build artifacts**, not present in a fresh `git worktree`
-   checkout — `qrc_translations.cpp` will fail with `No rule to make target '...qdomyos-zwift_vi.qm'`.
-   Copy them from an existing checkout (`cp .../src/translations/*.qm <worktree>/src/translations/`)
-   before running qmake/make.
-3. **`androiddeployqt --aux-mode` on this Qt/NDK combo does NOT reliably bundle the Qt runtime
-   `.so`s or the QML plugin RCC bundle**, even though it logs no error. Two distinct silent
-   failures, each with a different symptom:
-   - Missing `lib/<abi>/libQt5*.so` (Charts, Widgets, Gui, ...) → APK install succeeds but the app
-     crashes instantly with `UnsatisfiedLinkError: libQt5Charts_<abi>.so not found`.
-   - Missing `assets/android_rcc_bundle.rcc` (androiddeployqt logs `Skipping createRCC`) → the app
-     does NOT crash with a native error; instead `QQmlApplicationEngine` fails to resolve *every*
-     QML module (`module "QtQuick.Controls" is not installed`, etc.), `engine.load()` produces an
-     **empty** root object list, and `homeform`'s constructor immediately dereferences
-     `engine->rootObjects().constFirst()` → `Q_ASSERT`/`abort()` with a backtrace that only shows
-     `QList::first()` and `homeform::homeform(...)`, giving *zero* hint about the real QML cause.
-   - **Fix**: reuse `libs/<abi>/*.so` and `assets/android_rcc_bundle.rcc` from any previously
-     successful `android-build` output directory on the same machine (same Qt version → same Qt
-     module/plugin binaries, safe to copy) instead of relying on androiddeployqt to regenerate them.
-   - **Root-causing tip**: the custom message handler in `src/main.cpp` (`myMessageOutput`) swallows
-     ALL `qWarning`/`qDebug` (including QML load errors) unless the `log_debug` QSettings key is
-     `true` — so QML errors are invisible in `adb logcat` by default. Temporarily force
-     `logdebug = true` there to see them, then revert.
-4. **`gradlew assembleDebug` requires Java 17**, not 11, despite CI using
-   `temurin 11.0.23` (AGP 8.13 requirement) — `export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`.
-5. **Waydroid containers have no functional Bluetooth adapter**
-   (`adb shell dumpsys bluetooth_manager` shows `enabled: false`, un-fixable via
-   `adb shell svc bluetooth enable`). `QBluetoothDeviceDiscoveryAgent::start()` is created (a virtual
-   adapter object exists) but its scan never emits `finished()`, so `bluetooth::finished()` — which is
-   what actually activates `Fake Device`/`Fake Treadmill`/etc — never runs, and the app hangs on
-   "Connecting..." forever. Real Android devices/emulators with working BT don't hit this.
-6. **`adb shell run-as` does not work on Waydroid** (`setegid(AID_PACKAGE_INFO) failed`), so editing
-   `qDomyos-Zwift.conf` directly is unavailable there — drive settings through the UI instead
-   (`adb shell input tap/swipe`).
-7. **QtWebView `<canvas>` content (chartjs live charts) doesn't visually repaint on Waydroid after
-   the first paint**, even though the underlying JS/Chart.js state is provably correct and updating.
-   Verified by instrumenting `dotreadmillchartlive.js` with `console.log` of the dataset array,
-   `chart.scales.x.getPixelForValue()`, and `canvas.width/height` on every tick: the array keeps
-   growing every second with correct x/y values and correct computed pixel positions, `chart.update()`
-   (both animated and `'none'` mode) runs with no JS error — yet `adb shell screencap` **and**
-   `adb shell screenrecord` (a different capture path, rules out a screencap-specific bug) both show
-   the canvas frozen at whatever it looked like a few seconds after the chart first opened. A manual
-   touch/swipe on the WebView momentarily forces a real repaint (briefly shows the correct up-to-date
-   line) before freezing again. This means: don't trust `screencap`/`screenrecord` snapshots as proof
-   a Chart.js-based live chart is broken on this environment — instrument the JS directly
-   (`console.log` piped through `adb logcat | grep chromium`) to check the actual data/redraw state,
-   and treat visual confirmation as only possible on a real Android device.
+This fork builds for Linux, Windows and macOS. The iPhone and Android versions were removed (see git history).
 
 ### Windows
 - ADB integration for Nordic Track iFit devices
@@ -255,15 +180,15 @@ tst/Devices/
 
 ### Required visual validation for UI changes
 
-For every pull request that changes user-visible UI or interaction (including QML, native views, HTML/JS charts, styling, layout, navigation, accessibility, translations, or C++ code that changes displayed values), follow [Visual PR validation](docs/android-testing/visual-pr-validation.md). This is an acceptance requirement for human and AI contributors, not an optional suggestion.
+For every pull request that changes user-visible UI or interaction (including QML, native views, HTML/JS charts, styling, layout, navigation, accessibility, translations, or C++ code that changes displayed values), check the real app before and after the change. This is an acceptance requirement for human and AI contributors, not an optional suggestion.
 
-- Test the real application built from the PR's target-branch baseline and candidate revision, on the same Android emulator/device with the same settings, fixture and interactions. For iOS-only UI changes, use the iOS simulator/device instead. Exercise both looks, units, locales or accessibility modes when affected.
+- Test the real application built from the PR's target-branch baseline and candidate revision, on the same Linux, Windows or macOS machine with the same settings, fixture and interactions. Exercise both looks, units, locales or accessibility modes when affected.
 - Record genuine before/after videos, preferably side by side, plus screenshots of the changed state. Add meaningful assertions and regression checks; a green build or a browser-only mock is not sufficient proof of native UI behavior.
 - Put the exact tested revisions, device/API, scenario, results and CI/artifact links in the PR Testing section. Inspect the recordings before claiming visual validation passed. Do not expose private user data, ship test-only instrumentation or weaken assertions to pass.
 - **Inline visual evidence is mandatory, in the PR description itself (not just comments or links).** Upload genuine before/after screenshots (including relevant exported images) and video recordings or a labeled side-by-side video using GitHub PR attachments. Render screenshots with Markdown images and place each native video attachment URL on its own line so the GitHub player is embedded. Verify the saved description displays the images and playable videos. CI/artifact links are supplemental provenance, never substitutes. If attachment upload or rendered review is unavailable, state the blocker and keep visual validation pending; do not claim completion or use invented attachment URLs.
 - If native visual validation cannot be completed, mark it blocked or pending and state the reason. Only an explicit maintainer-approved exception can waive the requirement. Do not mark the PR ready to merge on the basis of missing evidence.
 
-Prefer reusing exact APK artifacts from existing CI runs and a separate temporary test branch for scenario-specific automation; do not trigger extra builds for unrelated PRs. Do not merge a PR on the agent's own initiative.
+Prefer reusing exact build artifacts from existing CI runs and a separate temporary test branch for scenario-specific automation; do not trigger extra builds for unrelated PRs. Do not merge a PR on the agent's own initiative.
 
 ## Testing Framework
 
@@ -285,7 +210,7 @@ Prefer reusing exact APK artifacts from existing CI runs and a separate temporar
 
 - Qt 5.15.2+ (Bluetooth, WebSockets, Charts, Quick, etc.)
 - Google Test (submodule for testing)
-- Platform SDKs (Android ANT+, iOS HealthKit, Windows ADB)
+- Platform SDKs (Windows ADB)
 - Protocol Buffers for Zwift API integration
 - MQTT client for IoT integration
 - Various fitness platform APIs (Strava, Garmin Connect, etc.)
@@ -484,20 +409,9 @@ The ProForm 995i implementation serves as the reference example:
 
 ## Updating Version Numbers
 
-When releasing a new version of QDomyos-Zwift, you must update the version number in **3 files**:
+When releasing a new version of QDomyos-Zwift, you must update the version number in **2 files**:
 
-### 1. Android Manifest
-**File**: `src/android/AndroidManifest.xml`
-
-Update both `versionName` and `versionCode`:
-```xml
-<manifest ... android:versionName="X.XX.XX" android:versionCode="XXXX" ...>
-```
-
-- `versionName`: The human-readable version (e.g., "2.20.26")
-- `versionCode`: Integer build number that must be incremented (e.g., 1274)
-
-### 2. Main QML File
+### 1. Main QML File
 **File**: `src/main.qml`
 
 Update the version text displayed in the UI (around line 938):
@@ -508,7 +422,7 @@ ItemDelegate {
 }
 ```
 
-### 3. Qt Project Include File
+### 2. Qt Project Include File
 **File**: `src/qdomyos-zwift.pri`
 
 Update the VERSION variable (around line 1011):
@@ -520,15 +434,7 @@ VERSION = X.XX.XX
 
 - **Major.Minor.Patch** format (e.g., 2.20.26)
 - **Build number** must always increment, never reuse
-- Update all 3 files together to keep versions synchronized
-
-### iOS Version (Optional)
-
-iOS version is managed through Xcode project variables:
-- `MARKETING_VERSION` in project.pbxproj (corresponds to versionName)
-- `CURRENT_PROJECT_VERSION` in project.pbxproj (corresponds to versionCode)
-
-These are typically updated via Xcode IDE rather than manually editing files.
+- Update both files together to keep versions synchronized
 
 ## Additional Memories
 

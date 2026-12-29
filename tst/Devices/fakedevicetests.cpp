@@ -8,15 +8,13 @@
 #include "discoveryoptions.h"
 #include "qzsettings.h"
 
-// Only one fake device runs, however many are on in the settings: the first of elliptical, treadmill.
-// The fake bike and the fake rower are commented out in this fork: their settings make nothing.
-// The settings page greys out the others on the strength of it.
+// The fake treadmill is the only fake device of this fork: the settings of the others make nothing.
 class FakeDeviceTests : public testing::Test {
   protected:
     TestSettings testSettings{"Roberto Viola", "QDomyos-Zwift Testing"};
     // const QStringList fakes = {QZSettings::applewatch_fakedevice, QZSettings::fakedevice_elliptical,
     //                            QZSettings::fakedevice_rower, QZSettings::fakedevice_treadmill};
-    const QStringList fakes = {QZSettings::fakedevice_elliptical, QZSettings::fakedevice_treadmill};
+    const QStringList fakes = {QZSettings::fakedevice_treadmill};
 
     void SetUp() override {
         testSettings.qsettings.clear();
@@ -59,7 +57,7 @@ class FakeDeviceTests : public testing::Test {
 
 TEST_F(FakeDeviceTests, OnlyTheFirstOneOnIsMade) {
     // const std::string classes[] = {"fakebike", "fakeelliptical", "fakerower", "faketreadmill"};
-    const std::string classes[] = {"fakeelliptical", "faketreadmill"};
+    const std::string classes[] = {"faketreadmill"};
     for (int mask = 1; mask < 4; ++mask) {
         int first = 0;
         while (!(mask & (1 << first)))
@@ -73,11 +71,12 @@ TEST_F(FakeDeviceTests, NoneOnNoneMade) {
 }
 
 // The switches are gone from the settings page: a value saved before must not keep the treadmill out
-TEST_F(FakeDeviceTests, TheFakeBikeAndRowerSettingsAreIgnored) {
+TEST_F(FakeDeviceTests, TheOtherFakeDeviceSettingsAreIgnored) {
     testSettings.qsettings.setValue(QZSettings::applewatch_fakedevice, true);
     testSettings.qsettings.setValue(QZSettings::fakedevice_rower, true);
+    testSettings.qsettings.setValue(QZSettings::fakedevice_elliptical, true);
     EXPECT_EQ("", made(0));
-    EXPECT_EQ("faketreadmill", made(2));
+    EXPECT_EQ("faketreadmill", made(1));
 }
 
 // On a desktop a device found while the main page is loading is only collected, and on Windows Qt reports a device
@@ -129,7 +128,7 @@ TEST_F(FakeDeviceTests, ADeviceFoundIsConnectedWhenASensorDoesNotShowUp) {
 // A fake device does not need the search: it is made as soon as the main page is ready, with nothing found nearby
 TEST_F(FakeDeviceTests, IsMadeWithoutWaitingForTheSearch) {
     // const std::string classes[] = {"faketreadmill", "fakeelliptical", "faketreadmill", "faketreadmill"};
-    const std::string classes[] = {"fakeelliptical", "faketreadmill"};
+    const std::string classes[] = {"faketreadmill"};
     for (int i = 0; i < fakes.size(); ++i) {
         for (int j = 0; j < fakes.size(); ++j)
             testSettings.qsettings.setValue(fakes.at(j), i == j);
@@ -147,7 +146,7 @@ TEST_F(FakeDeviceTests, IsMadeWithoutWaitingForTheSearch) {
         EXPECT_EQ(classes[i], std::string(names.join(',').toUtf8().constData()));
 
         // what the search finds afterwards, and its end, make no second device
-        bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("Domyos nearby"), 0));
+        bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("HORIZON nearby"), 0));
         bt.deviceDiscovered(QBluetoothDeviceInfo());
         EXPECT_EQ(classes[i], std::string(names.join(',').toUtf8().constData()));
         bt.restart();
@@ -198,7 +197,7 @@ TEST_F(FakeDeviceTests, AMachineNearbyIsNotConnectedNextToIt) {
                      [&names](bluetoothdevice *b) { names << QString::fromLatin1(b->metaObject()->className()); });
     bt.onHomeformReady();
     QCoreApplication::processEvents();
-    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("Domyos nearby"), 0));
+    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("HORIZON nearby"), 0));
     EXPECT_TRUE(names.isEmpty()) << "made while the sensor is still searched for";
 
     ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
@@ -266,29 +265,6 @@ TEST_F(FakeDeviceTests, IsMadeWhenTheChosenDirconMachineDoesNotShowUp) {
     ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
     ASSERT_NE(nullptr, bt.device()) << "not made at the end of the search";
     EXPECT_STREQ("faketreadmill", bt.device()->metaObject()->className());
-    bt.restart();
-}
-
-// The machines that are not Bluetooth ones are tried once, at the end of the first search: a sensor that is not nearby must
-// not make them wait for another one
-TEST_F(FakeDeviceTests, AMachineByIpIsMadeAtTheEndOfTheSearchWithoutASensor) {
-    testSettings.qsettings.setValue(QZSettings::nordictrack_2950_ip, QStringLiteral("192.0.2.1"));
-    testSettings.qsettings.setValue(QZSettings::nordictrack_ifit_adb_remote, false);
-    testSettings.qsettings.setValue(QZSettings::heart_rate_belt_name, QStringLiteral("HRM not nearby"));
-
-    discoveryoptions options;
-    options.startDiscovery = false;
-    options.logs = false;
-    bluetooth bt(options);
-    bt.onHomeformReady();
-    QCoreApplication::processEvents();
-    bt.deviceDiscovered(QBluetoothDeviceInfo(QBluetoothAddress(quint64(1)), QStringLiteral("QZ nearby"), 0));
-    EXPECT_EQ(nullptr, bt.device()) << "made while the sensor is still searched for";
-
-    // the end of the first search, once
-    ASSERT_TRUE(QMetaObject::invokeMethod(&bt, "finished", Qt::DirectConnection));
-    ASSERT_NE(nullptr, bt.device()) << "waits for another search";
-    EXPECT_STREQ("nordictrackifitadbtreadmill", bt.device()->metaObject()->className());
     bt.restart();
 }
 

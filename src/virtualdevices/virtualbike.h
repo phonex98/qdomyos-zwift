@@ -13,18 +13,11 @@
 #include <QtBluetooth/qlowenergyservice.h>
 #include <QtBluetooth/qlowenergyservicedata.h>
 #include <QtCore/qbytearray.h>
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
 #include <QtCore/qlist.h>
 #include <QtCore/qloggingcategory.h>
 #include <QtCore/qscopedpointer.h>
 #include <QtCore/qtimer.h>
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 #include "devices/dircon/dirconmanager.h"
 #include "virtualdevices/virtualdevice.h"
 
@@ -40,9 +33,6 @@ class virtualbike : public virtualdevice {
     ~virtualbike() override;
     bool connected() override;
     const DirconManager *dircon() const override { return dirconManager; }
-#ifdef Q_OS_IOS
-    bool appConnected() override { return h ? iosAppConnected : connected(); }
-#endif
     void relayEchelonPacket(const QBluetoothUuid &sourceUuid, const QByteArray &value);
     DirconManager *detachDirconManager();
     bool ftmsDeviceConnected() { return lastFTMSFrameReceived != 0 || lastDirconFTMSFrameReceived != 0; }
@@ -135,9 +125,6 @@ class virtualbike : public virtualdevice {
     void echelonWriteStatus();
     bool isEchelonVirtualEnabled() const;
     bool garminPowerMeter() const;
-#ifdef Q_OS_ANDROID
-    void startAndroidAdvertising();
-#endif
     void attachDirconManager(DirconManager *manager);
 
     void writeCharacteristic(QLowEnergyService *service, const QLowEnergyCharacteristic &characteristic,
@@ -153,11 +140,6 @@ class virtualbike : public virtualdevice {
     quint16 tacxAccumulatedPower = 0;
     qint64 tacxLastBroadcastMs = 0;
     quint16 tacxLastProprietaryInclineRaw = 0;
-    
-#ifdef Q_OS_IOS
-    lockscreen *h = 0;
-    bool iosAppConnected = false;
-#endif
     
     // Struct to hold varint decoding result
     struct VarintResult {

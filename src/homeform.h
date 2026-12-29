@@ -35,14 +35,6 @@
 #include <QTextToSpeech>
 #include <QThread>
 
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
-#ifdef Q_OS_ANDROID
-#include <QAndroidJniEnvironment>
-#include <QtAndroid>
-#endif
-
 #if __has_include("secret.h")
 #include "secret.h"
 #else
@@ -282,9 +274,8 @@ class homeform : public QObject {
     // the chosen sensor was not found or is silent and the machine sends a heart rate: {text, spoken} for the same
     // bar, else empty. text has the heart rate of now, spoken the one of the moment the bar appeared
     Q_PROPERTY(QVariantMap machineHeartRateOffer READ machineHeartRateOffer NOTIFY machineHeartRateOfferChanged)
-    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
-    // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
-    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint. The hints of FtmsHint too
+    // a Matrix console QZ connected as a treadmill sends only bike data:
+    // {hint: horizontreadmill::BikeDataConsoleTypeHint, name}; empty: no hint. The hints of FtmsHint too
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     // The rows of the "Current setup" page, see CurrentSetup::rows(); kept up to date while the page is shown
     Q_PROPERTY(QVariantList currentSetup READ currentSetup NOTIFY currentSetupChanged)
@@ -422,7 +413,7 @@ class homeform : public QObject {
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
     // when QZ connects the console again from scratch, as at the next start) or "Don't ask again" (dontAskAgain true: never again for this console)
     Q_INVOKABLE void consoleTypeHintDismiss(bool dontAskAgain);
-    // Next to trxappgateusbtreadmill::ConsoleTypeHint (1, 2) and horizontreadmill::BikeDataConsoleTypeHint (3)
+    // Next to horizontreadmill::BikeDataConsoleTypeHint (3)
     enum FtmsHint {
         UnknownFtmsHint = 4,  // nothing connected, an FTMS machine nearby QZ doesn't know
         NoDataFtmsHint = 5,   // advertises FTMS, connected by a driver of another protocol, but no data comes
@@ -751,22 +742,10 @@ class homeform : public QObject {
     // starts: on Android 11 and earlier a scan with Location off fails, and only a tap on the
     // Bluetooth icon or the gym mode window starts it again
     Q_INVOKABLE bool refreshLocationServices() {
-#ifdef Q_OS_ANDROID
-        const bool wereOn = m_locationServices;
-        m_locationServices = QAndroidJniObject::callStaticMethod<jboolean>(
-            "org/cagnulen/qdomyoszwift/LocationHelper", "start", "(Landroid/content/Context;)Z",
-            QtAndroid::androidContext().object());
-        if (m_locationServices && !wereOn && bluetoothManager)
-            bluetoothManager->searchNow();
-#endif
         return m_locationServices;
     }
 
     Q_INVOKABLE void enableLocationServices() {
-#ifdef Q_OS_ANDROID
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/LocationHelper", "requestPermissions",
-                                                  "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
-#endif
     }
 
     // QZ started without the Nearby devices permission: no Bluetooth search until a restart
@@ -1105,10 +1084,6 @@ public:
     static double recordedTargetIncline(const QString &tileValue);
     int preview_workout_points();
 
-#if defined(Q_OS_ANDROID)
-    QString getBluetoothName();
-    static QString getAndroidDataAppDir();
-#endif
     Q_INVOKABLE static QString getWritableAppDir();
 #ifdef Q_OS_WIN
     static QString dataFolderLog; // what the first getWritableAppDir() chose and copied, for the debug log
@@ -1362,15 +1337,7 @@ public:
     }
 
     bool iPadMultiWindowMode() {
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        return lockscreen::isInMultiWindowMode();
-#else
         return false;
-#endif
-#else
-        return false;
-#endif
     }
 
     bool currentCoordinateValid() {
@@ -1840,7 +1807,7 @@ public:
     QString m_speechLanguage; // the language of the translation the voice was chosen for, empty = not yet
     int tts_summary_count = 0;
 
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))
+#if defined(Q_OS_WIN) || defined(Q_OS_MAC)
     QTimer tLicense;
     QNetworkAccessManager *mgr = nullptr;
     void licenseRequest();
@@ -1852,12 +1819,8 @@ public:
 
     bool floating_open = false;
 
-#ifdef Q_OS_IOS
-    lockscreen *h = nullptr;
-#endif
     bool m_locationServices = true;
 
-#ifndef Q_OS_IOS
     QMdnsEngine::Browser *iphone_browser = nullptr;
     QMdnsEngine::Resolver *iphone_resolver = nullptr;
     QMdnsEngine::Server iphone_server;
@@ -1865,7 +1828,6 @@ public:
     QTcpSocket *iphone_socket = nullptr;
     QMdnsEngine::Service iphone_service;
     QHostAddress iphone_address;
-#endif
 
   public slots:
     void aboutToQuit();
@@ -1973,7 +1935,7 @@ public:
     void PauseFromDevice();  // Called when physical pause button pressed on hardware
     void StopFromDevice();   // Called when physical stop button pressed on hardware
 
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))
+#if defined(Q_OS_WIN) || defined(Q_OS_MAC)
     void licenseReply(QNetworkReply *reply);
     void licenseTimeout();
 #endif
