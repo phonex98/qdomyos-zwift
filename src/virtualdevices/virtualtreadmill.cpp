@@ -1,5 +1,4 @@
 #include "virtualdevices/virtualtreadmill.h"
-#include "devices/echelonstride/echelonstride.h"
 #include <QThread>
 #include <QSettings>
 #include <QtMath>
@@ -613,14 +612,7 @@ void virtualtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
 
     if (characteristic.uuid() == QBluetoothUuid(QStringLiteral("0bf669f2-45f2-11e7-9598-0800200c9a66")) &&
         serviceEchelon && newValue.length() > 3) {
-        // When QZ is backed by a real Echelon treadmill, forward the app payload to the treadmill and let
-        // the treadmill's own notifications be mirrored back to the client (firmware unlock passthrough).
-        if (auto *realEchelon = dynamic_cast<echelonstride *>(treadMill); realEchelon && realEchelon->connected()) {
-            realEchelon->proxyVirtualTreadmillCommand(newValue);
-            return;
-        }
-
-        // Otherwise (fake treadmill / no real Echelon hardware) answer the handshake synthetically, exactly
+        // Answer the handshake synthetically, exactly
         // like the real Echelon Stride does in the HCI snoop traces.
         QLowEnergyCharacteristic notify1 =
             serviceEchelon->characteristic(QBluetoothUuid(QStringLiteral("0bf669f3-45f2-11e7-9598-0800200c9a66")));

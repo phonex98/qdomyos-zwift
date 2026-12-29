@@ -5,7 +5,6 @@
 // #include "devices/m3ibike/m3ibike.h"
 // #include "devices/sportsplusbike/sportsplusbike.h"
 // #include "devices/stagesbike/stagesbike.h"
-#include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
 // #include "devices/yesoulbike/yesoulbike.h"
 #include "qzsettings.h"
 
@@ -101,11 +100,8 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
         settings.value(QZSettings::ftms_accessory_name, QZSettings::default_ftms_accessory_name).toString();
     toorx_ftms = false; // rowing and cycling is commented out
     // toorx_ftms = settings.value(QZSettings::toorx_ftms, QZSettings::default_toorx_ftms).toBool();
-    toorx_ftms_treadmill =
-        settings.value(QZSettings::toorx_ftms_treadmill, QZSettings::default_toorx_ftms_treadmill).toBool();
-    flow_fitness_runner_dtm2000i =
-        settings.value(QZSettings::flow_fitness_runner_dtm2000i, QZSettings::default_flow_fitness_runner_dtm2000i)
-            .toBool();
+    toorx_ftms_treadmill = false; // other machines are removed
+    flow_fitness_runner_dtm2000i = false; // other machines are removed
     toorx_bike = false; // rowing and cycling is commented out
     // toorx_bike = toorxBike(settings, toorx_ftms);
     snode_bike = false; // rowing and cycling is commented out
@@ -139,40 +135,29 @@ DeviceRegistry::Context::Context(const QBluetoothDeviceInfo &device)
     life_fitness_ic5 = settings.value(QZSettings::life_fitness_ic5, QZSettings::default_life_fitness_ic5).toBool();
     technogym_bike = settings.value(QZSettings::technogym_bike, QZSettings::default_technogym_bike).toBool();
     powerSensorName = settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name).toString();
-    pafers_treadmill = settings.value(QZSettings::pafers_treadmill, QZSettings::default_pafers_treadmill).toBool();
+    pafers_treadmill = false; // other machines are removed
     pafers_rower = false; // rowing and cycling is commented out
     // pafers_rower = settings.value(QZSettings::pafers_rower, QZSettings::default_pafers_rower).toBool();
-    pafers_treadmill_bh_iboxster_plus =
-        settings
-            .value(QZSettings::pafers_treadmill_bh_iboxster_plus, QZSettings::default_pafers_treadmill_bh_iboxster_plus)
-            .toBool();
-    gem_module_inclination =
-        settings.value(QZSettings::gem_module_inclination, QZSettings::default_gem_module_inclination).toBool();
-    iconcept_elliptical =
-        settings.value(QZSettings::iconcept_elliptical, QZSettings::default_iconcept_elliptical).toBool();
+    pafers_treadmill_bh_iboxster_plus = false; // other machines are removed
+    gem_module_inclination = false; // other machines are removed
+    iconcept_elliptical = false; // other machines are removed
     horizon_treadmill_force_ftms =
         settings.value(QZSettings::horizon_treadmill_force_ftms, QZSettings::default_horizon_treadmill_force_ftms)
             .toBool();
-    sole_inclination =
-        settings.value(QZSettings::sole_treadmill_inclination, QZSettings::default_sole_treadmill_inclination).toBool();
+    sole_inclination = false; // other machines are removed
     ftms_rower = QZSettings::default_ftms_rower; // rowing and cycling is commented out
     // ftms_rower = settings.value(QZSettings::ftms_rower, QZSettings::default_ftms_rower).toString();
     ftms_bike = QZSettings::default_ftms_bike; // rowing and cycling is commented out
     // ftms_bike = settings.value(QZSettings::ftms_bike, QZSettings::default_ftms_bike).toString();
     ftms_treadmill = settings.value(QZSettings::ftms_treadmill, QZSettings::default_ftms_treadmill).toString();
-    ftms_elliptical = settings.value(QZSettings::ftms_elliptical, QZSettings::default_ftms_elliptical).toString();
+    ftms_elliptical = QZSettings::default_ftms_elliptical; // other machines are removed
     saris_trainer = false; // rowing and cycling is commented out
     // saris_trainer = settings.value(QZSettings::saris_trainer, QZSettings::default_saris_trainer).toBool();
-    iconsole_elliptical =
-        settings.value(QZSettings::iconsole_elliptical, QZSettings::default_iconsole_elliptical).toBool();
+    iconsole_elliptical = false; // other machines are removed
     iconsole_rower = false; // rowing and cycling is commented out
     // iconsole_rower = settings.value(QZSettings::iconsole_rower, QZSettings::default_iconsole_rower).toBool();
-    trx_route_key = settings.value(QZSettings::trx_route_key, QZSettings::default_trx_route_key).toBool();
-    technogym_myrun_treadmill_experimental =
-        settings
-            .value(QZSettings::technogym_myrun_treadmill_experimental,
-                   QZSettings::default_technogym_myrun_treadmill_experimental)
-            .toBool();
+    trx_route_key = false; // other machines are removed
+    technogym_myrun_treadmill_experimental = false; // other machines are removed
 
     // Flags the chain derives from the name, computed as in its loop.
     isNumericRacerS = name.length() == 12 && upperName.endsWith(QStringLiteral(" RACER S"));
@@ -289,221 +274,16 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                     c.ftms_bike.contains(QZSettings::default_ftms_bike);
          }},
 #endif
-        {QStringLiteral("trxappgateusbelliptical"), ELLIPTICAL, [](const Context &c) {
-             return ((c.upperName.startsWith(QStringLiteral("FAL-SPORTS")) && !c.toorx_bike) ||
-                     ((c.upperName.startsWith(QStringLiteral("I-CONSOLE+")) ||
-                       c.upperName.startsWith(QStringLiteral("ICONSOLE+")) ||
-                       c.upperName.startsWith(QStringLiteral("TOORX"))) &&
-                      c.iconsole_elliptical)) &&
-                    c.ftms_bike.contains(QZSettings::default_ftms_bike) &&
-                    c.ftms_elliptical.contains(QZSettings::default_ftms_elliptical);
-         }},
-        {QStringLiteral("domyoselliptical"), ELLIPTICAL, [](const Context &c) {
-             return c.name.startsWith(QStringLiteral("Domyos-EL"), Qt::CaseInsensitive) &&
-                    !c.settings.value(QZSettings::domyos_elliptical_fmts, QZSettings::default_domyos_elliptical_fmts)
-                        .toBool() &&
-                    !c.name.startsWith(QStringLiteral("DomyosBridge"));
-         }},
-        {QStringLiteral("ypooelliptical"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("YPOO-U3-")) ||
-                     c.upperName.startsWith(QStringLiteral("SCH_590E")) ||
-                     c.name.compare(QStringLiteral("SCH_490"), Qt::CaseInsensitive) == 0 ||
-                     c.name.compare(QStringLiteral("SCH_490U"), Qt::CaseInsensitive) == 0 ||
-                     c.name.compare(QStringLiteral("QMSE"), Qt::CaseInsensitive) == 0 ||
-                     c.upperName.startsWith(QStringLiteral("SCH411/510E")) ||
-                     (c.upperName.startsWith(QStringLiteral("KETTLER ")) &&
-                      !c.upperName.startsWith(QStringLiteral("KETTLER TREADMILL"))) ||
-                     c.upperName.startsWith(QStringLiteral("MRK-E")) ||
-                     c.upperName.startsWith(QStringLiteral("FEIER-EM-")) ||
-                     c.upperName.startsWith(QStringLiteral("YOSUDA-EM")) ||
-                     c.upperName.startsWith(QStringLiteral("NICEDAY-EM")) ||
-                     c.upperName.startsWith(QStringLiteral("UPGO-EM")) ||
-                     c.upperName.startsWith(QStringLiteral("YSD-EM")) ||
-                     c.upperName.startsWith(QStringLiteral("ND-EM")) ||
-                     c.upperName.startsWith(QStringLiteral("FED_EM")) ||
-                     c.upperName.startsWith(QStringLiteral("FED-TYJ-EV")) ||
-                     c.upperName.startsWith(QStringLiteral("MX-AS ")) ||
-                     (c.name.startsWith(QStringLiteral("Domyos-EL"), Qt::CaseInsensitive) &&
-                      c.settings.value(QZSettings::domyos_elliptical_fmts, QZSettings::default_domyos_elliptical_fmts)
-                          .toBool()) ||
-                     (c.upperName.startsWith("SF-") && c.name.midRef(3).toInt() > 0) ||
-                     c.upperName.startsWith(QStringLiteral("MYELLIPTICAL ")) ||
-                     c.upperName.startsWith(QStringLiteral("CARDIOPOWER EEGO")) ||
-                     (c.upperName.startsWith(QStringLiteral("TRUE ELLIPTICAL ")) &&
-                      c.name.length() > QStringLiteral("TRUE ELLIPTICAL ").length() &&
-                      QRegularExpression(QStringLiteral("TRUE ELLIPTICAL \\d{3,}$")).match(c.upperName).hasMatch()) ||
-                     c.upperName.startsWith(QStringLiteral("JFEPANDES7.1 ")) ||
-                     (c.upperName.startsWith(QStringLiteral("E35")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     (c.upperName.startsWith(QStringLiteral("E25")) && c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     isDyacoModelName(c.name, dyacoFtmsEllipticals()) ||
-                     (c.name.startsWith(QStringLiteral("FS-")) && !c.fitshow_rower &&
-                      (c.iconsole_elliptical ||
-                       c.settings.value(QZSettings::gymstick_gx6_0_elliptical, QZSettings::default_gymstick_gx6_0_elliptical)
-                           .toBool())) ||
-                     !c.name.compare(c.ftms_elliptical, Qt::CaseInsensitive)) &&
-                    c.ftms_bike.contains(QZSettings::default_ftms_bike);
-         }},
-        {QStringLiteral("nautiluselliptical"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("NAUTILUS E")) ||
-                     c.upperName.startsWith(QStringLiteral("NAUTILUS M")) ||
-                     c.upperName.startsWith(QStringLiteral("NAUTILUS 616")));
-         }},
 #if 0 // rowing and cycling
         {QStringLiteral("nautilusbike"), BIKE, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("NAUTILUS B")));
          }},
 #endif
-        {QStringLiteral("proformelliptical"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("I_FS")));
-         }},
-        {QStringLiteral("nordictrackelliptical"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("I_EL")));
-         }},
-        {QStringLiteral("proformellipticaltrainer"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("I_VE")));
-         }},
 #if 0 // rowing and cycling
         {QStringLiteral("proformrower"), ROWING, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("I_RW")));
          }},
 #endif
-        {QStringLiteral("bhfitnesselliptical"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("B01_"))) &&
-                    c.ftms_bike.contains(QZSettings::default_ftms_bike);
-         }},
-        {QStringLiteral("soleelliptical"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("XE88")) || c.upperName.startsWith(QStringLiteral("E95S")) ||
-                     (c.upperName.startsWith(QStringLiteral("E25")) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     (c.upperName.startsWith(QStringLiteral("E35")) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     c.upperName.startsWith(QStringLiteral("E55")) || c.upperName.startsWith(QStringLiteral("E95")) ||
-                     c.upperName.startsWith(QStringLiteral("E98")) || c.upperName.startsWith(QStringLiteral("XG400")) ||
-                     c.upperName.startsWith(QStringLiteral("E98S")) ||
-                     (QStringList({QStringLiteral("FE500NEW"), QStringLiteral("FE600"), QStringLiteral("FE666"),
-                                   QStringLiteral("FE668"), QStringLiteral("XE395"),
-                                   QStringLiteral("XE895 ELLIPTICAL TRAINER"), QStringLiteral("JB950"),
-                                   QStringLiteral("FS5.3E"), QStringLiteral("FS5.8E")})
-                          .contains(c.name, Qt::CaseInsensitive) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826)))) &&
-                    c.ftms_elliptical.contains(QZSettings::default_ftms_elliptical);
-         }},
-        {QStringLiteral("domyostreadmill"), TREADMILL, [](const Context &c) {
-             return c.name.startsWith(QStringLiteral("Domyos")) && !c.name.startsWith(QStringLiteral("DomyosBr")) &&
-                    !c.upperName.startsWith(QStringLiteral("DOMYOS-BIKE-")) &&
-                    !c.name.startsWith(QStringLiteral("Domyos-Bike"), Qt::CaseInsensitive) &&
-                    !c.upperName.startsWith(QStringLiteral("DOMYOS-EB")) &&
-                    !c.upperName.startsWith(QStringLiteral("DOMYOS-WR")) &&
-                    !c.upperName.startsWith(QStringLiteral("DOMYOS-BIKING-")) &&
-                    c.name.compare(c.ftms_treadmill, Qt::CaseInsensitive) &&
-                    (!c.hasService(QBluetoothUuid((quint16)0x1826)) ||
-                     c.settings.value(QZSettings::domyostreadmill_notfmts, QZSettings::default_domyostreadmill_notfmts)
-                         .toBool());
-         }},
-        {QStringLiteral("kingsmithr2treadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("KS-ST-K12PRO")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-R1AC")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-HC-R1AA")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-HC-R1AC")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-X21")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-HDSC-X21C")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-HDSY-X21C")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-NACH-X21C")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-NGCH-X21C")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-NACH-MXG")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-NGCH-G1C")));
-         }},
-        {QStringLiteral("kingsmithr1protreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("R1 PRO")) ||
-                     c.upperName.startsWith(QStringLiteral("KINGSMITH")) ||
-                     (c.upperName.startsWith(QStringLiteral("DYNAMAX")) &&
-                      c.ftms_treadmill.contains(QZSettings::default_ftms_treadmill) &&
-                      c.name.compare(c.ftms_bike, Qt::CaseInsensitive)) ||
-                     c.upperName.startsWith(QStringLiteral("WALKINGPAD")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-ST-A1P")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SC-BLR2C")) ||
-                     !c.upperName.compare(QStringLiteral("RE")) || c.upperName.startsWith(QStringLiteral("KS-H")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-F0")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-BLC")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-F1")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-RS")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-R1S")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SC-R1SA")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SC-R1SC")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SC-BR2G")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-SCST-BR1A")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-B12P")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-STMK-BK12PF")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-STMK-BKPF")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-BDC2")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-ZY-K15P")) ||
-                     !c.upperName.compare(QStringLiteral("KS-S1")) ||
-                     c.upperName.startsWith(QStringLiteral("KS-BLR"))) &&
-                    !(c.upperName.startsWith(QStringLiteral("KS-HD-Z1D"))) &&
-                    !(c.upperName.startsWith(QStringLiteral("KS-HD-")) &&
-                      c.hasService(QBluetoothUuid((quint16)0x1826))) &&
-                    !c.upperName.startsWith(QStringLiteral("KS-HT-")) &&
-                    !c.upperName.startsWith(QStringLiteral("KS-H1")) &&
-                    c.name.compare(c.ftms_treadmill, Qt::CaseInsensitive);
-         }},
-        {QStringLiteral("shuaa5treadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("ZW-"))) &&
-                    c.ftms_bike.contains(QZSettings::default_ftms_bike);
-         }},
-        {QStringLiteral("truetreadmill"), TREADMILL, [](const Context &c) {
-             return ((c.upperName.startsWith(QStringLiteral("TRUE")) &&
-                      !(c.upperName.startsWith(QStringLiteral("TRUE TREADMILL ")) &&
-                        c.name.length() > QStringLiteral("TRUE TREADMILL ").length() &&
-                        QRegularExpression(QStringLiteral("TRUE TREADMILL \\d{3,}$")).match(c.upperName).hasMatch()) &&
-                      !(c.upperName.startsWith(QStringLiteral("TRUE ELLIPTICAL ")) &&
-                        c.name.length() > QStringLiteral("TRUE ELLIPTICAL ").length() &&
-                        QRegularExpression(QStringLiteral("TRUE ELLIPTICAL \\d{3,}$")).match(c.upperName).hasMatch()) &&
-                      !(c.upperName.startsWith(QStringLiteral("TRUE 1000")))) ||
-                     c.upperName.startsWith(QStringLiteral("ASSAULT TREADMILL ")) ||
-                     (c.upperName.startsWith(QStringLiteral("WDWAY")) && c.name.length() == 8) ||
-                     (c.upperName.startsWith(QStringLiteral("TREADMILL")) &&
-                      !(c.flow_fitness_runner_dtm2000i && trxappgateusbtreadmill::isFlowFitnessDeviceName(c.name)) &&
-                      !c.gem_module_inclination && !c.hasService(QBluetoothUuid((quint16)0x1814)) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826)))) &&
-                    c.ftms_treadmill.contains(QZSettings::default_ftms_treadmill);
-         }},
-        {QStringLiteral("solef80treadmill"), TREADMILL, [](const Context &c) {
-             return ((c.upperName.startsWith(QStringLiteral("F80")) && c.sole_inclination) ||
-                     (c.upperName.startsWith(QStringLiteral("F89")) && c.sole_inclination) ||
-                     c.upperName.startsWith(QStringLiteral("F65")) ||
-                     (c.upperName.startsWith(QStringLiteral("TT8")) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     c.upperName.startsWith(QStringLiteral("F63")) ||
-                     (c.upperName.startsWith(QStringLiteral("ST90")) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     c.upperName.startsWith(QStringLiteral("TRX7.5")) ||
-                     (c.upperName.startsWith(QStringLiteral("S77")) && c.sole_inclination) ||
-                     (c.upperName.startsWith(QStringLiteral("F85")) && c.sole_inclination) ||
-                     (QStringList({QStringLiteral("SPIRIT BT"), QStringLiteral("XTERRA BT"), QStringLiteral("SOLE BT"),
-                                   QStringLiteral("FUEL BT"), QStringLiteral("TR3.0"), QStringLiteral("TR6.45"),
-                                   QStringLiteral("TR6.65"), QStringLiteral("CT900"), QStringLiteral("F950L-PRO"),
-                                   QStringLiteral("FT500"), QStringLiteral("FT520"), QStringLiteral("T3")})
-                          .contains(c.name, Qt::CaseInsensitive) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826)))) &&
-                    c.ftms_treadmill.contains(QZSettings::default_ftms_treadmill);
-         }},
-        {QStringLiteral("speraxtreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("SPERAX_RM01")) ||
-                     c.upperName.startsWith(QStringLiteral("SPERAX_RM-02")));
-         }},
-        {QStringLiteral("lifefitnesstreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("LF")) && (c.name.length() == 18 || c.name.length() == 15));
-         }},
-        {QStringLiteral("wahookickruntreadmill"), TREADMILL, [](const Context &c) {
-             return c.upperName.startsWith(QStringLiteral("KICKR RUN"));
-         }},
-        {QStringLiteral("ypootreadmill"), TREADMILL, [](const Context &c) {
-             return (c.name.startsWith(QStringLiteral("YPTM-U"), Qt::CaseInsensitive) ||
-                     c.name.startsWith(QStringLiteral("YP-M1552-"), Qt::CaseInsensitive));
-         }},
-        {QStringLiteral("kettlerrun7treadmill"), TREADMILL, [](const Context &c) {
-             return isKettlerRunBleName(c.name);
-         }},
         {QStringLiteral("horizontreadmill"), TREADMILL, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("HORIZON")) ||
                      c.upperName.startsWith(QStringLiteral("YPTM-")) ||
@@ -642,16 +422,7 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                     !c.upperName.startsWith(QStringLiteral("KS-HT-"));
          }},
 #ifndef Q_OS_IOS
-        {QStringLiteral("technogymmyruntreadmillrfcomm"), TREADMILL, [](const Context &c) {
-             return ((c.upperName.startsWith(QStringLiteral("MYRUN ")) ||
-                      c.upperName.startsWith(QStringLiteral("MERACH-U3")))) &&
-                    c.technogym_myrun_treadmill_experimental;
-         }},
 #endif
-        {QStringLiteral("technogymmyruntreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("MYRUN ")) ||
-                     c.upperName.startsWith(QStringLiteral("MERACH-U3")));
-         }},
 #if 0 // rowing and cycling
         {QStringLiteral("tacxneo2"), BIKE, [](const Context &c) {
              return (c.upperName.startsWith("TACX ") || c.upperName == QStringLiteral("NEO 2T") ||
@@ -908,39 +679,12 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.upperName.startsWith(QStringLiteral("PM5")) && c.upperName.endsWith(QStringLiteral("ROW"))));
          }},
 #endif
-        {QStringLiteral("echelonstairclimber"), STAIRCLIMBER, [](const Context &c) {
-             return (c.upperName.startsWith(QLatin1String("ECH-EC-SPT")));
-         }},
-        {QStringLiteral("sunnyfitstepper"), STAIRCLIMBER, [](const Context &c) {
-             return c.upperName.startsWith(QLatin1String("SF-S"));
-         }},
-        {QStringLiteral("echelonstride"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QLatin1String("ECH-STRIDE")) ||
-                     c.upperName.startsWith(QLatin1String("ECH-UK-")) ||
-                     c.upperName.startsWith(QLatin1String("ECH-FR-")) ||
-                     c.upperName.startsWith(QLatin1String("STRIDE")) ||
-                     c.upperName.startsWith(QLatin1String("STRIDE6S-")) ||
-                     c.upperName.startsWith(QLatin1String("ECH-SD-SPT")));
-         }},
-        {QStringLiteral("octaneelliptical"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QLatin1String("Q37")));
-         }},
-        {QStringLiteral("octanetreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QLatin1String("ZR7")) || c.upperName.startsWith(QLatin1String("ZR8")));
-         }},
-        {QStringLiteral("ziprotreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QLatin1String("RZ_TREADMIL")));
-         }},
 #if 0 // rowing and cycling
         {QStringLiteral("lifespanbike"), BIKE, [](const Context &c) {
              return (c.upperName.startsWith(QLatin1String("LIFESPAN"))) &&
                     c.settings.value(QZSettings::lifespan_bike, QZSettings::default_lifespan_bike).toBool();
          }},
 #endif
-        {QStringLiteral("lifespantreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QLatin1String("LIFESPAN"))) &&
-                    !c.settings.value(QZSettings::lifespan_bike, QZSettings::default_lifespan_bike).toBool();
-         }},
 #if 0 // rowing and cycling
         {QStringLiteral("echelonrower"), ROWING, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("ECH-ROW")) ||
@@ -982,9 +726,6 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      (c.upperName.startsWith(QStringLiteral("AF")) && c.name.length() == 7));
          }},
 #endif
-        {QStringLiteral("sportstechelliptical"), ELLIPTICAL, [](const Context &c) {
-             return c.upperName.startsWith(QStringLiteral("EW-EP-"));
-         }},
 #if 0 // rowing and cycling
         {QStringLiteral("fitshowrower"), ROWING, [](const Context &c) {
              return c.fitshow_rower && fitshowrower::isFitshowRowerDeviceName(c.name);
@@ -1017,37 +758,11 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                      c.upperName.contains(QStringLiteral("_IFIT_BIKE")));
          }},
 #endif
-        {QStringLiteral("proformtreadmill"), TREADMILL, [](const Context &c) {
-             return (c.name.startsWith(QStringLiteral("I_TL")) || c.name.startsWith(QStringLiteral("I_IT")) ||
-                     c.upperName.contains(QStringLiteral("_IFIT TREADMILL")));
-         }},
-        {QStringLiteral("eslinkertreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("ESANGLINKER")) ||
-                     c.upperName.startsWith(QStringLiteral("ESLINKER")));
-         }},
-        {QStringLiteral("deerruntreadmill"), TREADMILL, [](const Context &c) {
-             return c.upperName.startsWith(QStringLiteral("PITPAT-T"));
-         }},
-        {QStringLiteral("paferstreadmill"), TREADMILL, [](const Context &c) {
-             return c.upperName.startsWith(QStringLiteral("PAFERS_")) &&
-                    (c.pafers_treadmill || c.pafers_treadmill_bh_iboxster_plus) && !c.pafers_rower;
-         }},
         {QStringLiteral("moxy5sensor"), TREADMILL, [](const Context &c) {
              return c.upperName.startsWith(QStringLiteral("MOXY6"));
          }},
         {QStringLiteral("coresensor"), UNKNOWN, [](const Context &c) {
              return c.upperName.startsWith(QStringLiteral("CORE "));
-         }},
-        {QStringLiteral("bowflext216treadmill"), TREADMILL, [](const Context &c) {
-             return c.upperName.startsWith(QStringLiteral("BOWFLEX T"));
-         }},
-        {QStringLiteral("crossrope"), JUMPROPE, [](const Context &c) {
-             return c.upperName.startsWith(QStringLiteral("CROSSROPE"));
-         }},
-        {QStringLiteral("nautilustreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("NAUTILUS T")) ||
-                     c.upperName.startsWith(QStringLiteral("SCHWINN T")) ||
-                     c.upperName.startsWith(QStringLiteral("SCHWINN 570T")));
          }},
 #if 0 // rowing and cycling
         {QStringLiteral("flywheelbike"), BIKE, [](const Context &c) {
@@ -1063,13 +778,6 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
              return c.upperName.startsWith(QStringLiteral("ICONSOLE+")) && c.trx_route_key;
          }},
 #endif
-        {QStringLiteral("toorxtreadmill"), TREADMILL, [](const Context &c) {
-             return (c.name.startsWith(QStringLiteral("TRX ROUTE KEY")) ||
-                     c.upperName.startsWith(QStringLiteral("MASTERT40-")) ||
-                     c.upperName.startsWith(QStringLiteral("BH DUALKIT TREAD")) ||
-                     c.upperName.startsWith(QStringLiteral("TF-T")) ||
-                     c.upperName.startsWith(QStringLiteral("BH-TR-")));
-         }},
 #if 0 // rowing and cycling
         {QStringLiteral("iconceptbike"), BIKE, [](const Context &c) {
              return ((c.upperName.startsWith(QStringLiteral("BH DUALKIT")) &&
@@ -1078,35 +786,6 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                     !c.iconcept_elliptical;
          }},
 #endif
-        {QStringLiteral("iconceptelliptical"), ELLIPTICAL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("BH DUALKIT"))) && c.iconcept_elliptical;
-         }},
-        {QStringLiteral("spirittreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("XT385")) ||
-                     (c.upperName.startsWith(QStringLiteral("XT485")) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     c.upperName.startsWith(QStringLiteral("XT800")) ||
-                     c.upperName.startsWith(QStringLiteral("XT900")));
-         }},
-        {QStringLiteral("activiotreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("RUNNERT")) ||
-                     c.hasService(QBluetoothUuid(QStringLiteral("e54eaa50-371b-476c-99a3-74d267e3edae"))));
-         }},
-        {QStringLiteral("trxappgateusbtreadmill"), TREADMILL, [](const Context &c) {
-             return ((c.name.startsWith(QStringLiteral("TOORX"))) || (c.name.startsWith(QStringLiteral("V-RUN"))) ||
-                     (c.upperName.startsWith(QStringLiteral("K80_"))) ||
-                     (c.upperName.startsWith(QStringLiteral("I-CONSOLE+"))) ||
-                     (c.upperName.startsWith(QStringLiteral("ICONSOLE+"))) ||
-                     (c.upperName.startsWith(QStringLiteral("I-RUNNING"))) ||
-                     (c.upperName.startsWith(QStringLiteral("DKN RUN"))) ||
-                     (c.upperName.startsWith(QStringLiteral("ADIDAS "))) ||
-                     (c.upperName.startsWith(QStringLiteral("REEBOK"))) ||
-                     (c.flow_fitness_runner_dtm2000i && trxappgateusbtreadmill::isFlowFitnessDeviceName(c.name))) &&
-                    c.name.compare(c.ftms_treadmill, Qt::CaseInsensitive) && !c.toorx_bike && !c.toorx_ftms &&
-                    !c.toorx_ftms_treadmill && !c.iconsole_elliptical && !c.iconsole_rower &&
-                    c.ftms_elliptical.contains(QZSettings::default_ftms_elliptical) &&
-                    c.ftms_bike.contains(QZSettings::default_ftms_bike);
-         }},
 #if 0 // rowing and cycling
         // as in the chain, && binds tighter than ||: a TCnnn name matches whatever the settings
         {QStringLiteral("trxappgateusbbike"), BIKE, [](const Context &c) {
@@ -1181,32 +860,6 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                       !c.upperName.startsWith(QStringLiteral("MRK-T12-"))));
          }},
 #endif
-        {QStringLiteral("focustreadmill"), TREADMILL, [](const Context &c) {
-             return (c.upperName.startsWith(QStringLiteral("EW-TM-")) ||
-                     c.upperName.startsWith(QStringLiteral("E450")));
-         }},
-        {QStringLiteral("fitshowtreadmill"), TREADMILL, [](const Context &c) {
-             return ((c.name.startsWith(QStringLiteral("FS-")) && !c.upperName.startsWith(QStringLiteral("FS-YK-")) &&
-                      !c.fitshow_rower && !c.snode_bike &&
-                      !c.fitplus_bike && !c.iconsole_elliptical) ||
-                     (c.upperName.startsWith(QStringLiteral("TR510-T"))) ||
-                     c.upperName.startsWith(QStringLiteral("ZY-")) ||
-                     c.upperName.startsWith(QStringLiteral("ZYBLE-")) ||
-                     c.upperName.startsWith(QStringLiteral("KXD-")) ||
-                     c.upperName.startsWith(QStringLiteral("WT08-")) ||
-                     c.upperName.startsWith(QStringLiteral("WT08C-")) ||
-                     c.upperName.startsWith(QStringLiteral("MRK-T12-")) ||
-                     (c.upperName.startsWith(QStringLiteral("NOBLEPRO CONNECT")) &&
-                      !c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     (c.name.startsWith(QStringLiteral("SW")) && c.name.length() == 14 && !c.name.contains('(') &&
-                      !c.name.contains(')') && !c.hasService(QBluetoothUuid((quint16)0x1826))) ||
-                     (c.name.startsWith(QStringLiteral("SW")) && c.name.length() == 15 && c.name.indexOf('-') == 10) ||
-                     (c.upperName.startsWith(QStringLiteral("WINFITA"))) ||
-                     c.upperName.startsWith(QStringLiteral("TUNTURI T80-")) ||
-                     (c.upperName.startsWith(QStringLiteral("SW-BLE"))) ||
-                     (c.name.startsWith(QStringLiteral("BF70")))) &&
-                    !c.isConfiguredFtmsRowerDevice && !c.iconsole_elliptical;
-         }},
 #if 0 // rowing and cycling
         {QStringLiteral("inspirebike"), BIKE, [](const Context &c) {
              return c.upperName.startsWith(QStringLiteral("IC")) && c.name.length() == 8;

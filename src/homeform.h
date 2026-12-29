@@ -282,9 +282,8 @@ class homeform : public QObject {
     // the chosen sensor was not found or is silent and the machine sends a heart rate: {text, spoken} for the same
     // bar, else empty. text has the heart rate of now, spoken the one of the moment the bar appeared
     Q_PROPERTY(QVariantMap machineHeartRateOffer READ machineHeartRateOffer NOTIFY machineHeartRateOfferChanged)
-    // an iConsole console QZ connected as a treadmill says it is a bike or an elliptical, or a Matrix console sends
-    // only bike data: {hint: trxappgateusbtreadmill::ConsoleTypeHint or horizontreadmill::BikeDataConsoleTypeHint,
-    // name, ftms: Toorx FTMS Bike is worth a try (iConsole only)}; empty: no hint. The hints of FtmsHint too
+    // a Matrix console QZ connected as a treadmill sends only bike data:
+    // {hint: horizontreadmill::BikeDataConsoleTypeHint, name}; empty: no hint. The hints of FtmsHint too
     Q_PROPERTY(QVariantMap consoleTypeHint READ consoleTypeHint NOTIFY consoleTypeHintChanged)
     // The rows of the "Current setup" page, see CurrentSetup::rows(); kept up to date while the page is shown
     Q_PROPERTY(QVariantList currentSetup READ currentSetup NOTIFY currentSetupChanged)
@@ -422,7 +421,7 @@ class homeform : public QObject {
     // The hint closes on any answer: a button that opens the settings, "Not now" (dontAskAgain false: shown again
     // when QZ connects the console again from scratch, as at the next start) or "Don't ask again" (dontAskAgain true: never again for this console)
     Q_INVOKABLE void consoleTypeHintDismiss(bool dontAskAgain);
-    // Next to trxappgateusbtreadmill::ConsoleTypeHint (1, 2) and horizontreadmill::BikeDataConsoleTypeHint (3)
+    // Next to horizontreadmill::BikeDataConsoleTypeHint (3)
     enum FtmsHint {
         UnknownFtmsHint = 4,  // nothing connected, an FTMS machine nearby QZ doesn't know
         NoDataFtmsHint = 5,   // advertises FTMS, connected by a driver of another protocol, but no data comes

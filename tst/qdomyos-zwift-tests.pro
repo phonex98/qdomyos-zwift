@@ -5,7 +5,6 @@ include(gtest_dependency.pri)
 
 TEMPLATE = app
 
-RESOURCES += Devices/ypoom5distance.qrc
 
 CONFIG += console c++17
 CONFIG -= app_bundle
@@ -41,8 +40,6 @@ SOURCES += \
         ToolTests/corospod2protocoltests.cpp \
         ToolTests/datafoldertests.cpp \
         ToolTests/ksespinclinationtests.cpp \
-        ToolTests/fitshowstartspeedgatetests.cpp \
-        ToolTests/fitshowadvertisementtests.cpp \
         ToolTests/targetzonetiletests.cpp \
         ToolTests/datelocaletests.cpp \
         ToolTests/resistancepresettilelabeltests.cpp \
@@ -67,32 +64,20 @@ SOURCES += \
 #         Devices/TestZwiftRideController.cpp \
 #         Devices/TestShimanoDi2Controller.cpp \
 #         Devices/TestApexBikeParser.cpp \
-        Devices/TestEchelonUnlock.cpp \
-        Devices/TestFitProProtocol.cpp \
-        Devices/TestNautilusTreadmillParser.cpp \
+#         Devices/TestEchelonUnlock.cpp \
 #         Devices/TestFtmsBikeResistance.cpp \
 #         Devices/TestBkoolBikeCadence.cpp \
 #         Devices/TestMyxBikeSensor.cpp \
-        Devices/TestYpooM5Control.cpp \
-        Devices/TestYpooTreadmill.cpp \
-        Devices/TestYpooM5Distance.cpp \
         Devices/TestFtmsTreadmillControl.cpp \
         Devices/TestParagonXTelemetry.cpp \
         Devices/TestHorizonT20204.cpp \
         Devices/TestHorizonTreadmillHeartRate.cpp \
-        Devices/TestTreadmillHeartRate.cpp \
         Devices/TestTreadmillCadence.cpp \
-        Devices/TestTrxAppGateUsBellipticalParser.cpp \
-        Devices/TestTrxAppGateUsTreadmillParser.cpp \
 #         Devices/TestTrxAppGateUsRowerParser.cpp \
 #         Devices/TestKeepBikeParser.cpp \
 #         Devices/TestFitshowRowerParser.cpp \
 #         Devices/TestSportsPlusBikeParser.cpp \
-        Devices/TestWahooKickrRunParser.cpp \
-        Devices/TestLifeFitness95TParser.cpp \
-        Devices/TestLifeFitnessWorkout.cpp \
 #         Devices/TestRenphoBikeKnobGears.cpp \
-        Devices/TestNordictrackEllipticalS700Parser.cpp \
 #         Devices/TestXcxBikeParser.cpp \
 #         Devices/TestFtmsBikeParser.cpp \
 #         Devices/TestRowerTargetResistance.cpp \
@@ -100,11 +85,11 @@ SOURCES += \
 #         Devices/TestPafersRowerRouting.cpp \
         Devices/TestHeartRateSensorOffer.cpp \
         Devices/TestDirconSerialNumber.cpp \
-        Devices/TestIConsoleTypeHint.cpp \
+        Devices/TestConsoleTypeHint.cpp \
         Devices/TestUnknownFtmsHint.cpp \
         Devices/TestFtmsBikeDataHint.cpp \
 #         Devices/TestFreebeatBoomBikeParser.cpp \
-        Devices/TestKettlerClassicProtocol.cpp \
+#         Devices/TestKettlerClassicProtocol.cpp \
 #         Devices/TestFitPlusBikeResistance.cpp \
         Devices/TestTargetPowerOverride.cpp \
         Devices/TestExternalPowerErg.cpp \
@@ -153,23 +138,14 @@ HEADERS += \
 #     Devices/TestSchwinn411510EParser.h \
 #     Devices/TestKettlerUSBProtocol.h \
 #     Devices/TestApexBikeParser.h \
-    Devices/TestEchelonUnlock.h \
-    Devices/TestNautilusTreadmillParser.h \
+#     Devices/TestEchelonUnlock.h \
 #     Devices/TestFtmsBikeResistance.h \
-    Devices/TestTrxAppGateUsBellipticalParser.h \
-    Devices/TestTrxAppGateUsTreadmillParser.h \
 #     Devices/TestKeepBikeParser.h \
 #     Devices/TestFitshowRowerParser.h \
 #     Devices/TestSportsPlusBikeParser.h \
-    Devices/TestWahooKickrRunParser.h \
-    Devices/TestLifeFitness95TParser.h \
-    Devices/TestLifeFitnessWorkout.h \
 #     Devices/TestRenphoBikeKnobGears.h \
-    Devices/TestNordictrackEllipticalS700Parser.h \
 #     Devices/TestXcxBikeParser.h \
 #     Devices/TestFtmsBikeParser.h \
-    Devices/TestOctaneTreadmillZR8.h \
-    Devices/TestSunnyfitStepper.h \
     Erg/ergtabletestsuite.h \
     GarminConnect/garminconnecttestsuite.h \
     TrainingProgram/trainprogramtestsuite.h \

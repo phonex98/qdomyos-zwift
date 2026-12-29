@@ -539,11 +539,11 @@ jobs:
       - name: Verify virtual FTMS treadmill control regressions
         working-directory: tst
         run: |
-          GTEST_OUTPUT=xml:test-results/virtual-ftms-stop.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='FtmsTreadmillControlTest.*:YpooTreadmillTest.*'
+          GTEST_OUTPUT=xml:test-results/virtual-ftms-stop.xml GTEST_COLOR=1 ./qdomyos-zwift-tests --gtest_filter='FtmsTreadmillControlTest.*'
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
           root = ET.parse("test-results/virtual-ftms-stop.xml").getroot()
-          for name in ("FtmsTreadmillControlTest", "YpooTreadmillTest"):
+          for name in ("FtmsTreadmillControlTest",):
               cases = [case for suite in root.findall("testsuite") if suite.get("name") == name
                        for case in suite.findall("testcase")]
               assert cases, f"No tests executed for {name}"

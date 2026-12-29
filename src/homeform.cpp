@@ -3,7 +3,6 @@
 #include "devices/bike.h"
 #include "requiredspeedgoal.h"
 #include <QTranslator>
-#include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
 // #include "devices/echelonconnectsport/echelonconnectsport.h"
 // #include "devices/fakebike/fakebike.h"
 // #include "devices/fitshowrower/fitshowrower.h"
@@ -2924,9 +2923,6 @@ void homeform::consoleTypeHintFound(int hint, const QString &deviceName) {
     QVariantMap value;
     value.insert(QStringLiteral("hint"), hint);
     value.insert(QStringLiteral("name"), deviceName);
-    // Toorx FTMS Bike: the iConsole hints only
-    value.insert(QStringLiteral("ftms"), !ftmsHint && hint != horizontreadmill::BikeDataConsoleTypeHint &&
-                                             trxappgateusbtreadmill::consoleTypeHintOffersFtms(deviceName));
     m_consoleTypeHint = value;
     emit consoleTypeHintChanged();
 }
@@ -3213,21 +3209,22 @@ bool connectionStateMissing(bluetoothdevice *device) {
         return true;
 #endif
 #else
-    if (isOneOf</* computrainerbike, kettlerusbbike, freebeatbike, csaferower, */ technogymmyruntreadmillrfcomm>(device))
-        return true;
+    // if (isOneOf<computrainerbike, kettlerusbbike, freebeatbike, csaferower>(device))
+    //     return true;
 #endif
 #if 0 // rowing and cycling
     // looks for ConnectedState, which lasts only until the services are discovered: false during the ride
     if (isOneOf<kettlerracersbike>(device))
         return true;
 #endif
-    return isOneOf</* antbike, android_antbike, pelotonbike, */ nordictrackifitadbtreadmill, /* nordictrackifitadbbike, */
-                   nordictrackifitadbelliptical, /* nordictrackifitadbrower, iconceptbike, */ iconceptelliptical,
-                   toorxtreadmill>(device);
+    // return isOneOf<antbike, android_antbike, pelotonbike, nordictrackifitadbbike, nordictrackifitadbrower,
+    //                iconceptbike>(device);
+    Q_UNUSED(device)
+    return false;
 }
 
 CurrentSetup::Link linkOf(bluetoothdevice *device) {
-    if (isOneOf</* fakebike, */ fakeelliptical, /* fakerower, */ faketreadmill>(device))
+    if (isOneOf</* fakebike, fakerower, */ faketreadmill>(device))
         return CurrentSetup::Simulated;
     if (connectionStateMissing(device))
         return CurrentSetup::Unknown;
@@ -3905,28 +3902,6 @@ void homeform::trainProgramSignals() {
                 &bluetoothdevice::workoutEventStateChanged);
         connect(trainProgram, &trainprogram::zwiftLoginState, this, &homeform::zwiftLoginState);
 
-        if (auto *lifeFitness = dynamic_cast<lifefitnesstreadmill *>(bluetoothManager->device())) {
-            lifefitnessworkout::Program program;
-            lifefitnessworkout::Profile profile;
-            QSettings settings;
-            profile.age = settings.value(QZSettings::age, QZSettings::default_age).toInt();
-            profile.gender = settings.value(QZSettings::sex, QZSettings::default_sex).toString().compare(
-                                 QStringLiteral("Female"), Qt::CaseInsensitive) == 0
-                                 ? 1
-                                 : 0;
-            profile.weightKg = settings.value(QZSettings::weight, QZSettings::default_weight).toDouble();
-            profile.heightCm = settings.value(QZSettings::height, QZSettings::default_height).toDouble();
-
-            QString error;
-            if (trainProgram && lifefitnessworkout::buildProgram(trainProgram->rows, trainProgram->description, profile,
-                                                                  program, &error)) {
-                lifeFitness->setLifeFitnessWorkout(program.summaryFrames, program.detailFrames);
-            } else {
-                lifeFitness->setLifeFitnessWorkout({}, {});
-                if (!error.isEmpty())
-                    qDebug() << QStringLiteral("Life Fitness workout not prepared:") << error;
-            }
-        }
 
         if (trainProgram) {
             // chartTargetWorkout() also returns true for pure heart-rate-driven rows (HRabove/HRbelow/zoneHR/etc,
@@ -4160,13 +4135,6 @@ static bool treadmillTileNeedsAutoResistance(bluetoothdevice *dev, const QString
     if (dynamic_cast<wahoodircontreadmill *>(dev)) {
         return false;
     }
-    // these never send a speed or an inclination to the treadmill, with Auto Resistance on or off
-    if (dynamic_cast<bowflext216treadmill *>(dev) || dynamic_cast<bowflextreadmill *>(dev) ||
-        dynamic_cast<kettlerrun7treadmill *>(dev) || dynamic_cast<lifefitnesstreadmill *>(dev) ||
-        dynamic_cast<lifespantreadmill *>(dev) || dynamic_cast<nautilustreadmill *>(dev) ||
-        dynamic_cast<octanetreadmill *>(dev) || dynamic_cast<truetreadmill *>(dev)) {
-        return false;
-    }
     // treadmill::simulateInclinationWithSpeed turns the inclination into a speed based on the last recorded
     // request, which can be the one of an app that is being ignored: never move the belt by that
     QSettings settings;
@@ -4176,26 +4144,9 @@ static bool treadmillTileNeedsAutoResistance(bluetoothdevice *dev, const QString
                             .toBool()) {
         return false;
     }
-    // a Stryd has no belt to drive and trxappgateusbtreadmill has no speed command, only the inclination can be set
-    if (speedButton && (dynamic_cast<strydrunpowersensor *>(dev) || dynamic_cast<trxappgateusbtreadmill *>(dev))) {
+    // a Stryd has no belt to drive
+    if (speedButton && dynamic_cast<strydrunpowersensor *>(dev)) {
         return false;
-    }
-    // the drivers of these have no inclination command
-    if (!speedButton && (dynamic_cast<kingsmithr1protreadmill *>(dev) || dynamic_cast<kingsmithr2treadmill *>(dev) ||
-                         dynamic_cast<speraxtreadmill *>(dev))) {
-        return false;
-    }
-    if (auto *proform = dynamic_cast<proformtreadmill *>(dev)) {
-        // the generic mode drops the request while Auto Resistance is off when it writes it, so a press applied
-        // here would never reach the treadmill: keep it as it is
-        if (proform->isGenericMode()) {
-            return false;
-        }
-        // the deck of the 105 CST is moved by hand: + and - already enter its inclination (see Plus), a preset
-        // cannot move it
-        if (!speedButton && proform->hasManualInclination()) {
-            return false;
-        }
     }
     return true;
 }
@@ -7750,31 +7701,19 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     if (bluetoothManager->device() == nullptr)
         return;
 
-    // a console connected as a treadmill that is a bike or an elliptical (iConsole, Matrix). Before the guard
+    // a console connected as a treadmill that is a bike or an elliptical (Matrix). Before the guard
     // below: the driver is created again in the same session (Bluetooth off and on), and a bar about the previous
     // device doesn't stay
     if (!m_consoleTypeHint.isEmpty()) {
         m_consoleTypeHint.clear();
         emit consoleTypeHintChanged();
     }
-    if (trxappgateusbtreadmill *trx = qobject_cast<trxappgateusbtreadmill *>(bluetoothManager->device()))
-        connect(trx, &trxappgateusbtreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound,
-                Qt::UniqueConnection);
     // a Matrix CTM... bike connected as a treadmill (horizontreadmill::sendsOnlyBikeData)
     if (horizontreadmill *horizon = qobject_cast<horizontreadmill *>(bluetoothManager->device()))
         connect(horizon, &horizontreadmill::consoleTypeHintFound, this, &homeform::consoleTypeHintFound,
                 Qt::UniqueConnection);
-    // an FTMS machine connected by its name with a driver of another protocol: in the logs of the issues these
-    // three got no data from some of them, and the FTMS setting of its type takes such a machine from them (all their
-    // names but ADIDAS<digits> with FTMS Bike and MRK-T12-... with FTMS Treadmill)
     m_ftmsNoDataSeconds = 0;
-    const bluetoothdevice *machine = bluetoothManager->device();
-    if (!bluetooth::ftmsMachineChosen() &&
-        (/* qobject_cast<const trxappgateusbbike *>(machine) || qobject_cast<const fitplusbike *>(machine) || */
-         qobject_cast<const fitshowtreadmill *>(machine)))
-        m_ftmsNoDataTimer.start();
-    else
-        m_ftmsNoDataTimer.stop();
+    m_ftmsNoDataTimer.stop();
 
     // if the device reconnects in the same session, the tiles shouldn't be created again
     static bool first = false;
@@ -8624,9 +8563,7 @@ void homeform::Plus(const QString &name) {
                 if (step < ((treadmill *)bluetoothManager->device())->minStepInclination())
                     step = ((treadmill *)bluetoothManager->device())->minStepInclination();
                 double perc = ((treadmill *)bluetoothManager->device())->currentInclination().value() + step;
-                auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
-                if (!proform || !proform->setManual105CstInclination(perc))
-                    ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
+                ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
             } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
                 double step =
                     settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)
@@ -8973,9 +8910,7 @@ void homeform::Minus(const QString &name) {
                 if (step < ((treadmill *)bluetoothManager->device())->minStepInclination())
                     step = ((treadmill *)bluetoothManager->device())->minStepInclination();
                 double perc = ((treadmill *)bluetoothManager->device())->currentInclination().value() - step;
-                auto *proform = dynamic_cast<proformtreadmill *>(bluetoothManager->device());
-                if (!proform || !proform->setManual105CstInclination(perc))
-                    ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
+                ((treadmill *)bluetoothManager->device())->changeInclination(perc, perc);
             } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
                 double step =
                     settings.value(QZSettings::treadmill_step_incline, QZSettings::default_treadmill_step_incline)

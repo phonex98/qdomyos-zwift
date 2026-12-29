@@ -6,7 +6,6 @@
 #include "Tools/testsettings.h"
 #include "devices/dircon/dirconmanager.h"
 // #include "devices/fakebike/fakebike.h"
-#include "devices/fakeelliptical/fakeelliptical.h"
 // #include "devices/fakerower/fakerower.h"
 #include "devices/faketreadmill/faketreadmill.h"
 #include "qzsettings.h"
@@ -65,7 +64,6 @@ TEST_F(DirconSerialNumberTest, IdZeroKeepsTheSerialNumbersOfEveryDeviceType) {
     // EXPECT_EQ(start<fakebike>(), bike);
     // EXPECT_EQ(start<fakerower>(), bike);
     EXPECT_EQ(start<faketreadmill>(), treadmill);
-    EXPECT_EQ(start<fakeelliptical>(), treadmill);
 }
 
 TEST_F(DirconSerialNumberTest, TheSerialNumberHasTheIdAndTheDeviceType) {
@@ -75,7 +73,6 @@ TEST_F(DirconSerialNumberTest, TheSerialNumberHasTheIdAndTheDeviceType) {
     // EXPECT_EQ(start<fakebike>(), bike);
     // EXPECT_EQ(start<fakerower>(), bike);
     EXPECT_EQ(start<faketreadmill>(), treadmill);
-    EXPECT_EQ(start<fakeelliptical>(), treadmill);
 }
 
 TEST_F(DirconSerialNumberTest, TwoQzWithDifferentIdsShareNoSerialNumber) {

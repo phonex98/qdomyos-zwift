@@ -2,12 +2,9 @@
 
 #include <QBluetoothUuid>
 #include <QByteArray>
-#include <string>
 
 #include "Tools/testsettings.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
-#include "devices/proformtreadmill/proformtreadmill.h"
-#include "devices/ypootreadmill/ypootreadmill.h"
 #include "qzsettings.h"
 
 // Regression tests for the cadence sources of the treadmill drivers that estimate the cadence from speed. An external
@@ -24,30 +21,6 @@ class TreadmillCadenceTestAccess {
     static void feedSpeed(horizontreadmill &device) {
         device.processCharacteristic(QBluetoothUuid((quint16)0x2ACD), QByteArray::fromHex("00005802"));
     }
-    static void feedSpeed(ypootreadmill &device) {
-        // Instantaneous speed, inclination and ramp angle.
-        device.processTelemetry(QByteArray::fromHex("0800580200000000"), 0);
-    }
-    static void feedSpeed(proformtreadmill &device) {
-        if (device.genericMode) {
-            // Verified telemetry frame of PETL59716.0 (issue 6104): target 6.00, actual 6.13 km/h, running.
-            const std::string frame =
-                "0431020258020000000030000000000000000231006502310000001d5c04002c0100000000b400000000000000000000ec";
-            FitProProtocol::Bytes bytes;
-            for (std::size_t i = 0; i + 1 < frame.size(); i += 2)
-                bytes.push_back(static_cast<uint8_t>(std::stoul(frame.substr(i, 2), nullptr, 16)));
-            device.genericExpectedOpcode = 2;
-            device.genericMaxSpeed = 20;
-            device.genericMinGrade = -3;
-            device.genericMaxGrade = 15;
-            device.genericHandleReply(proformtreadmill::GenericStep::Poll, bytes);
-            return;
-        }
-        device.initDone = true;
-        // Speed in bytes 10-11, inclination 0, watts 0.
-        device.characteristicChanged(QLowEnergyCharacteristic(),
-                                     QByteArray::fromHex("0012010402310000000058020000000000000000"));
-    }
     static void feedRsc(horizontreadmill &device, uint8_t cadence) {
         device.processCharacteristic(QBluetoothUuid((quint16)0x2A53),
                                      QByteArray::fromHex("00aa01") + QByteArray(1, char(cadence)));
@@ -61,32 +34,16 @@ using Access = TreadmillCadenceTestAccess;
 
 struct Horizon {
     using Device = horizontreadmill;
-    static constexpr bool generic = false;
 };
-struct Ypoo {
-    using Device = ypootreadmill;
-    static constexpr bool generic = false;
-};
-struct Proform {
-    using Device = proformtreadmill;
-    static constexpr bool generic = false;
-};
-struct ProformGeneric {
-    using Device = proformtreadmill;
-    static constexpr bool generic = true;
-};
-
 template <class Driver> class TreadmillCadenceTest : public ::testing::Test {
   protected:
     TestSettings settings{QStringLiteral("QZTests"), QStringLiteral("TreadmillCadence")};
     void SetUp() override {
         settings.qsettings.clear();
         settings.activate();
-        // read in the constructor of proformtreadmill
-        settings.qsettings.setValue(QZSettings::proform_treadmill_generic, Driver::generic);
     }
 };
-using Drivers = ::testing::Types<Horizon, Ypoo, Proform, ProformGeneric>;
+using Drivers = ::testing::Types<Horizon>;
 TYPED_TEST_SUITE(TreadmillCadenceTest, Drivers);
 
 class HorizonRscCadenceTest : public TreadmillCadenceTest<Horizon> {
@@ -100,7 +57,6 @@ TYPED_TEST(TreadmillCadenceTest, WithoutASensorTheCadenceIsEstimatedFromSpeed) {
     Access::feedSpeed(device);
     const double estimate = device.calculateCadenceFromSpeed(6.0);
     ASSERT_GT(estimate, 100);
-    // the generic ProForm frame has 6.13 km/h
     EXPECT_NEAR(device.currentCadence().value(), estimate, estimate * 0.03);
 }
 
