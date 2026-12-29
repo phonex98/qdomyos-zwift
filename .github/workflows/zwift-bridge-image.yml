@@ -1,0 +1,95 @@
+name: Zwift Bridge image
+
+# Builds docker/zwift-bridge and stores it as ghcr.io/<owner>/zwift-bridge:
+#   latest  from master
+#   test    from pull requests in this repository
+# The image has to stay private until the licence of src/fit-sdk is cleared. A package made by a public
+# repository may start public, so a small placeholder is pushed first, and the app is only pushed when
+# nobody can download that placeholder without signing in.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'qHttpServerBin/**'
+      - 'docker/zwift-bridge/**'
+      - '.gitmodules'
+      - '.github/workflows/zwift-bridge-image.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'qHttpServerBin/**'
+      - 'docker/zwift-bridge/**'
+      - '.gitmodules'
+      - '.github/workflows/zwift-bridge-image.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: zwift-bridge-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ALLOW_PUBLIC: 'false'
+
+jobs:
+  image:
+    # The token of a pull request from someone else's fork cannot publish
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Choose the name and tag
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          echo "NAME=${OWNER,,}/zwift-bridge" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF" = refs/heads/master ]; then tag=latest; else tag=test; fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Sign in to the registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Check that the image is private
+        if: env.ALLOW_PUBLIC != 'true'
+        run: |
+          mkdir "$RUNNER_TEMP/placeholder" && cd "$RUNNER_TEMP/placeholder"
+          echo "Placeholder, not the app" > README
+          printf 'FROM scratch\nCOPY README /README\n' > Dockerfile
+          docker build -t "ghcr.io/$NAME:placeholder" .
+          docker push "ghcr.io/$NAME:placeholder"
+          sleep 10
+          anonymous=$(curl -sS "https://ghcr.io/token?scope=repository:$NAME:pull" | jq -r '.token // empty')
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $anonymous" \
+            -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
+            "https://ghcr.io/v2/$NAME/manifests/placeholder")
+          echo "Download without signing in: HTTP $status"
+          case "$status" in
+            401|403) ;;
+            *) echo "::error::The package is not private (HTTP $status). The app was not pushed."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Build
+        run: |
+          docker build -f docker/zwift-bridge/Dockerfile -t "ghcr.io/$NAME:$TAG" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+
+      - name: Check that the programs are in the image
+        run: |
+          docker run --rm --entrypoint sh "ghcr.io/$NAME:$TAG" -c \
+            '! ldd /usr/local/bin/qdomyos-zwift | grep "not found" && command -v Xvnc && command -v websockify && command -v openbox'
+
+      - name: Push
+        run: docker push "ghcr.io/$NAME:$TAG"
