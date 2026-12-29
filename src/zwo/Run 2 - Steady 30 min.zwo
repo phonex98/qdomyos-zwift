@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workout_file>
+    <author>Zwift Bridge</author>
+    <name>Run 2 - Steady 30 min</name>
+    <description>One comfortable pace. Speeds are a share of your 10 km pace: set the same pace in Zwift and in Zwift Bridge.</description>
+    <sportType>run</sportType>
+    <durationType>time</durationType>
+    <tags/>
+    <workout>
+        <Warmup Duration="300" PowerLow="0.45" PowerHigh="0.75" pace="2"/>
+        <SteadyState Duration="1200" Power="0.8" pace="2"/>
+        <Cooldown Duration="300" PowerLow="0.75" PowerHigh="0.45" pace="2"/>
+    </workout>
+</workout_file>

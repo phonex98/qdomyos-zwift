@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workout_file>
+    <author>Zwift Bridge</author>
+    <name>Run 1 - Easy 20 min</name>
+    <description>A gentle run. Speeds are a share of your 10 km pace: set the same pace in Zwift and in Zwift Bridge.</description>
+    <sportType>run</sportType>
+    <durationType>time</durationType>
+    <tags/>
+    <workout>
+        <Warmup Duration="300" PowerLow="0.45" PowerHigh="0.65" pace="2"/>
+        <SteadyState Duration="600" Power="0.7" pace="2"/>
+        <Cooldown Duration="300" PowerLow="0.65" PowerHigh="0.45" pace="2"/>
+    </workout>
+</workout_file>

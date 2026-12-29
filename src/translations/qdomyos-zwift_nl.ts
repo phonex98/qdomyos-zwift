@@ -8005,8 +8005,8 @@ Voer de code hieronder in:</translation>
         <translation>Max. snelheid:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Vervangt de maximale snelheid van je loopband (om de topsnelheid te beperken). Standaard: 100 km/h (62.1 mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Vervangt de maximale snelheid van je loopband (om de topsnelheid te beperken). Standaard: 20 km/h (12.4 mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

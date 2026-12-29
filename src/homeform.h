@@ -707,6 +707,10 @@ class homeform : public QObject {
                ((virtualtreadmill *)bluetoothManager->device()->VirtualDevice())->autoInclinationEnabled();
     }
 
+    // True when Start would begin a new treadmill workout and none is chosen: Home.qml asks which one first
+    Q_INVOKABLE bool workoutChoiceNeeded() const;
+    Q_INVOKABLE void startWithoutWorkout();
+
     Q_INVOKABLE bool confirmStopEnabled() {
         QSettings settings;
         return settings.value(QZSettings::confirm_stop_workout, QZSettings::default_confirm_stop_workout).toBool();
@@ -1536,6 +1540,8 @@ public:
 
     QQmlApplicationEngine *engine;
     trainprogram *trainProgram = nullptr;
+    // The program of the last workout: it stays loaded after Stop, but the next workout asks again
+    QPointer<trainprogram> m_lastStartedProgram;
     // the GPX opened last: the equipment connected after that gets the route for the map in trainProgramSignals()
     QString gpxRouteFile;
     trainprogram *previewTrainProgram = nullptr;

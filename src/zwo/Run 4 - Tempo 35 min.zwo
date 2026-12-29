@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workout_file>
+    <author>Zwift Bridge</author>
+    <name>Run 4 - Tempo 35 min</name>
+    <description>Two harder blocks. Speeds are a share of your 10 km pace: set the same pace in Zwift and in Zwift Bridge.</description>
+    <sportType>run</sportType>
+    <durationType>time</durationType>
+    <tags/>
+    <workout>
+        <Warmup Duration="480" PowerLow="0.45" PowerHigh="0.8" pace="2"/>
+        <SteadyState Duration="480" Power="0.92" pace="2"/>
+        <SteadyState Duration="180" Power="0.65" pace="2"/>
+        <SteadyState Duration="480" Power="0.92" pace="2"/>
+        <Cooldown Duration="480" PowerLow="0.7" PowerHigh="0.45" pace="2"/>
+    </workout>
+</workout_file>

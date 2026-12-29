@@ -1068,6 +1068,7 @@ void horizontreadmill::update() {
                 requestSpeed = qMax(0.8, qMin(20.0, requestedSpeed));
                 qDebug() << "requestSpeed after Moovio supported-range clamp=" << requestSpeed;
             }
+            requestSpeed = limitToMaxSpeed(requestSpeed);
             bool minSpeed =
                 fabs(requestSpeed - float_one_point_round(speedForControl)) >= (minStepSpeed() - 0.09);
             bool forceSpeedNeed = checkIfForceSpeedNeeding(requestSpeed);

@@ -8257,8 +8257,8 @@ Please enter it below:</source>
         <translation>Макс. швидкість:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Задає максимальну швидкість бігової доріжки (щоб її обмежити). Типово 100 км/год (62.1 миль/год)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Задає максимальну швидкість бігової доріжки (щоб її обмежити). Типово 20 км/год (12.4 миль/год)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

@@ -113,6 +113,7 @@ class treadmill : public bluetoothdevice {
     void buttonHWStop();    // Physical stop button pressed on hardware
 
   protected:
+    double limitToMaxSpeed(double speed) const;
     volatile double requestSpeed = -1;
     double targetSpeed = -1;
     double requestInclination = -100;

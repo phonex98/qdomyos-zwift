@@ -60,6 +60,7 @@ void faketreadmill::update() {
     }
 
     if (requestSpeed != -1) {
+        requestSpeed = limitToMaxSpeed(requestSpeed);
         Speed = requestSpeed;
         emit debug(QStringLiteral("writing speed ") + QString::number(requestSpeed));
         requestSpeed = -1;

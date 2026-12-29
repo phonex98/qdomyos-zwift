@@ -8313,8 +8313,8 @@ Por favor, ingrésalo a continuación:</translation>
         <translation>Vel. máx.:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Define el valor de velocidad máxima de tu cinta de correr (para limitar la velocidad máxima). Por defecto es 100 km/h (62.1 mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Define el valor de velocidad máxima de tu cinta de correr (para limitar la velocidad máxima). Por defecto es 20 km/h (12.4 mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

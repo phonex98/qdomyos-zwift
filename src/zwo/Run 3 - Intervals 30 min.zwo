@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workout_file>
+    <author>Zwift Bridge</author>
+    <name>Run 3 - Intervals 30 min</name>
+    <description>Six faster minutes with easy running between them. Speeds are a share of your 10 km pace: set the same pace in Zwift and in Zwift Bridge.</description>
+    <sportType>run</sportType>
+    <durationType>time</durationType>
+    <tags/>
+    <workout>
+        <Warmup Duration="480" PowerLow="0.45" PowerHigh="0.75" pace="2"/>
+        <IntervalsT Repeat="6" OnDuration="60" OffDuration="120" OnPower="1.0" OffPower="0.6" pace="2"/>
+        <Cooldown Duration="240" PowerLow="0.65" PowerHigh="0.45" pace="2"/>
+    </workout>
+</workout_file>

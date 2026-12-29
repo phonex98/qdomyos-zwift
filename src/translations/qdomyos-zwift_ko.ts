@@ -8005,8 +8005,8 @@ Please enter it below:</source>
         <translation>최대 속도:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>트레드밀의 최대 속도 값을 대체합니다(최대 속도를 제한하기 위해). 기본값: 100 km/h (62.1 mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>트레드밀의 최대 속도 값을 대체합니다(최대 속도를 제한하기 위해). 기본값: 20 km/h (12.4 mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>

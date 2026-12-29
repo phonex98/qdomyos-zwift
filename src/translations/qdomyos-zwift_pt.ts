@@ -8334,8 +8334,8 @@ Insira-o abaixo:</translation>
         <translation>Velocidade máx.:</translation>
     </message>
     <message>
-        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 100 km/h (62.1 mph)</source>
-        <translation>Define o valor de velocidade máxima da sua esteira (para limitar a velocidade máxima). O padrão é 100 km/h (62.1 mph)</translation>
+        <source>This overrides the maximum speed value of your treadmill (in order to limit the max speed). Default is 20 km/h (12.4 mph)</source>
+        <translation>Define o valor de velocidade máxima da sua esteira (para limitar a velocidade máxima). O padrão é 20 km/h (12.4 mph)</translation>
     </message>
     <message>
         <source>Min. Speed:</source>
