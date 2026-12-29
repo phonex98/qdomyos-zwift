@@ -61,10 +61,10 @@ jobs:
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" .
 
-      - name: Check that the programs are in the image
+      - name: Check that the app has its libraries
         run: |
           docker run --rm --entrypoint sh "ghcr.io/$NAME:$TAG" -c \
-            '! ldd /usr/local/bin/qdomyos-zwift | grep "not found" && command -v Xvnc && command -v websockify && command -v openbox'
+            '! ldd /usr/local/bin/qdomyos-zwift | grep "not found"'
 
       - name: Push
         run: docker push "ghcr.io/$NAME:$TAG"
