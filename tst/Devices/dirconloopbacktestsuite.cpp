@@ -17,9 +17,9 @@
 #include "Tools/testsettings.h"
 #include "devices/dircon/dircondiscovery.h"
 #include "devices/dircon/dirconmanager.h"
-#include "devices/dircon/wahoodirconbike.h"
+// #include "devices/dircon/wahoodirconbike.h"
 #include "devices/dircon/wahoodircontreadmill.h"
-#include "devices/fakebike/fakebike.h"
+// #include "devices/fakebike/fakebike.h"
 #include "devices/faketreadmill/faketreadmill.h"
 #include "qmdnsengine/dns.h"
 #include "qmdnsengine/message.h"
@@ -63,6 +63,7 @@ DirconDeviceInfo makeDirconDeviceInfo(const QString &name, quint16 port, bool is
 
 } // namespace
 
+#if 0 // rowing and cycling
 void DirconLoopbackTestSuite::test_fakebike_dircon_server_accepts_wahoodirconbike_client() {
     TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-loopback"));
     testSettings.activate();
@@ -103,6 +104,7 @@ void DirconLoopbackTestSuite::test_fakebike_dircon_server_accepts_wahoodirconbik
 
     testSettings.deactivate();
 }
+#endif
 
 void DirconLoopbackTestSuite::test_faketreadmill_dircon_server_accepts_wahoodircontreadmill_client() {
     TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-loopback-treadmill"));
@@ -179,6 +181,7 @@ void DirconLoopbackTestSuite::test_wahoodircontreadmill_creates_virtual_treadmil
     testSettings.deactivate();
 }
 
+#if 0 // rowing and cycling
 void DirconLoopbackTestSuite::test_wahoodirconbike_creates_virtual_bike_when_enabled() {
     TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-virtual-bike"));
     testSettings.activate();
@@ -216,7 +219,9 @@ void DirconLoopbackTestSuite::test_wahoodirconbike_creates_virtual_bike_when_ena
 
     testSettings.deactivate();
 }
+#endif
 
+#if 0 // rowing and cycling
 void DirconLoopbackTestSuite::test_two_fakebike_dircon_servers_accept_two_wahoodirconbike_clients() {
     TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-two-instances"));
     testSettings.activate();
@@ -255,6 +260,7 @@ void DirconLoopbackTestSuite::test_two_fakebike_dircon_servers_accept_two_wahood
 
     testSettings.deactivate();
 }
+#endif
 
 void DirconLoopbackTestSuite::test_clients_skip_a_packet_they_do_not_accept() {
     TestSettings testSettings(QStringLiteral("qz-test-org"), QStringLiteral("qz-test-dircon-skip-packet"));
@@ -303,6 +309,7 @@ void DirconLoopbackTestSuite::test_clients_skip_a_packet_they_do_not_accept() {
             << "The packet after the skipped one, in the next read, must be parsed";
     };
 
+#if 0 // rowing and cycling
     {
         QTcpServer server;
         EXPECT_TRUE(server.listen(QHostAddress::LocalHost));
@@ -310,6 +317,7 @@ void DirconLoopbackTestSuite::test_clients_skip_a_packet_they_do_not_accept() {
                                true, true, 4, 1.0);
         check(server, client, 0x2AD2);
     }
+#endif
     {
         QTcpServer server;
         EXPECT_TRUE(server.listen(QHostAddress::LocalHost));

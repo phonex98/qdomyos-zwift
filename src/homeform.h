@@ -1904,7 +1904,7 @@ public:
     void heartRateSensorFound(const QString &name, const QString &address, int rssi, bool onTap);
     void consoleTypeHintFound(int hint, const QString &deviceName);
     void deviceConnected(QBluetoothDeviceInfo b);
-    void ftmsAccessoryConnected(smartspin2k *d);    
+    // void ftmsAccessoryConnected(smartspin2k *d);    
     void trainprogram_open_other_folder(const QUrl &fileName);
     void gpx_open_other_folder(const QUrl &fileName);
     void profile_open_clicked(const QUrl &fileName);

@@ -1419,28 +1419,29 @@ ApplicationWindow {
 
     // virtual gears on a Wahoo trainer change a value stored in the trainer: at the first connection
     // the trainer gets nothing until this is answered (homeform::wahooWheelQuestionPending)
-    UiMessageDialog {
-        id: popupWahooWheel
-        text: qsTr("Wahoo Virtual Gears")
-        informativeText: qsTr("To simulate virtual gears, QZ changes the wheel circumference stored in your trainer. This value may stay in the trainer after you close QZ and affect it in other apps.\n\nAllow QZ to change it?\n\nNo: QZ turns on Without Wheel Diameter Protocol (Settings > Bike Options > Wahoo Options), and virtual gears work through the grade. With Yes you can undo it later there: turn on that option and, with the trainer connected, tap Restore Default Setting to the Trainer.")
-        buttons: (MessageDialog.Yes | MessageDialog.No)
-        // the modern card: the text names these buttons, so they are translated as in main.qml
-        yesText: qsTr("Yes")
-        noText: qsTr("No")
-        onYesClicked: rootItem.wahooWheelAnswer(true)
-        onNoClicked: rootItem.wahooWheelAnswer(false)
-        // the back key closes it without an answer, and the trainer would wait until the next start
-        onClosed: if (!answered) Qt.callLater(popupWahooWheel.open)
-        visible: false
-    }
+    // Rowing and cycling, commented out in this fork
+//     UiMessageDialog {
+//         id: popupWahooWheel
+//         text: qsTr("Wahoo Virtual Gears")
+//         informativeText: qsTr("To simulate virtual gears, QZ changes the wheel circumference stored in your trainer. This value may stay in the trainer after you close QZ and affect it in other apps.\n\nAllow QZ to change it?\n\nNo: QZ turns on Without Wheel Diameter Protocol (Settings > Bike Options > Wahoo Options), and virtual gears work through the grade. With Yes you can undo it later there: turn on that option and, with the trainer connected, tap Restore Default Setting to the Trainer.")
+//         buttons: (MessageDialog.Yes | MessageDialog.No)
+//         // the modern card: the text names these buttons, so they are translated as in main.qml
+//         yesText: qsTr("Yes")
+//         noText: qsTr("No")
+//         onYesClicked: rootItem.wahooWheelAnswer(true)
+//         onNoClicked: rootItem.wahooWheelAnswer(false)
+//         // the back key closes it without an answer, and the trainer would wait until the next start
+//         onClosed: if (!answered) Qt.callLater(popupWahooWheel.open)
+//         visible: false
+//     }
 
-    Connections {
-        target: rootItem
-        ignoreUnknownSignals: true
-        function onWahooWheelQuestionRequested() {
-            popupWahooWheel.open()
-        }
-    }
+//     Connections {
+//         target: rootItem
+//         ignoreUnknownSignals: true
+//         function onWahooWheelQuestionRequested() {
+//             popupWahooWheel.open()
+//         }
+//     }
 
     // The Black screen tile: a black layer over QZ during a workout, so an OLED screen stays dark
     // while QZ stays in the foreground (the screen stays on as before). Its MouseArea covers the
@@ -1572,26 +1573,28 @@ ApplicationWindow {
     }
 
     // an FS- device that looks like a bike (fitshowtreadmill::serviceScanDone): ask before switching the driver
-    UiMessageDialog {
-        id: popupFitshowBikeQuestion
-        text: qsTr("This FitShow device looks like a bike. Is it a bike?")
-        informativeText: qsTr("Yes: QZ enables \"Fit Plus Bike\" and closes, open it again to connect to it as a bike.\nNo: QZ keeps it as a treadmill and won't ask again (a bike can still be set by hand: \"Fit Plus Bike\" in Fitplus Bike Options).")
-        buttons: (MessageDialog.Yes | MessageDialog.No)
-        onYesClicked: { rootItem.fitshowBikeAnswer(true); Qt.callLater(Qt.quit); }
-        onNoClicked: { rootItem.fitshowBikeAnswer(false); this.visible = false; }
-        visible: false
-    }
+    // Rowing and cycling, commented out in this fork
+//     UiMessageDialog {
+//         id: popupFitshowBikeQuestion
+//         text: qsTr("This FitShow device looks like a bike. Is it a bike?")
+//         informativeText: qsTr("Yes: QZ enables \"Fit Plus Bike\" and closes, open it again to connect to it as a bike.\nNo: QZ keeps it as a treadmill and won't ask again (a bike can still be set by hand: \"Fit Plus Bike\" in Fitplus Bike Options).")
+//         buttons: (MessageDialog.Yes | MessageDialog.No)
+//         onYesClicked: { rootItem.fitshowBikeAnswer(true); Qt.callLater(Qt.quit); }
+//         onNoClicked: { rootItem.fitshowBikeAnswer(false); this.visible = false; }
+//         visible: false
+//     }
 
     // an FS- device whose advertisement says it is a rower (fitshowtreadmill::serviceScanDone): ask before switching
-    UiMessageDialog {
-        id: popupFitshowRowerQuestion
-        text: qsTr("This FitShow device looks like a rower. Is it a rower?")
-        informativeText: qsTr("Yes: QZ enables \"FitShow Rower\" and closes, open it again to connect to it as a rower.\nNo: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: \"FitShow Rower\" in Rower Options).")
-        buttons: (MessageDialog.Yes | MessageDialog.No)
-        onYesClicked: { rootItem.fitshowRowerAnswer(true); Qt.callLater(Qt.quit); }
-        onNoClicked: { rootItem.fitshowRowerAnswer(false); this.visible = false; }
-        visible: false
-    }
+    // Rowing and cycling, commented out in this fork
+//     UiMessageDialog {
+//         id: popupFitshowRowerQuestion
+//         text: qsTr("This FitShow device looks like a rower. Is it a rower?")
+//         informativeText: qsTr("Yes: QZ enables \"FitShow Rower\" and closes, open it again to connect to it as a rower.\nNo: QZ keeps it as a treadmill and won't ask again (a rower can still be set by hand: \"FitShow Rower\" in Rower Options).")
+//         buttons: (MessageDialog.Yes | MessageDialog.No)
+//         onYesClicked: { rootItem.fitshowRowerAnswer(true); Qt.callLater(Qt.quit); }
+//         onNoClicked: { rootItem.fitshowRowerAnswer(false); this.visible = false; }
+//         visible: false
+//     }
 
     Connections {
         target: rootItem
@@ -1605,8 +1608,9 @@ ApplicationWindow {
             popupRestartAppDetected.text = message;
             popupRestartAppDetected.visible = true;
         }
-        function onFitshowBikeQuestionRequested() { popupFitshowBikeQuestion.visible = true; }
-        function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
+        // Rowing and cycling, commented out in this fork
+//         function onFitshowBikeQuestionRequested() { popupFitshowBikeQuestion.visible = true; }
+//         function onFitshowRowerQuestionRequested() { popupFitshowRowerQuestion.visible = true; }
     }
 
     UiMessageDialog {
@@ -1676,92 +1680,93 @@ ApplicationWindow {
         visible: rootItem.clipboardWorkoutDeletePromptRequested && !window.workoutRatingPending
     }
 
-    UiMessageDialog {
-        text: qsTr("Echelon Unlock")
-        informativeText: qsTr("The bike has been unlocked and cadence is flowing.\n\nDo you want to switch to the classic Bluetooth bridge for this session?")
-        buttons: (MessageDialog.Yes | MessageDialog.No)
-        onYesClicked: { rootItem.echelon_switch_to_classic_bridge(); }
-        onNoClicked: { rootItem.echelon_dismiss_bridge_switch_prompt(); }
-        backAnswersNo: window.ui.modern
-        visible: rootItem.echelonBridgeSwitchPromptRequested
-    }
+    // Rowing and cycling, commented out in this fork
+//     UiMessageDialog {
+//         text: qsTr("Echelon Unlock")
+//         informativeText: qsTr("The bike has been unlocked and cadence is flowing.\n\nDo you want to switch to the classic Bluetooth bridge for this session?")
+//         buttons: (MessageDialog.Yes | MessageDialog.No)
+//         onYesClicked: { rootItem.echelon_switch_to_classic_bridge(); }
+//         onNoClicked: { rootItem.echelon_dismiss_bridge_switch_prompt(); }
+//         backAnswersNo: window.ui.modern
+//         visible: rootItem.echelonBridgeSwitchPromptRequested
+//     }
 
-    Popup {
-        id: echelonEnablePopup
-        parent: Overlay.overlay
-        modal: true
-        focus: true
-        closePolicy: Popup.NoAutoClose
-        width: Math.min(window.width - 40, 460)
-        height: Math.min(window.height - 60, 420)
-        x: Math.round((parent.width - width) / 2)
-        y: Math.round((parent.height - height) / 2)
-        // Modern look: the card below (echelonEnableDialog)
-        visible: rootItem.echelonEnablePromptRequested && !window.ui.modern
-        onAboutToShow: window.popupOverNativeViewsShown(this)
-        onAboutToHide: window.popupOverNativeViewsHidden(this)
-        Component.onDestruction: window.popupOverNativeViewsHidden(this)
+//     Popup {
+//         id: echelonEnablePopup
+//         parent: Overlay.overlay
+//         modal: true
+//         focus: true
+//         closePolicy: Popup.NoAutoClose
+//         width: Math.min(window.width - 40, 460)
+//         height: Math.min(window.height - 60, 420)
+//         x: Math.round((parent.width - width) / 2)
+//         y: Math.round((parent.height - height) / 2)
+//         // Modern look: the card below (echelonEnableDialog)
+//         visible: rootItem.echelonEnablePromptRequested && !window.ui.modern
+//         onAboutToShow: window.popupOverNativeViewsShown(this)
+//         onAboutToHide: window.popupOverNativeViewsHidden(this)
+//         Component.onDestruction: window.popupOverNativeViewsHidden(this)
 
-        background: Rectangle {
-            radius: 8
-            color: Material.background
-            border.color: Material.accent
-            border.width: 1
-        }
+//         background: Rectangle {
+//             radius: 8
+//             color: Material.background
+//             border.color: Material.accent
+//             border.width: 1
+//         }
 
-        Column {
-            anchors.fill: parent
-            anchors.margins: 16
-            spacing: 12
+//         Column {
+//             anchors.fill: parent
+//             anchors.margins: 16
+//             spacing: 12
 
-            Label {
-                id: echelonEnableTitle
-                width: parent.width
-                text: qsTr("Echelon Locked Bike")
-                font.bold: true
-                font.pixelSize: window.fontPx(20)
-                wrapMode: Text.WordWrap
-            }
+//             Label {
+//                 id: echelonEnableTitle
+//                 width: parent.width
+//                 text: qsTr("Echelon Locked Bike")
+//                 font.bold: true
+//                 font.pixelSize: window.fontPx(20)
+//                 wrapMode: Text.WordWrap
+//             }
 
-            ScrollView {
-                width: parent.width
-                // 52 is a one-line title: a bigger one pushed the buttons out of the popup
-                height: window.textScale !== 1
-                    ? parent.height - buttonsRow.height - echelonEnableTitle.height - 2 * parent.spacing
-                    : parent.height - buttonsRow.height - 52
-                clip: true
+//             ScrollView {
+//                 width: parent.width
+//                 // 52 is a one-line title: a bigger one pushed the buttons out of the popup
+//                 height: window.textScale !== 1
+//                     ? parent.height - buttonsRow.height - echelonEnableTitle.height - 2 * parent.spacing
+//                     : parent.height - buttonsRow.height - 52
+//                 clip: true
 
-                TextArea {
-                    width: echelonEnablePopup.width - 56
-                    readOnly: true
-                    wrapMode: TextEdit.Wrap
-                    selectByMouse: true
-                    text:
-                        qsTr("Your bike is locked by Echelon, but QZ can unlock it.\n\n") +
-                        qsTr("Enable Virtual Echelon in the experimental settings and restart qz, then open the official Echelon app on a separate device and connect to the bike once.\n\n") +
-                        qsTr("After initialization, return to QZ and everything will work normally.\n\n") +
-                        qsTr("You have to repeat this for each session, would you like to enable the Virtual Echelon setting now for this?")
-                }
-            }
+//                 TextArea {
+//                     width: echelonEnablePopup.width - 56
+//                     readOnly: true
+//                     wrapMode: TextEdit.Wrap
+//                     selectByMouse: true
+//                     text:
+//                         qsTr("Your bike is locked by Echelon, but QZ can unlock it.\n\n") +
+//                         qsTr("Enable Virtual Echelon in the experimental settings and restart qz, then open the official Echelon app on a separate device and connect to the bike once.\n\n") +
+//                         qsTr("After initialization, return to QZ and everything will work normally.\n\n") +
+//                         qsTr("You have to repeat this for each session, would you like to enable the Virtual Echelon setting now for this?")
+//                 }
+//             }
 
-            Row {
-                id: buttonsRow
-                width: parent.width
-                spacing: 12
-                layoutDirection: Qt.RightToLeft
+//             Row {
+//                 id: buttonsRow
+//                 width: parent.width
+//                 spacing: 12
+//                 layoutDirection: Qt.RightToLeft
 
-                Button {
-                    text: qsTr("Yes")
-                    onClicked: rootItem.echelon_enable_virtual_bridge()
-                }
+//                 Button {
+//                     text: qsTr("Yes")
+//                     onClicked: rootItem.echelon_enable_virtual_bridge()
+//                 }
 
-                Button {
-                    text: qsTr("No")
-                    onClicked: rootItem.echelon_dismiss_enable_prompt()
-                }
-            }
-        }
-    }
+//                 Button {
+//                     text: qsTr("No")
+//                     onClicked: rootItem.echelon_dismiss_enable_prompt()
+//                 }
+//             }
+//         }
+//     }
 
     Popup {
         id: androidNotificationPopup
@@ -1863,20 +1868,21 @@ ApplicationWindow {
 
     // Modern look of echelonEnablePopup: the card of the other questions, the same texts.
     // Classic look keeps the popup above (here the native dialog would replace it).
-    UiMessageDialog {
-        id: echelonEnableDialog
-        text: qsTr("Echelon Locked Bike")
-        informativeText:
-            qsTr("Your bike is locked by Echelon, but QZ can unlock it.\n\n") +
-            qsTr("Enable Virtual Echelon in the experimental settings and restart qz, then open the official Echelon app on a separate device and connect to the bike once.\n\n") +
-            qsTr("After initialization, return to QZ and everything will work normally.\n\n") +
-            qsTr("You have to repeat this for each session, would you like to enable the Virtual Echelon setting now for this?")
-        buttons: (MessageDialog.Yes | MessageDialog.No)
-        onYesClicked: rootItem.echelon_enable_virtual_bridge()
-        onNoClicked: rootItem.echelon_dismiss_enable_prompt()
-        backAnswersNo: true
-        visible: window.ui.modern && rootItem.echelonEnablePromptRequested
-    }
+    // Rowing and cycling, commented out in this fork
+//     UiMessageDialog {
+//         id: echelonEnableDialog
+//         text: qsTr("Echelon Locked Bike")
+//         informativeText:
+//             qsTr("Your bike is locked by Echelon, but QZ can unlock it.\n\n") +
+//             qsTr("Enable Virtual Echelon in the experimental settings and restart qz, then open the official Echelon app on a separate device and connect to the bike once.\n\n") +
+//             qsTr("After initialization, return to QZ and everything will work normally.\n\n") +
+//             qsTr("You have to repeat this for each session, would you like to enable the Virtual Echelon setting now for this?")
+//         buttons: (MessageDialog.Yes | MessageDialog.No)
+//         onYesClicked: rootItem.echelon_enable_virtual_bridge()
+//         onNoClicked: rootItem.echelon_dismiss_enable_prompt()
+//         backAnswersNo: true
+//         visible: window.ui.modern && rootItem.echelonEnablePromptRequested
+//     }
 
     UiMessageDialog {
         id: stravaLogoutConfirm
@@ -3533,15 +3539,17 @@ ApplicationWindow {
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_gears_minus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardMinus("gears") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_pid_hr_plus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardPlus("pid_hr") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_pid_hr_minus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardMinus("pid_hr") }
-            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_ext_incline_plus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardPlus("external_inclination") }
-            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_ext_incline_minus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardMinus("external_inclination") }
-            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_biggears_plus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("biggearsplus") }
-            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_biggears_minus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("biggearsminus") }
-            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_avs_cruise; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("autoVirtualShiftingCruise") }
-            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_avs_climb; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("autoVirtualShiftingClimb") }
-            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_avs_sprint; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("autoVirtualShiftingSprint") }
+            // Rowing and cycling, commented out in this fork
+//             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_ext_incline_plus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardPlus("external_inclination") }
+//             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_ext_incline_minus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardMinus("external_inclination") }
+//             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_biggears_plus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("biggearsplus") }
+//             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_biggears_minus; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("biggearsminus") }
+//             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_avs_cruise; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("autoVirtualShiftingCruise") }
+//             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_avs_climb; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("autoVirtualShiftingClimb") }
+//             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_avs_sprint; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("autoVirtualShiftingSprint") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_power_avg; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("powerAvg") }
-            Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_erg_mode; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("erg_mode") }
+            // Rowing and cycling, commented out in this fork
+//             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_erg_mode; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("erg_mode") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_resistance_1; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_resistance_1") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_resistance_2; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_resistance_2") }
             Shortcut { context: Qt.WindowShortcut; sequence: settings.shortcut_preset_resistance_3; enabled: shortcutReady(sequence); onActivated: rootItem.keyboardLargeButton("preset_resistance_3") }

@@ -1,6 +1,6 @@
 #include "cscbike.h"
 #include "virtualdevices/virtualbike.h"
-#include "virtualdevices/virtualrower.h"
+// #include "virtualdevices/virtualrower.h" // rowing and cycling
 #include <QBluetoothLocalDevice>
 #include <QDateTime>
 #include <QFile>
@@ -734,8 +734,10 @@ void cscbike::stateChanged(QLowEnergyService::ServiceState state) {
         QSettings settings;
         bool virtual_device_enabled =
             settings.value(QZSettings::virtual_device_enabled, QZSettings::default_virtual_device_enabled).toBool();
+#if 0 // rowing and cycling
         bool virtual_device_rower =
             settings.value(QZSettings::virtual_device_rower, QZSettings::default_virtual_device_rower).toBool();
+#endif
 #ifdef Q_OS_IOS
 #ifndef IO_UNDER_QT
         bool cadence =
@@ -750,11 +752,15 @@ void cscbike::stateChanged(QLowEnergyService::ServiceState state) {
 #endif
 #endif
             if (virtual_device_enabled) {
+#if 0 // rowing and cycling
             if (virtual_device_rower) {
                 emit debug(QStringLiteral("creating virtual rower interface..."));
                 auto virtualRower = new virtualrower(this, noWriteResistance, noHeartService);
                 this->setVirtualDevice(virtualRower, VIRTUAL_DEVICE_MODE::ALTERNATIVE);
             } else {
+#else
+            {
+#endif
                 emit debug(QStringLiteral("creating virtual bike interface..."));
                 auto virtualBike = new virtualbike(this, noWriteResistance, noHeartService);
                 connect(virtualBike, &virtualbike::changeInclination, this, &cscbike::changeInclination);

@@ -37,12 +37,12 @@ TEST(UnknownFtmsHint, FtmsNotTheFirstServiceOnAndroid) {
     EXPECT_TRUE(bluetooth::unknownFtmsMachine({titan}, any).isEmpty());
     EXPECT_TRUE(bluetooth::unknownFtmsMachine({titan}, any, {QStringLiteral("AA:BB:CC:DD:EE:FF")}).isEmpty());
     EXPECT_EQ(bluetooth::unknownFtmsMachine({titan}, any, {titan.address().toString()}), QStringLiteral("TITAN-0001"));
-    EXPECT_TRUE(bluetooth::unknownFtmsMachine({device("WHIPR-0001", fitshow, -60)}, any,
+    EXPECT_TRUE(bluetooth::unknownFtmsMachine({device("HORIZON-0001", fitshow, -60)}, any,
                                               {titan.address().toString()}).isEmpty());
 }
 
 TEST(UnknownFtmsHint, KnownNameIsNotAskedAbout) {
-    EXPECT_TRUE(bluetooth::unknownFtmsMachine({device("WHIPR-0001", ftms, -60)}, any).isEmpty());
+    EXPECT_TRUE(bluetooth::unknownFtmsMachine({device("HORIZON-0001", ftms, -60)}, any).isEmpty());
 }
 
 TEST(UnknownFtmsHint, VirtualDevicesOfAnotherQZAreNot) {

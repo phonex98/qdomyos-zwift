@@ -2,7 +2,7 @@
 
 #include "Tools/testsettings.h"
 #include "devices/bluetooth.h"
-#include "devices/ftmsbike/ftmsbike.h"
+// #include "devices/ftmsbike/ftmsbike.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
 #include "qzsettings.h"
 
@@ -91,9 +91,10 @@ TEST(FtmsBikeDataHint, FtmsBikeConnectsTheMatrixBike) {
             routeWithFtmsBike(testSettings, bluetoothDevice, QZSettings::default_ftms_bike, matrixBike);
         ASSERT_NE(device, nullptr);
         EXPECT_NE(dynamic_cast<horizontreadmill *>(device), nullptr);
-        EXPECT_EQ(dynamic_cast<ftmsbike *>(device), nullptr);
+        // EXPECT_EQ(dynamic_cast<ftmsbike *>(device), nullptr);
         bluetoothDevice.restart();
     }
+#if 0 // rowing and cycling
     {
         // the console's name in FTMS Bike, what the button of the bar opens: an FTMS bike
         bluetooth bluetoothDevice(options);
@@ -101,6 +102,15 @@ TEST(FtmsBikeDataHint, FtmsBikeConnectsTheMatrixBike) {
         ASSERT_NE(device, nullptr);
         EXPECT_NE(dynamic_cast<ftmsbike *>(device), nullptr);
         EXPECT_EQ(dynamic_cast<horizontreadmill *>(device), nullptr);
+        bluetoothDevice.restart();
+    }
+#endif
+    {
+        // FTMS Bike saved before its setting was commented out: ignored, still a treadmill
+        bluetooth bluetoothDevice(options);
+        bluetoothdevice *device = routeWithFtmsBike(testSettings, bluetoothDevice, matrixBike, matrixBike);
+        ASSERT_NE(device, nullptr);
+        EXPECT_NE(dynamic_cast<horizontreadmill *>(device), nullptr);
         bluetoothDevice.restart();
     }
     {

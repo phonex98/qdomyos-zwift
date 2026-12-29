@@ -1,6 +1,6 @@
 #include "virtualdevices/virtualbike.h"
 #include "devices/bike.h"
-#include "devices/echelonconnectsport/echelonconnectsport.h"
+// #include "devices/echelonconnectsport/echelonconnectsport.h"
 #include "devices/ftmsbike/ftmsbike.h"
 #include <QThread>
 #include <QDataStream>
@@ -69,8 +69,9 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
     bool heart_only =
         settings.value(QZSettings::virtual_device_onlyheart, QZSettings::default_virtual_device_onlyheart).toBool();
     bool echelon = isEchelonVirtualEnabled();
-    const bool useRealEchelonName = echelon && dynamic_cast<echelonconnectsport *>(Bike) &&
-                                    !Bike->bluetoothDevice.name().isEmpty();
+    const bool useRealEchelonName = false; // the Echelon bike driver is commented out
+    // const bool useRealEchelonName = echelon && dynamic_cast<echelonconnectsport *>(Bike) &&
+    // !Bike->bluetoothDevice.name().isEmpty();
     const QString echelonAdvertisingName =
         useRealEchelonName ? Bike->bluetoothDevice.name() : QStringLiteral("ECHEX-5s-113399");
     bool ifit = settings.value(QZSettings::virtual_device_ifit, QZSettings::default_virtual_device_ifit).toBool();
@@ -1763,6 +1764,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
 
     //******************** ECHELON ***************
     if (characteristic.uuid().toString().contains(QStringLiteral("0bf669f2-45f2-11e7-9598-0800200c9a66"))) {
+#if 0 // rowing and cycling
         if (auto *realEchelon = dynamic_cast<echelonconnectsport *>(Bike); realEchelon && realEchelon->connected()) {
             // When QZ is backed by a real Echelon Connect Sport, the virtual bike must not synthesize
             // any handshake reply. We forward the exact app payload to the bike and let the bike's own
@@ -1770,6 +1772,7 @@ void virtualbike::characteristicChanged(const QLowEnergyCharacteristic &characte
             realEchelon->proxyVirtualBikeCommand(newValue);
             return;
         }
+#endif
 
         QLowEnergyCharacteristic characteristic =
             service->characteristic(QBluetoothUuid(QStringLiteral("0bf669f3-45f2-11e7-9598-0800200c9a66")));
@@ -2017,8 +2020,9 @@ void virtualbike::reconnect() {
     bool heart_only =
         settings.value(QZSettings::virtual_device_onlyheart, QZSettings::default_virtual_device_onlyheart).toBool();
     bool echelon = isEchelonVirtualEnabled();
-    const bool useRealEchelonName = echelon && dynamic_cast<echelonconnectsport *>(Bike) &&
-                                    !Bike->bluetoothDevice.name().isEmpty();
+    const bool useRealEchelonName = false; // the Echelon bike driver is commented out
+    // const bool useRealEchelonName = echelon && dynamic_cast<echelonconnectsport *>(Bike) &&
+    // !Bike->bluetoothDevice.name().isEmpty();
     const QString echelonAdvertisingName =
         useRealEchelonName ? Bike->bluetoothDevice.name() : QStringLiteral("ECHEX-5s-113399");
     bool ifit = settings.value(QZSettings::virtual_device_ifit, QZSettings::default_virtual_device_ifit).toBool();

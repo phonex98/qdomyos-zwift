@@ -1,7 +1,8 @@
 (function () {
     const state = {
         miles: false,
-        device: 'bike',
+//         device: 'bike',
+        device: 'treadmill',
         intervals: [],
         programs: [],
         programFiles: {}, // Map of program name -> file object (with url, path, etc.)
@@ -18,7 +19,8 @@
     let intervalsMiles = null;
 
     const selectors = {};
-    const DEVICE_KEYS = ['bike', 'treadmill', 'elliptical', 'rower', 'jumprope', 'stairclimber'];
+//     const DEVICE_KEYS = ['bike', 'treadmill', 'elliptical', 'rower', 'jumprope', 'stairclimber'];
+    const DEVICE_KEYS = ['treadmill', 'elliptical', 'jumprope', 'stairclimber'];
 
     function t(key, fallback) {
         if (window.qzTranslate) {
@@ -790,22 +792,23 @@
             }
         }
 
-        // Check for bike: has resistance without treadmill-style incline
-        for (const row of rows) {
-            if (hasValidValue(row, 'resistance') || hasValidValue(row, 'maxResistance')) {
-                return 'bike';
-            }
-        }
+        // Rowing and cycling, commented out in this fork: the device chosen in the list stays
+//         // Check for bike: has resistance without treadmill-style incline
+//         for (const row of rows) {
+//             if (hasValidValue(row, 'resistance') || hasValidValue(row, 'maxResistance')) {
+//                 return 'bike';
+//             }
+//         }
 
-        // Check for rower/bike: has power
-        for (const row of rows) {
-            if (hasValidValue(row, 'power')) {
-                if (hasValidValue(row, 'cadence') && !rows.some(r => hasValidValue(r, 'resistance'))) {
-                    return 'rower';
-                }
-                return 'bike';
-            }
-        }
+//         // Check for rower/bike: has power
+//         for (const row of rows) {
+//             if (hasValidValue(row, 'power')) {
+//                 if (hasValidValue(row, 'cadence') && !rows.some(r => hasValidValue(r, 'resistance'))) {
+//                     return 'rower';
+//                 }
+//                 return 'bike';
+//             }
+//         }
 
         return null;
     }

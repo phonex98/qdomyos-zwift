@@ -4,9 +4,10 @@
 #include "requiredspeedgoal.h"
 #include <QTranslator>
 #include "devices/lifefitnesstreadmill/lifefitnessworkout.h"
-#include "devices/echelonconnectsport/echelonconnectsport.h"
-#include "devices/fakebike/fakebike.h"
-#include "devices/fitshowrower/fitshowrower.h"
+// #include "devices/echelonconnectsport/echelonconnectsport.h"
+// #include "devices/fakebike/fakebike.h"
+// #include "devices/fitshowrower/fitshowrower.h"
+#include "wheelcircumference.h"
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #include "ios/ios_liveactivity.h"
@@ -17,7 +18,7 @@
 #include "devices/dircon/dirconmanager.h"
 #include "mqttpublisher.h"
 #include "virtualdevices/virtualbike.h"
-#include "virtualdevices/virtualrower.h"
+// #include "virtualdevices/virtualrower.h"
 #include "virtualdevices/virtualtreadmill.h"
 #ifdef Q_OS_ANDROID
 #include "keepawakehelper.h"
@@ -1109,7 +1110,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
             [this](const QString &name) { consoleTypeHintFound(UnknownFtmsHint, name); });
     m_ftmsNoDataTimer.setInterval(1000);
     connect(&m_ftmsNoDataTimer, &QTimer::timeout, this, &homeform::ftmsNoDataCheck);
-    connect(bluetoothManager, &bluetooth::ftmsAccessoryConnected, this, &homeform::ftmsAccessoryConnected);
+    // connect(bluetoothManager, &bluetooth::ftmsAccessoryConnected, this, &homeform::ftmsAccessoryConnected);
     connect(bluetoothManager, &bluetooth::deviceConnected, this, &homeform::trainProgramSignals);
     connect(this, &homeform::workoutNameChanged, this->userTemplateManager,
             &TemplateInfoSenderBuilder::onWorkoutNameChanged);
@@ -2245,7 +2246,7 @@ void homeform::backup() {
                                  Q_ARG(QString, filename),
                                  Q_ARG(QList<SessionLine>, Session),
                                  Q_ARG(BLUETOOTH_TYPE, dev->deviceType()),
-                                 Q_ARG(uint32_t, qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE : QFIT_PROCESS_NONE),
+                                 Q_ARG(uint32_t, /* qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE : */ QFIT_PROCESS_NONE),
                                  Q_ARG(FIT_SPORT, stravaPelotonWorkoutType),
                                  Q_ARG(QString, workoutName()),
                                  Q_ARG(QString, dev->bluetoothDevice.name()));
@@ -2269,9 +2270,13 @@ const int MIN_UNFINISHED_SECONDS = 60;
 const qint64 MAX_UNFINISHED_AGE_SECONDS = 4 * 3600;
 
 uint32_t fitProcessFlag(bluetoothdevice *dev) {
+    Q_UNUSED(dev)
+#if 0 // rowing and cycling
     return qobject_cast<m3ibike *>(dev) ? QFIT_PROCESS_DISTANCENOISE
                                         : (qobject_cast<fitshowrower *>(dev) ? QFIT_PROCESS_SESSION_DISTANCE
                                                                              : QFIT_PROCESS_NONE);
+#endif
+    return QFIT_PROCESS_NONE;
 }
 
 QString fitFileNameFor(const QDateTime &time) {
@@ -2301,8 +2306,8 @@ struct LineTotals {
 LineTotals lineTotals(bluetoothdevice *dev) {
     QSettings settings;
     const bool consoleDistance = settings.value(QZSettings::treadmill_direct_distance,
-                                                QZSettings::default_treadmill_direct_distance).toBool() ||
-                                 qobject_cast<fitshowrower *>(dev);
+                                                QZSettings::default_treadmill_direct_distance).toBool() /* ||
+                                 qobject_cast<fitshowrower *>(dev) */;
     LineTotals t;
     t.distance = consoleDistance ? dev->odometer() : dev->currentDistance1s().value();
     t.calories = dev->calories().value();
@@ -3200,25 +3205,29 @@ template <typename... Drivers> bool isOneOf(bluetoothdevice *device) {
 // always the false of the base class
 bool connectionStateMissing(bluetoothdevice *device) {
 #ifdef Q_OS_IOS
-    if (isOneOf<eliteariafan, zwiftclickremote>(device))
+    if (isOneOf<eliteariafan /* , zwiftclickremote */>(device))
         return true;
+#if 0 // rowing and cycling
     if (isOneOf<echelonconnectsport>(device) &&
         QSettings().value(QZSettings::ios_btdevice_native, QZSettings::default_ios_btdevice_native).toBool())
         return true;
+#endif
 #else
-    if (isOneOf<computrainerbike, kettlerusbbike, freebeatbike, csaferower, technogymmyruntreadmillrfcomm>(device))
+    if (isOneOf</* computrainerbike, kettlerusbbike, freebeatbike, csaferower, */ technogymmyruntreadmillrfcomm>(device))
         return true;
 #endif
+#if 0 // rowing and cycling
     // looks for ConnectedState, which lasts only until the services are discovered: false during the ride
     if (isOneOf<kettlerracersbike>(device))
         return true;
-    return isOneOf<antbike, android_antbike, pelotonbike, nordictrackifitadbtreadmill, nordictrackifitadbbike,
-                   nordictrackifitadbelliptical, nordictrackifitadbrower, iconceptbike, iconceptelliptical,
+#endif
+    return isOneOf</* antbike, android_antbike, pelotonbike, */ nordictrackifitadbtreadmill, /* nordictrackifitadbbike, */
+                   nordictrackifitadbelliptical, /* nordictrackifitadbrower, iconceptbike, */ iconceptelliptical,
                    toorxtreadmill>(device);
 }
 
 CurrentSetup::Link linkOf(bluetoothdevice *device) {
-    if (isOneOf<fakebike, fakeelliptical, fakerower, faketreadmill>(device))
+    if (isOneOf</* fakebike, */ fakeelliptical, /* fakerower, */ faketreadmill>(device))
         return CurrentSetup::Simulated;
     if (connectionStateMissing(device))
         return CurrentSetup::Unknown;
@@ -3344,7 +3353,7 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
     if (virtualdevice *virtualDevice = device ? device->VirtualDevice() : nullptr) {
         setup.virtualKind = dynamic_cast<virtualbike *>(virtualDevice)        ? CurrentSetup::VirtualBike
                             : dynamic_cast<virtualtreadmill *>(virtualDevice) ? CurrentSetup::VirtualTreadmill
-                            : dynamic_cast<virtualrower *>(virtualDevice)     ? CurrentSetup::VirtualRower
+                            // : dynamic_cast<virtualrower *>(virtualDevice)     ? CurrentSetup::VirtualRower
                                                                               : CurrentSetup::UnknownVirtual;
         setup.virtualProtocol = virtualDevice->protocol();
         setup.virtualName = virtualDevice->advertisedName();
@@ -4218,7 +4227,7 @@ int homeform::resistanceTilePressed(const QString &kind, const QString &name) {
     // Skandika sends lastRequestedResistance() with Auto Resistance off, so these tiles already work there too.
     // Renpho releases the control of the bike on every update while Auto Resistance is off, so a level
     // applied here would never be written: keep it as it is
-    if (dynamic_cast<cscbike *>(dev) || dynamic_cast<skandikawiribike *>(dev) || dynamic_cast<renphobike *>(dev)) {
+    if (dynamic_cast<cscbike *>(dev) /* || dynamic_cast<skandikawiribike *>(dev) || dynamic_cast<renphobike *>(dev) */) {
         return 0;
     }
     if (!m_resistanceTilesWithoutAutoResistance) {
@@ -4266,11 +4275,13 @@ void homeform::inclinationMinus() {
     Minus(QStringLiteral("inclination"));
 }
 
+#if 0 // rowing and cycling
 void homeform::ftmsAccessoryConnected(smartspin2k *d) {
     connect(this, &homeform::autoResistanceChanged, d, &smartspin2k::autoResistanceChanged);
     connect(d, &smartspin2k::gearUp, this, &homeform::externalControllerGearUp);
     connect(d, &smartspin2k::gearDown, this, &homeform::externalControllerGearDown);
 }
+#endif
 
 // Share of the strings a translation needs to be offered in the app language list
 static const int minTranslatedPercent = 50;
@@ -5952,6 +5963,7 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 addTile(list, negative_inclination, QZSettings::tile_negative_inclination_enabled, QZSettings::tile_negative_inclination_order);
             }
         }
+#if 0 // rowing and cycling: the tiles of a bike and of a rower
     } else if (bluetoothManager->device()->deviceType() == BIKE) {
         for (int i = 0; i < 100; i++) {
             if ((all || settings.value(QZSettings::tile_speed_enabled, true).toBool()) &&
@@ -6848,6 +6860,7 @@ bool homeform::fillTiles(QList<QObject *> &list, bool all) {
                 addTile(list, coreTemperature, QZSettings::tile_coretemperature_enabled, QZSettings::tile_coretemperature_order);
             }
         }
+#endif
     } else if (bluetoothManager->device()->deviceType() == JUMPROPE) {
         // jumps, not the turns of a crank
         //: Tile title on a jump rope: jumps per minute
@@ -7757,7 +7770,7 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     m_ftmsNoDataSeconds = 0;
     const bluetoothdevice *machine = bluetoothManager->device();
     if (!bluetooth::ftmsMachineChosen() &&
-        (qobject_cast<const trxappgateusbbike *>(machine) || qobject_cast<const fitplusbike *>(machine) ||
+        (/* qobject_cast<const trxappgateusbbike *>(machine) || qobject_cast<const fitplusbike *>(machine) || */
          qobject_cast<const fitshowtreadmill *>(machine)))
         m_ftmsNoDataTimer.start();
     else
@@ -9466,9 +9479,11 @@ void homeform::Stop() {
     }
 
     // Capture the last hardware distance before freezing the session for immediate or deferred FIT saving.
+#if 0 // rowing and cycling
     if (qobject_cast<fitshowrower *>(device) && !Session.isEmpty()) {
         Session.last().distance = device->odometer();
     }
+#endif
     paused = false;
     stopped = true;
     if (m_resumeHeld) {
@@ -9657,6 +9672,7 @@ void homeform::wahooWheelAnswer(bool writeWheelCircumference) {
 }
 
 void homeform::handleRestoreDefaultWheelDiameter() {
+#if 0 // rowing and cycling
     if (bluetoothManager && bluetoothManager->device() &&
         bluetoothManager->device()->deviceType() == BIKE) {
 
@@ -9666,6 +9682,7 @@ void homeform::handleRestoreDefaultWheelDiameter() {
             kickrBike->restoreDefaultWheelDiameter();
         }
     }
+#endif
 }
 
 // Heart rate from the QZ app for Wear OS: used when no heart rate sensor is chosen (Disabled) and not ANT+. Called
@@ -12328,7 +12345,7 @@ void homeform::update() {
 
             bool treadmill_direct_distance = settings.value(QZSettings::treadmill_direct_distance, QZSettings::default_treadmill_direct_distance).toBool();
             double distance1s = 0;
-            if (treadmill_direct_distance || qobject_cast<fitshowrower *>(bluetoothManager->device())) {
+            if (treadmill_direct_distance /* || qobject_cast<fitshowrower *>(bluetoothManager->device()) */) {
                 distance1s = bluetoothManager->device()->odometer();
             } else {
                 if(bluetoothManager->device()->currentSpeed().value() > 0 && !isinf(bluetoothManager->device()->currentSpeed().value()))
@@ -14528,6 +14545,7 @@ void homeform::garmin_dismiss_ftp_update() {
 
 void homeform::echelon_switch_to_classic_bridge() {
     setEchelonBridgeSwitchPromptRequested(false);
+#if 0 // rowing and cycling
 
     if (!bluetoothManager || !bluetoothManager->device()) {
         setToastRequested(QObject::tr("No active Echelon device found"));
@@ -14545,6 +14563,7 @@ void homeform::echelon_switch_to_classic_bridge() {
     }
 
     setToastRequested(QObject::tr("The connected device is neither an Echelon Connect Sport nor a fakebike"));
+#endif
 }
 
 void homeform::echelon_dismiss_bridge_switch_prompt() {
@@ -14553,6 +14572,7 @@ void homeform::echelon_dismiss_bridge_switch_prompt() {
 
 void homeform::echelon_enable_virtual_bridge() {
     setEchelonEnablePromptRequested(false);
+#if 0 // rowing and cycling
 
     if (!bluetoothManager || !bluetoothManager->device()) {
         setToastRequested(QObject::tr("No active Echelon device found"));
@@ -14565,6 +14585,7 @@ void homeform::echelon_enable_virtual_bridge() {
     }
 
     setToastRequested(QObject::tr("The connected device is not an Echelon Connect Sport"));
+#endif
 }
 
 void homeform::echelon_dismiss_enable_prompt() {

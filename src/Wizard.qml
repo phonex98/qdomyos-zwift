@@ -487,7 +487,8 @@ Page {
                     Text {
                         Layout.topMargin: window.ui.modern ? 12 : 0
                         Layout.alignment: Qt.AlignHCenter
-                        text: qsTr("QZ is designed to maximize your workout experience on a range of fitness equipment, including indoor bikes, treadmills, ellipticals, and rower. By connecting seamlessly with your devices, QZ provides realtime data, personalized workout plans, and interactive elements to keep you motivated.\n\nThe following questions will customize QZ for your equipment and goals.")
+//                         text: qsTr("QZ is designed to maximize your workout experience on a range of fitness equipment, including indoor bikes, treadmills, ellipticals, and rower. By connecting seamlessly with your devices, QZ provides realtime data, personalized workout plans, and interactive elements to keep you motivated.\n\nThe following questions will customize QZ for your equipment and goals.")
+                        text: qsTr("QZ is designed to maximize your workout experience on a range of fitness equipment, including treadmills and ellipticals. By connecting seamlessly with your devices, QZ provides realtime data, personalized workout plans, and interactive elements to keep you motivated.\n\nThe following questions will customize QZ for your equipment and goals.")
                         font.pixelSize: window.ui.modern ? window.ui.fontBody : window.fontPx(20)
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -645,7 +646,8 @@ Page {
                     }
 
                     Repeater {
-                        model: [QT_TR_NOOP("Bike"), QT_TR_NOOP("Treadmill"), QT_TR_NOOP("Rower"), QT_TR_NOOP("Elliptical")]
+//                         model: [QT_TR_NOOP("Bike"), QT_TR_NOOP("Treadmill"), QT_TR_NOOP("Rower"), QT_TR_NOOP("Elliptical")]
+                        model: [QT_TR_NOOP("Treadmill"), QT_TR_NOOP("Elliptical")]
                         delegate: WizardButton {
                             Layout.topMargin: window.ui.modern ? (index === 0 ? 12 : 8) : 0
                             Layout.alignment: Qt.AlignHCenter
@@ -762,7 +764,9 @@ Page {
                                     if (modelData === "Peloton") {
                                         stackViewLocal.push(pelotonLoginComponent)
                                     } else {
-                                        stackViewLocal.push(zwiftComponent)
+//                                         stackViewLocal.push(zwiftComponent)
+                                        // without the bike resistance page
+                                        stackViewLocal.push(connectGuide(modelData) ? connectAppComponent : finalStepComponent)
                                     }
                                 }
                             }
@@ -1232,9 +1236,9 @@ Page {
                         // Untranslated keys: onClicked compares against them, so the model must not go through qsTr()
                         model: [
                             QT_TR_NOOP("Auto-incline with treadmill and Zwift"),
-                            QT_TR_NOOP("Auto-resistance with Peloton"),
-                            QT_TR_NOOP("Zwift Click or Zwift Play"),
-                            QT_TR_NOOP("Virtual Shifting")
+                            QT_TR_NOOP("Auto-resistance with Peloton")
+//                             QT_TR_NOOP("Zwift Click or Zwift Play"),
+//                             QT_TR_NOOP("Virtual Shifting")
                         ]
                         delegate: WizardButton {
                             Layout.topMargin: window.ui.modern ? (index === 0 ? 12 : 8) : 0

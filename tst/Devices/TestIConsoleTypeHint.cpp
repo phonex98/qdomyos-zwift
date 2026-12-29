@@ -2,9 +2,9 @@
 
 #include "Tools/testsettings.h"
 #include "devices/bluetooth.h"
-#include "devices/ftmsbike/ftmsbike.h"
-#include "devices/renphobike/renphobike.h"
-#include "devices/trxappgateusbbike/trxappgateusbbike.h"
+// #include "devices/ftmsbike/ftmsbike.h"
+// #include "devices/renphobike/renphobike.h"
+// #include "devices/trxappgateusbbike/trxappgateusbbike.h"
 #include "devices/trxappgateusbelliptical/trxappgateusbelliptical.h"
 #include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
 #include "homeform.h"
@@ -47,11 +47,11 @@ void routeWith(TestSettings &testSettings, const QString &setting, const QString
     }
     EXPECT_EQ(dynamic_cast<trxappgateusbtreadmill *>(device) != nullptr, expected == Route::Treadmill)
         << qPrintable(what);
-    EXPECT_EQ(dynamic_cast<trxappgateusbbike *>(device) != nullptr, expected == Route::Bike) << qPrintable(what);
+    // EXPECT_EQ(dynamic_cast<trxappgateusbbike *>(device) != nullptr, expected == Route::Bike) << qPrintable(what);
     EXPECT_EQ(dynamic_cast<trxappgateusbelliptical *>(device) != nullptr, expected == Route::Elliptical)
         << qPrintable(what);
-    EXPECT_EQ(dynamic_cast<ftmsbike *>(device) != nullptr, expected == Route::FtmsBike) << qPrintable(what);
-    EXPECT_EQ(dynamic_cast<renphobike *>(device) != nullptr, expected == Route::RenphoBike) << qPrintable(what);
+    // EXPECT_EQ(dynamic_cast<ftmsbike *>(device) != nullptr, expected == Route::FtmsBike) << qPrintable(what);
+    // EXPECT_EQ(dynamic_cast<renphobike *>(device) != nullptr, expected == Route::RenphoBike) << qPrintable(what);
     bluetoothDevice.restart();
 }
 
@@ -79,18 +79,26 @@ TEST(IConsoleTypeHint, RoutingByTheSettings) {
     for (const QString &name : iconsoleNames) {
         // no setting: a treadmill, as before
         routeWith(testSettings, QString(), name, Route::Treadmill);
+#if 0 // rowing and cycling
         // the Bike button opens Toorx/iConsole Bike
         routeWith(testSettings, QZSettings::toorx_bike, name, Route::Bike);
         // the bar of meter C8 opens JLL IC400 Bike: the same iConsole bike
         routeWith(testSettings, QZSettings::jll_IC400_bike, name, Route::Bike);
+#endif
+        // the bike settings saved before they were commented out are ignored
+        routeWith(testSettings, QZSettings::toorx_bike, name, Route::Treadmill);
+        routeWith(testSettings, QZSettings::jll_IC400_bike, name, Route::Treadmill);
+        routeWith(testSettings, QZSettings::toorx_ftms, name, Route::Treadmill);
         // the Elliptical button opens iConsole Elliptical: ICONSOLE+ didn't reach the elliptical before
         routeWith(testSettings, QZSettings::iconsole_elliptical, name, Route::Elliptical);
     }
+#if 0 // rowing and cycling
     // the tip "Toorx FTMS Bike": an FTMS bike for TOORX and ICONSOLE+ ...
     routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("TOORX-1234"), Route::RenphoBike);
     routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("iConsole+0001"), Route::FtmsBike);
     // ... none for I-CONSOLE+, so its bar doesn't name it (consoleTypeHintOffersFtms)
     routeWith(testSettings, QZSettings::toorx_ftms, QStringLiteral("I-CONSOLE+0023"), Route::NoIConsoleDriver);
+#endif
 
     testSettings.deactivate();
 }
