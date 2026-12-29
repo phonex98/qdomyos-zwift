@@ -352,7 +352,7 @@ function homePage(page) {
         auto.setAttribute('aria-label', auto.title);
         auto.setAttribute('aria-pressed', String(state.autoResistance));
         release.hidden = !state.targetPowerReleaseVisible;
-        status.textContent = [state.device ? '' : state.search || state.info, state.workoutName, state.instructorName].filter(Boolean).join(' · ');
+        status.textContent = state.search || (state.device && !running() ? '' : state.info) || state.workoutName;
 
         const offer = JSON.stringify([state.heartRateSensorSuggestions, state.machineHeartRateOffer, state.consoleTypeHint]);
         if (offer !== offered) {
