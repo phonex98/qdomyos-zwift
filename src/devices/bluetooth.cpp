@@ -237,7 +237,13 @@ bluetooth::~bluetooth() {
     }*/
 }
 
-void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) { emit this->bluetoothDeviceConnected(b); }
+void bluetooth::signalBluetoothDeviceConnected(bluetoothdevice *b) {
+    // the search only makes the system know the device again: the device itself keeps trying to connect
+    if (b)
+        connect(b, &bluetoothdevice::remoteDeviceForgotten, this, &bluetooth::searchForDeviceList,
+                Qt::UniqueConnection);
+    emit this->bluetoothDeviceConnected(b);
+}
 
 void bluetooth::onHomeformReady() {
     homeformLoaded = true;
