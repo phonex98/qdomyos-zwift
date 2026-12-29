@@ -219,11 +219,12 @@ ScrollView {
                     ShortcutField { text: settings.shortcut_gears_plus; settingName: "shortcut_gears_plus" }
                     ShortcutField { text: settings.shortcut_gears_minus; settingName: "shortcut_gears_minus" }
                 }
-                RowLayout {
-                    Label { text: qsTr("Gears Big Buttons + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_biggears_plus; settingName: "shortcut_biggears_plus" }
-                    ShortcutField { text: settings.shortcut_biggears_minus; settingName: "shortcut_biggears_minus" }
-                }
+                // Rowing and cycling, commented out in this fork
+//                 RowLayout {
+//                     Label { text: qsTr("Gears Big Buttons + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
+//                     ShortcutField { text: settings.shortcut_biggears_plus; settingName: "shortcut_biggears_plus" }
+//                     ShortcutField { text: settings.shortcut_biggears_minus; settingName: "shortcut_biggears_minus" }
+//                 }
             }
         }
 
@@ -305,15 +306,16 @@ ScrollView {
                     ShortcutField { text: settings.shortcut_pid_hr_plus; settingName: "shortcut_pid_hr_plus" }
                     ShortcutField { text: settings.shortcut_pid_hr_minus; settingName: "shortcut_pid_hr_minus" }
                 }
-                RowLayout {
-                    Label { text: qsTr("Ext. Inclination + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_ext_incline_plus; settingName: "shortcut_ext_incline_plus" }
-                    ShortcutField { text: settings.shortcut_ext_incline_minus; settingName: "shortcut_ext_incline_minus" }
-                }
-                RowLayout {
-                    Label { text: qsTr("ERG Mode Toggle"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_erg_mode; settingName: "shortcut_erg_mode" }
-                }
+                // Rowing and cycling, commented out in this fork
+//                 RowLayout {
+//                     Label { text: qsTr("Ext. Inclination + / -"); Layout.fillWidth: true; wrapMode: window.labelWrap }
+//                     ShortcutField { text: settings.shortcut_ext_incline_plus; settingName: "shortcut_ext_incline_plus" }
+//                     ShortcutField { text: settings.shortcut_ext_incline_minus; settingName: "shortcut_ext_incline_minus" }
+//                 }
+//                 RowLayout {
+//                     Label { text: qsTr("ERG Mode Toggle"); Layout.fillWidth: true; wrapMode: window.labelWrap }
+//                     ShortcutField { text: settings.shortcut_erg_mode; settingName: "shortcut_erg_mode" }
+//                 }
                 RowLayout {
                     Label { text: qsTr("Power Avg Toggle"); Layout.fillWidth: true; wrapMode: window.labelWrap }
                     ShortcutField { text: settings.shortcut_power_avg; settingName: "shortcut_power_avg" }
@@ -322,12 +324,13 @@ ScrollView {
                     Label { text: qsTr("Auto-Resistance Toggle"); Layout.fillWidth: true; wrapMode: window.labelWrap }
                     ShortcutField { text: settings.shortcut_auto_resistance; settingName: "shortcut_auto_resistance" }
                 }
-                RowLayout {
-                    Label { text: qsTr("AVS Cruise / Climb / Sprint"); Layout.fillWidth: true; wrapMode: window.labelWrap }
-                    ShortcutField { text: settings.shortcut_avs_cruise; settingName: "shortcut_avs_cruise" }
-                    ShortcutField { text: settings.shortcut_avs_climb; settingName: "shortcut_avs_climb" }
-                    ShortcutField { text: settings.shortcut_avs_sprint; settingName: "shortcut_avs_sprint" }
-                }
+                // Rowing and cycling, commented out in this fork
+//                 RowLayout {
+//                     Label { text: qsTr("AVS Cruise / Climb / Sprint"); Layout.fillWidth: true; wrapMode: window.labelWrap }
+//                     ShortcutField { text: settings.shortcut_avs_cruise; settingName: "shortcut_avs_cruise" }
+//                     ShortcutField { text: settings.shortcut_avs_climb; settingName: "shortcut_avs_climb" }
+//                     ShortcutField { text: settings.shortcut_avs_sprint; settingName: "shortcut_avs_sprint" }
+//                 }
             }
         }
 

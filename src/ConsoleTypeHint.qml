@@ -32,12 +32,13 @@ UiFrame {
     // not under the questions a driver asks about the same machine (main.qml), and not over the chart options while
     // the tiles are edited (ChartTilePanel, at the bottom of the home page too)
     readonly property bool atHome: !window.rootReady ||
-                                   (stackView.depth === 1 && !window.lockTiles && !popupFitshowBikeQuestion.visible &&
-                                    !popupFitshowRowerQuestion.visible && !popupRestartAppDetected.visible)
+                                   (stackView.depth === 1 && !window.lockTiles && /* !popupFitshowBikeQuestion.visible &&
+                                    !popupFitshowRowerQuestion.visible && */ !popupRestartAppDetected.visible)
     onAtHomeChanged: if (window.rootReady) rootItem.ftmsHintHomeShown(atHome)
 
     // 4 comes while the wizard of the first start is open: its buttons are at the bottom too
-    visible: kind > 0 && (kind < 4 || atHome)
+    // 2 and 3 only lead to the bike settings: rowing and cycling commented out in this fork
+    visible: kind > 0 && kind !== 2 && kind !== 3 && (kind < 4 || atHome)
     z: 1000
     anchors.left: parent.left
     anchors.right: parent.right
@@ -105,7 +106,7 @@ UiFrame {
             visible: text.length > 0
             text: bar.asksType ? qsTr("Your choice opens the setting to turn on. QZ changes nothing by itself.")
                                : bar.kind === 6 ? qsTr("You see the email before it is sent.")
-                               : bar.kind === 1 ? (bar.ftms ? qsTr("No data with Bike? Then try Toorx FTMS Bike.") : "")
+                               : bar.kind === 1 ? "" // (bar.ftms ? qsTr("No data with Bike? Then try Toorx FTMS Bike.") : "")
                                  : bar.kind === 3 ? ""
                                  : (bar.ftms ? qsTr("Try JLL IC400 Bike, then Toorx FTMS Bike.")
                                              : qsTr("Try JLL IC400 Bike."))
@@ -119,13 +120,14 @@ UiFrame {
             width: parent.width
             spacing: 8
 
-            UiButton {
-                visible: bar.kind === 1 || bar.asksType
-                highlighted: window.ui.modern
-                inverse: true
-                text: qsTr("Bike")
-                onClicked: bar.asksType ? bar.chooseType("ftms_bike") : bar.openSetting("toorx_bike")
-            }
+            // Rowing and cycling, commented out in this fork
+//             UiButton {
+//                 visible: bar.kind === 1 || bar.asksType
+//                 highlighted: window.ui.modern
+//                 inverse: true
+//                 text: qsTr("Bike")
+//                 onClicked: bar.asksType ? bar.chooseType("ftms_bike") : bar.openSetting("toorx_bike")
+//             }
 
             UiButton {
                 visible: bar.asksType
@@ -135,13 +137,14 @@ UiFrame {
                 onClicked: bar.chooseType("ftms_treadmill")
             }
 
-            UiButton {
-                visible: bar.asksType
-                highlighted: window.ui.modern
-                inverse: true
-                text: qsTr("Rower")
-                onClicked: bar.chooseType("ftms_rower")
-            }
+            // Rowing and cycling, commented out in this fork
+//             UiButton {
+//                 visible: bar.asksType
+//                 highlighted: window.ui.modern
+//                 inverse: true
+//                 text: qsTr("Rower")
+//                 onClicked: bar.chooseType("ftms_rower")
+//             }
 
             UiButton {
                 visible: bar.kind === 1 || bar.asksType

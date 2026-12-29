@@ -388,20 +388,28 @@ void BluetoothDeviceTestSuite::test_deviceDetection_exclusions() {
 class MerachT12PriorityTestSuite : public BluetoothDeviceTestSuite {};
 
 TEST_P(MerachT12PriorityTestSuite, FitShowTakesPriorityOverFitPlus) {
+#if 0 // rowing and cycling
     const auto *fitPlusData = DeviceTestDataIndex::GetTestData(DeviceIndex::FitPlusVirtufitEtappeX100);
     ASSERT_NE(nullptr, fitPlusData);
+#endif
 
+#if 0 // rowing and cycling
     auto fitPlusConfigs = this->getConfigurations(fitPlusData, QStringLiteral("X100-"), true);
+#endif
     auto merachConfigs = this->getConfigurations(this->testParam, QStringLiteral("mrk-t12-1562"), true);
+#if 0 // rowing and cycling
     ASSERT_FALSE(fitPlusConfigs.empty());
+#endif
     ASSERT_FALSE(merachConfigs.empty());
 
     bluetooth bt(this->defaultDiscoveryOptions);
 
+#if 0 // rowing and cycling
     this->testSettings.loadFrom(fitPlusConfigs[0]);
     this->applyCiSafeRuntimeSettings();
     this->testDeviceDetection(fitPlusData, bt, *fitPlusConfigs[0].DeviceInfo(), true, false,
                               QStringLiteral("FitPlus bike should be detected first"));
+#endif
 
     this->testSettings.loadFrom(merachConfigs[0]);
     this->applyCiSafeRuntimeSettings();
@@ -451,8 +459,10 @@ INSTANTIATE_TEST_SUITE_P(YpooTreadmillName, YpooTreadmillNameTestSuite,
 class RenphoTreadmillNameTestSuite : public BluetoothDeviceTestSuite {};
 
 TEST_P(RenphoTreadmillNameTestSuite, RQ004UsesTheHorizonDriver) {
+#if 0 // rowing and cycling
     const auto *renphoBikeData = DeviceTestDataIndex::GetTestData(DeviceIndex::RenphoBike2);
     ASSERT_NE(nullptr, renphoBikeData);
+#endif
 
     bluetooth bt(this->defaultDiscoveryOptions);
 
@@ -465,6 +475,7 @@ TEST_P(RenphoTreadmillNameTestSuite, RQ004UsesTheHorizonDriver) {
                                   QStringLiteral("R-Q004 should use the Horizon driver, got a {typeName}"));
     }
 
+#if 0 // rowing and cycling
     for (const QString &name : {QStringLiteral("R-Q0045"), QStringLiteral("R-Q002 N"), QStringLiteral("R-Q002 E")}) {
         auto configs = this->getConfigurations(renphoBikeData, name, true);
         ASSERT_FALSE(configs.empty());
@@ -473,11 +484,13 @@ TEST_P(RenphoTreadmillNameTestSuite, RQ004UsesTheHorizonDriver) {
         this->testDeviceDetection(renphoBikeData, bt, *configs[0].DeviceInfo(), true, true,
                                   QStringLiteral("Longer R-Q names should stay with renphobike, got a {typeName}"));
     }
+#endif
 }
 
 INSTANTIATE_TEST_SUITE_P(RenphoTreadmillName, RenphoTreadmillNameTestSuite,
                          testing::Values(DeviceIndex::HorizonTreadmill));
 
+#if 0 // rowing and cycling
 TEST(RacerSRegistryTest, PrefersRacerSBleWhenServiceIsAdvertised) {
     const QBluetoothUuid service(QStringLiteral("638af000-7bde-3e25-ffc5-9de9b2a0197a"));
     for (const QString &name : {QStringLiteral("RACER S"), QStringLiteral("RacerS")}) {
@@ -491,3 +504,4 @@ TEST(RacerSRegistryTest, PrefersRacerSBleWhenServiceIsAdvertised) {
         EXPECT_EQ(entry->id, QStringLiteral("kettlerracersbike"));
     }
 }
+#endif

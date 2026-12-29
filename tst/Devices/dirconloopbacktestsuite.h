@@ -5,18 +5,20 @@
 
 class DirconLoopbackTestSuite : public testing::Test {
 public:
-    void test_fakebike_dircon_server_accepts_wahoodirconbike_client();
+    // void test_fakebike_dircon_server_accepts_wahoodirconbike_client();
     void test_faketreadmill_dircon_server_accepts_wahoodircontreadmill_client();
     void test_wahoodircontreadmill_creates_virtual_treadmill_when_enabled();
-    void test_wahoodirconbike_creates_virtual_bike_when_enabled();
-    void test_two_fakebike_dircon_servers_accept_two_wahoodirconbike_clients();
+    // void test_wahoodirconbike_creates_virtual_bike_when_enabled();
+    // void test_two_fakebike_dircon_servers_accept_two_wahoodirconbike_clients();
     void test_clients_skip_a_packet_they_do_not_accept();
     void test_stopped_discovery_ignores_a_late_service();
 };
 
+#if 0 // rowing and cycling
 TEST_F(DirconLoopbackTestSuite, FakeBikeDirconServerAcceptsWahooDirconBikeClient) {
     this->test_fakebike_dircon_server_accepts_wahoodirconbike_client();
 }
+#endif
 
 TEST_F(DirconLoopbackTestSuite, FakeTreadmillDirconServerAcceptsWahooDirconTreadmillClient) {
     this->test_faketreadmill_dircon_server_accepts_wahoodircontreadmill_client();
@@ -26,13 +28,17 @@ TEST_F(DirconLoopbackTestSuite, DirconTreadmillCreatesVirtualTreadmillWhenEnable
     this->test_wahoodircontreadmill_creates_virtual_treadmill_when_enabled();
 }
 
+#if 0 // rowing and cycling
 TEST_F(DirconLoopbackTestSuite, DirconBikeCreatesVirtualBikeWhenEnabled) {
     this->test_wahoodirconbike_creates_virtual_bike_when_enabled();
 }
+#endif
 
+#if 0 // rowing and cycling
 TEST_F(DirconLoopbackTestSuite, TwoFakeBikeDirconServersAcceptTwoWahooDirconBikeClients) {
     this->test_two_fakebike_dircon_servers_accept_two_wahoodirconbike_clients();
 }
+#endif
 
 TEST_F(DirconLoopbackTestSuite, ClientsSkipAPacketTheyDoNotAccept) {
     this->test_clients_skip_a_packet_they_do_not_accept();

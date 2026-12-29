@@ -2,13 +2,13 @@
 #include "deviceindex.h"
 
 #include "bluetooth.h"
-#include "devices/trixterxdreambike/trixterxdreambike.h"
+// #include "devices/trixterxdreambike/trixterxdreambike.h"
 #include "devicenamepatterngroup.h"
 #include "bluetoothdevicetestdata.h"
 #include "bluetoothdevicetestdatabuilder.h"
 #include "devicediscoveryinfo.h"
 #include "qzsettings.h"
-#include "TrixterXDreamBike/trixterxdreambikestub.h"
+// #include "TrixterXDreamBike/trixterxdreambikestub.h"
 
 
 
@@ -99,15 +99,19 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("RUNNERT", DeviceNameComparison::StartsWithIgnoreCase);
 
     // Apex Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::ApexBike)
         ->expectDevice<apexbike>()
         ->acceptDeviceName("WLT8266BM", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Ant Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::AntBike)
         ->expectDevice<antbike>()
         ->acceptDeviceName("", DeviceNameComparison::Exact)
         ->configureSettingsWith(QZSettings::antbike);
+#endif
 
     // BH Fitness Elliptical
     RegisterNewDeviceTestData(DeviceIndex::BHFitnessElliptical)
@@ -116,9 +120,11 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // BKool Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::BKoolBike)
         ->expectDevice<bkoolbike>()
         ->acceptDeviceName("BKOOLSMARTPRO", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Bowflex T216 Treadmill
     RegisterNewDeviceTestData(DeviceIndex::BowflexT216Treadmill)
@@ -133,23 +139,29 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // ChronoBike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::Chronobike)
         ->expectDevice<chronobike>()
         ->acceptDeviceName("CHRONO ", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
 
     // Computrainer Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::ComputrainerBike)
         ->expectDevice<computrainerbike>()
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::computrainer_serialport, "COMX", "");
+#endif
 
 
     // Concept2 Ski Erg
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::Concept2SkiErg)
         ->expectDevice<concept2skierg>()
         ->acceptDeviceName("PM5", "SKI", DeviceNameComparison::IgnoreCase)
         ->acceptDeviceName("PM5", DeviceNameComparison::IgnoreCase);
+#endif
 
     // Crossrope
     RegisterNewDeviceTestData(DeviceIndex::Crossrope)
@@ -158,6 +170,7 @@ void DeviceTestDataIndex::Initialize() {
 
     // CSC Bike (Named)
     QString cscBikeName = "CyclingSpeedCadenceBike-";
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::CSCBike_Named)
         ->expectDevice<cscbike>()        
         ->acceptDeviceName(cscBikeName, DeviceNameComparison::StartsWith)
@@ -166,9 +179,11 @@ void DeviceTestDataIndex::Initialize() {
             info.setValue(QZSettings::cadence_sensor_name, enable ? cscBikeName : "Disabled");
             info.setValue(QZSettings::cadence_sensor_as_bike, enable);
         });
+#endif
 
     // Explicit speed sensor mode must not require a separate cadence sensor.
     const QString cscSpeedName = QStringLiteral("WheelSpeedSensor-");
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::CSCSpeedBike)
         ->expectDevice<cscbike>()
         ->acceptDeviceName(cscSpeedName, DeviceNameComparison::StartsWith)
@@ -177,12 +192,15 @@ void DeviceTestDataIndex::Initialize() {
             info.setValue(QZSettings::speed_sensor_name, enable ? cscSpeedName : QStringLiteral("Disabled"));
             info.setValue(QZSettings::speed_sensor_as_bike, enable);
         });
+#endif
 
     // CSafe Rower
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::CSafeRower)
         ->expectDevice<csaferower>()
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::csafe_rower, "COMX", "");
+#endif
 
     // CSafe Elliptical
     RegisterNewDeviceTestData(DeviceIndex::CSafeElliptical)
@@ -191,6 +209,7 @@ void DeviceTestDataIndex::Initialize() {
         ->configureSettingsWith(QZSettings::csafe_elliptical_port, "COMX", "");
 
     cscBikeName = "CyclingSpeedCadenceBike-";
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::CSCBike)
         ->expectDevice<cscbike>()
         ->acceptDeviceName(QStringLiteral("JOROTO-BK-"), DeviceNameComparison::StartsWithIgnoreCase)
@@ -231,11 +250,14 @@ void DeviceTestDataIndex::Initialize() {
                     configurations.push_back(config);
                 }
             });
+#endif
 
     // Cyclops Phantom Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::CyclopsPhantomBike)
         ->expectDevice<cycleopsphantombike>()
         ->acceptDeviceName("INDOORCYCLE", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // DeerRun Treadmill
     RegisterNewDeviceTestData(DeviceIndex::DeerRunTreadmill)
@@ -243,6 +265,7 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("PITPAT-T", DeviceNameComparison::StartsWithIgnoreCase);
 
     // Domyos bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::DomyosBike)
         ->expectDevice<domyosbike>()        
         ->acceptDeviceName("Domyos-Bike", DeviceNameComparison::StartsWithIgnoreCase)
@@ -269,6 +292,7 @@ void DeviceTestDataIndex::Initialize() {
                 configurations.push_back(config);
             }
         });
+#endif
 
 
     // DomyosElliptical
@@ -280,6 +304,7 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // Domyos rower
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::DomyosRower)
         ->expectDevice<domyosrower>()        
         ->acceptDeviceName("DOMYOS-ROW", DeviceNameComparison::StartsWithIgnoreCase)
@@ -290,6 +315,7 @@ void DeviceTestDataIndex::Initialize() {
             if (enable)
                 configurations.push_back(info);
         });
+#endif
 
 
     // Domyos Treadmill
@@ -300,11 +326,10 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("DOMYOS-BIKING-", DeviceNameComparison::StartsWith)
         ->rejectDeviceName("Domyos-EB", DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("Domyos-WR", DeviceNameComparison::StartsWithIgnoreCase)
+        ->rejectDeviceName("Domyos-Bike", DeviceNameComparison::StartsWithIgnoreCase)
         ->excluding<domyoselliptical>()
-        ->excluding<domyosbike>()
-        ->excluding<domyosrower>()
+        // rowing and cycling: ->excluding<domyosbike>()->excluding<domyosrower>()->excluding<ftmsbike>()
         ->excluding<horizontreadmill>()
-        ->excluding<ftmsbike>()
         ->configureSettingsWith([](const DeviceDiscoveryInfo& info, bool enable, std::vector<DeviceDiscoveryInfo>& configurations) {
             DeviceDiscoveryInfo result(info);
             auto service = QBluetoothUuid((quint16)0x1826);
@@ -344,18 +369,22 @@ void DeviceTestDataIndex::Initialize() {
         });
 
     // Echelon Connect Sport Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::EchelonConnectSportBike)
         ->expectDevice<echelonconnectsport>()        
         ->acceptDeviceName("ECH", DeviceNameComparison::StartsWith)
         ->excluding<echelonrower>()
         ->excluding<echelonstride>();
+#endif
 
     // Echelon Rower
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::EchelonRower)
         ->expectDevice<echelonrower>()        
         ->acceptDeviceName("ECH-ROW", DeviceNameComparison::StartsWith)
         ->acceptDeviceName("ROWSPORT-", DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("ROW-S", DeviceNameComparison::StartsWith);
+#endif
 
 
     // Echelon Stride Treadmill
@@ -368,9 +397,11 @@ void DeviceTestDataIndex::Initialize() {
 
     // TODO: check if this is actually used
     // Elite Sterzo Smart
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::EliteSterzoSmart)
         ->expectDevice<elitesterzosmart>()
         ->disable("Unable to detect with current logic");
+#endif
 
 
     // ES Linker Treadmill
@@ -380,10 +411,12 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // Fake Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FakeBike)
         ->expectDevice<fakebike>()        
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::applewatch_fakedevice);
+#endif
 
 
     // Fake Elliptical
@@ -393,10 +426,12 @@ void DeviceTestDataIndex::Initialize() {
         ->configureSettingsWith(QZSettings::fakedevice_elliptical);
 
     // Fake Rower
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FakeRower)
         ->expectDevice<fakerower>()
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::fakedevice_rower);
+#endif
 
     // Fake Treadmill
     RegisterNewDeviceTestData(DeviceIndex::FakeTreadmill)
@@ -406,30 +441,39 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // FitPlus F5
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FitPlusF5)
         ->expectDevice<fitplusbike>()        
         ->acceptDeviceName("FS-", DeviceNameComparison::StartsWith)
         ->configureSettingsWith( QZSettings::fitplus_bike);
+#endif
 
     // VirtuFit Etappe 2.0i
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FitPlusVirtufitEtappeX100)
         ->expectDevice<fitplusbike>()
         ->acceptDeviceName("X100-", DeviceNameComparison::StartsWith);
+#endif
 
 
     // FitPlus Rower - Merach R28
     // Reproduces the support case from matthieu.f.graveleau@gmail.com:
     // debug-Wed_Sep_9_22_16_00_2026.log.txt reported MRK-R28-6B51.
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FitPlusRower_MRK_R28)
         ->expectDevice<fitplusrower>()
         ->acceptDeviceName("MRK-R28-6B51", DeviceNameComparison::Exact);
+#endif
 
     // FitPlus Rower - Merach R02 (observed BLE name in the support log)
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FitPlusRower_MRK_R02)
         ->expectDevice<fitplusrower>()
         ->acceptDeviceName("MRK-R02-73C2", DeviceNameComparison::Exact);
+#endif
 
     // FitPlus MRK
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FitPlusBike_MRK_NoSettings)
         ->expectDevice<fitplusbike>()
         ->acceptDeviceName("MRK-", DeviceNameComparison::StartsWith)
@@ -438,11 +482,13 @@ void DeviceTestDataIndex::Initialize() {
         ->excluding<ftmsbike>()
         ->excluding<fitplusrower>()
         ->excluding<snodebike>();
+#endif
 
     // FitShow FS
     RegisterNewDeviceTestData(DeviceIndex::FitShowFS)
         ->expectDevice<fitshowtreadmill>()        
         ->acceptDeviceName("FS-", DeviceNameComparison::StartsWith)
+        ->rejectDeviceName("FS-YK-", DeviceNameComparison::StartsWith) // a bike
         ->configureSettingsWith(
             [](const DeviceDiscoveryInfo& info, bool enable, std::vector<DeviceDiscoveryInfo>& configurations) -> void
             {
@@ -457,6 +503,7 @@ void DeviceTestDataIndex::Initialize() {
                     config.setValue(QZSettings::virtufit_etappe, false);
                     configurations.push_back(config);
                 } else {
+#if 0 // rowing and cycling, the bike settings are ignored: they made it a bike
                     config.setValue(QZSettings::snode_bike, true);
                     config.setValue(QZSettings::fitplus_bike, false);
                     config.setValue(QZSettings::hammer_racer_s, false);
@@ -477,6 +524,7 @@ void DeviceTestDataIndex::Initialize() {
                     config.setValue(QZSettings::hammer_racer_s, true);
                     configurations.push_back(config);
 
+#endif
                     config.setValue(QZSettings::hammer_racer_s, false);
                     config.setValue(QZSettings::iconsole_elliptical, true);
                     configurations.push_back(config);
@@ -485,8 +533,8 @@ void DeviceTestDataIndex::Initialize() {
                     config.setValue(QZSettings::gymstick_gx6_0_elliptical, true);
                     configurations.push_back(config);
                 }
-            })
-        ->excluding<ftmsbike>();
+            });
+        // rowing and cycling: ->excluding<ftmsbike>()
 
     // FitShow TR510-T
     RegisterNewDeviceTestData(DeviceIndex::FitShowTR510T)
@@ -530,18 +578,23 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // Flywheel Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FlywheelBike)
         ->expectDevice<flywheelbike>()
         ->acceptDeviceName("Flywheel", DeviceNameComparison::StartsWith);
+#endif
 
 
     // Flywheel Life Fitness IC8
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FlywheelLifeFitnessIC8)
         ->expectDevice<flywheelbike>()        
         ->acceptDeviceName("BIKE", DeviceNameComparison::StartsWithIgnoreCase, 6)
         ->configureSettingsWith(QZSettings::flywheel_life_fitness_ic8);
+#endif
 
     // Flywheel Tomahawk IC7: the console advertises IC7-BIKE-<n> with only the ICG (Nordic UART) service
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FlywheelTomahawkIC7)
         ->expectDevice<flywheelbike>()
         ->acceptDeviceName("IC7-BIKE-", DeviceNameComparison::StartsWithIgnoreCase)
@@ -550,6 +603,7 @@ void DeviceTestDataIndex::Initialize() {
             if (enable)
                 configurations.push_back(info);
         });
+#endif
 
     // Focus Treadmill
     RegisterNewDeviceTestData(DeviceIndex::FocusTreadmill)
@@ -557,20 +611,25 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("EW-TM-", DeviceNameComparison::StartsWithIgnoreCase);
 
     // FTMS Bike general
+#if 0 // rowing and cycling
     auto ftmsBikeConfigureExclusions = {
         DeviceTestDataIndex::GetTypeId<snodebike>(),
         DeviceTestDataIndex::GetTypeId<fitplusbike>(),
         DeviceTestDataIndex::GetTypeId<stagesbike>()
     };
+#endif
 
     // FTMS Bike Hammer Racer S
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBikeHammerRacerS)
         ->expectDevice<ftmsbike>()        
         ->acceptDeviceName("FS-", DeviceNameComparison::StartsWith)
         ->configureSettingsWith(QZSettings::hammer_racer_s)
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
     // FTMS Bike HS-5000L: standard FTMS with model-specific service/init handling.
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBikeHS5000L)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceName("HS-5000L", DeviceNameComparison::IgnoreCase)
@@ -580,8 +639,10 @@ void DeviceTestDataIndex::Initialize() {
                 configurations.push_back(info);
         })
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
     // FTMS Bike Pooboo: bike names from the ThinkFIT app list (HaoBoo-75FB is the Pooboo D262 from issue 2219)
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBikePooboo)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceNames({"POOBOO", "HAOBOO-", "POOBO-", "BOOPOO-DA", "PB-D518", "PB-D525-", "PB-D576-", "PB-D618",
@@ -598,8 +659,10 @@ void DeviceTestDataIndex::Initialize() {
                 configurations.push_back(info);
         })
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
     // FTMS Bike Hammer 64123
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBikeHammer)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceName("HAMMER ", DeviceNameComparison::StartsWithIgnoreCase)
@@ -621,13 +684,16 @@ void DeviceTestDataIndex::Initialize() {
 
             }})
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
     // FTMS Bike IConsole
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBikeIConsole)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceName("ICONSOLE+", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::toorx_ftms)
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
 
     // FTMS Bike
@@ -698,6 +764,7 @@ void DeviceTestDataIndex::Initialize() {
         "FED_BK",
         "ND-BK"
     };
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBike)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceNames(acceptableFTMSNames, DeviceNameComparison::StartsWithIgnoreCase)
@@ -746,9 +813,11 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("XQ02011181411", DeviceNameComparison::IgnoreCase)
 
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
     // FTMS Accessory
     QString ftmsAccessoryName = "accessory";
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSAccessory)
         ->expectDevice<ftmsbike>()        
         ->acceptDeviceName(ftmsAccessoryName, DeviceNameComparison::StartsWithIgnoreCase)
@@ -759,9 +828,11 @@ void DeviceTestDataIndex::Initialize() {
                 info.setValue(QZSettings::ftms_accessory_name, enable ? ftmsAccessoryName : "NOT " + ftmsAccessoryName );
             })
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
 
     // FTMS "BIKE-"
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBike3)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceName("BIKE-", DeviceNameComparison::StartsWithIgnoreCase)
@@ -776,8 +847,10 @@ void DeviceTestDataIndex::Initialize() {
             config.setValue(QZSettings::flywheel_life_fitness_ic8, true);
             configurations.push_back(config);
         });
+#endif
 
     // FTMS Bike 2
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBike2)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceNames({"GLT",
@@ -785,25 +858,32 @@ void DeviceTestDataIndex::Initialize() {
                             DeviceNameComparison::StartsWithIgnoreCase)
         ->excluding(ftmsBikeConfigureExclusions)
         ->configureSettingsWith(QBluetoothUuid((quint16)0x1826));
+#endif
 
     // FTMS Bike Horizon 5.0R
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSBikeHorizon5R)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceName("JFBK5.0R", DeviceNameComparison::IgnoreCase)
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
     // FTMS Rower
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::FTMSRower)
         ->expectDevice<ftmsrower>()        
         ->acceptDeviceNames({"CR 00","KAYAKPRO","WHIPR", "KS-WLT", "I-ROWER", "S4 COMMS", "FIT-RW-", "YS_R1PLUS"}, DeviceNameComparison::StartsWithIgnoreCase)
         // FED Fitness app (Feier / YOSUDA) rower name list
         ->acceptDeviceNames({"YOSUDA-RM", "FEIER-RM", "NICEDAY-RM", "YSD-RM"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceNames({"PM5ROW","PM5XROW","SF-RW"}, DeviceNameComparison::IgnoreCase);
+#endif
 
     // Horizon GR7 Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::HorizonGR7Bike)
         ->expectDevice<horizongr7bike>()
         ->acceptDeviceName("JFIC", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
 
     // TODO: revisit
@@ -827,6 +907,8 @@ void DeviceTestDataIndex::Initialize() {
             {"T318_", "T218_", "TRX3500", "JFTMPARAGON", "PARAGON X", "JFTM", "CT800",
              "MOBVOI TM", "DK202000725", "CTM780102C6BB32D62", "MX-TM ", "MATRIXTF50", "MOBVOI TM",
              "KETTLER TREADMILL", "ASSAULTRUNNER", "TM55-", "YPTM-", "YPOO-MINI PRO-"}, DeviceNameComparison::StartsWithIgnoreCase)
+        // Bowflex T6
+        ->acceptDeviceName("BFX_T6-01/-21SPK_0440", DeviceNameComparison::IgnoreCase)
         // FED Fitness app (Feier / YOSUDA) treadmill name list
         ->acceptDeviceNames({"YOSUDA-TM", "FEIER-TM", "YSD-TM", "ND-TM", "FED_TM", "FED_TREADMILL"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("KETTLER TREADMILL", DeviceNameComparison::IgnoreCase)
@@ -891,10 +973,12 @@ void DeviceTestDataIndex::Initialize() {
                     config.setValue(QZSettings::toorx_ftms, true);
                     configurations.push_back(config);
 
+#if 0 // rowing and cycling, the bike settings are ignored: toorx_ftms excluded it
                     // Enabled in settings, but with excluding setting
                     config.setValue(QZSettings::toorx_ftms_treadmill, true);
                     config.setValue(QZSettings::toorx_ftms, true);
                     configurations.push_back(config);
+#endif
                 }
             });
 
@@ -916,10 +1000,12 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // iConcept Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::iConceptBike)
         ->expectDevice<iconceptbike>()
         ->acceptDeviceName("BH DUALKIT", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::iconcept_elliptical, false);
+#endif
 
     // iConcept Elliptical
     RegisterNewDeviceTestData(DeviceIndex::iConceptElliptical)
@@ -929,14 +1015,18 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // Inspire Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::InspireBike)
         ->expectDevice<inspirebike>()
         ->acceptDeviceName("IC", DeviceNameComparison::StartsWithIgnoreCase, 8);
+#endif
 
     // Keep Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::KeepBike)
         ->expectDevice<keepbike>()
         ->acceptDeviceName("KEEP_BIKE_", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Kettler RUN BLE: observed RUN 7 and existing RUN## names,
     // with one optional separator after RUN, on all platforms.
@@ -961,13 +1051,16 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("XRUN71", DeviceNameComparison::IgnoreCase);
 
     // The two Classic Bluetooth Kettler devices share framing, not driver or metrics.
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::KettlerClassicBike)
         ->expectDevice<kettlerclassicbike>()
         ->acceptDeviceName("RACER S", DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("COACH S 42FC38", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("RACER", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(QZSettings::bh_spada_2);
+#endif
 
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::KettlerCoachRower)
         ->expectDevice<kettlercoachrower>()
         ->acceptDeviceName("COACH S 42FC38", DeviceNameComparison::IgnoreCase)
@@ -977,21 +1070,31 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("COACH SX", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("RACER S", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(QZSettings::bh_spada_2);
+#endif
 
     // A DYNAMAX is an FTMS bike only when this specific device is selected as the FTMS bike.
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::DynamaxSprintFTMSBike)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceName("DYNAMAX", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith([](DeviceDiscoveryInfo &info, bool enable) {
             info.setValue(QZSettings::ftms_bike, enable ? info.DeviceName() : QStringLiteral("OTHER BIKE"));
         });
+#endif
 
     // Selecting an unrelated FTMS bike must not stop a DYNAMAX treadmill from being detected.
     RegisterNewDeviceTestData(DeviceIndex::DynamaxTreadmillOtherFTMSBike)
         ->expectDevice<kingsmithr1protreadmill>()
         ->acceptDeviceName("DYNAMAX", DeviceNameComparison::StartsWithIgnoreCase)
-        ->configureSettingsWith([](DeviceDiscoveryInfo &info, bool enable) {
-            info.setValue(QZSettings::ftms_bike, enable ? QStringLiteral("OTHER BIKE") : info.DeviceName());
+        // rowing and cycling, the bike settings are ignored: info.DeviceName() in ftms_bike disabled it
+        ->configureSettingsWith([](const DeviceDiscoveryInfo &info, bool enable,
+                                   std::vector<DeviceDiscoveryInfo> &configurations) {
+            DeviceDiscoveryInfo config(info);
+            for (const QString &bike : {QStringLiteral("OTHER BIKE"), info.DeviceName()}) {
+                config.setValue(QZSettings::ftms_bike, bike);
+                if (enable)
+                    configurations.push_back(config);
+            }
         });
 
     // Kingsmith R1 Pro Treadmill
@@ -1068,6 +1171,7 @@ void DeviceTestDataIndex::Initialize() {
         ->configureSettingsWith(QBluetoothUuid((quint16)0x1826));
 
     // KingSmith FTMS bikes from the KS Fit app model list
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::KingsmithFTMSBike)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceNames({"KS-WT-BW1PI", "KS-WT-BW1PW", "KS-MD-BDC002", "KS-MD-B08SW", "KS-MD-B08SK",
@@ -1079,8 +1183,10 @@ void DeviceTestDataIndex::Initialize() {
                 configurations.push_back(info);
         })
         ->excluding(ftmsBikeConfigureExclusions);
+#endif
 
     // KingSmith FTMS rowers from the KS Fit app model list
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::KingsmithFTMSRower)
         ->expectDevice<ftmsrower>()
         ->acceptDeviceNames({"KS-HT-", "KS-HT-WMX-ULTRA", "KS-HT-Y3P", "KS-WM10", "KS-ZJ-WM10PRO",
@@ -1098,6 +1204,7 @@ void DeviceTestDataIndex::Initialize() {
                 }
             }
         });
+#endif
 
     // Life Fitness Treadmill
     RegisterNewDeviceTestData(DeviceIndex::LifeFitnessTreadmill)
@@ -1105,6 +1212,7 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("LF", DeviceNameComparison::StartsWithIgnoreCase, 18);
 
     // M3I Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::M3IBike)
         ->expectDevice<m3ibike>()
         ->acceptDeviceName("M3", DeviceNameComparison::StartsWith)
@@ -1159,24 +1267,31 @@ void DeviceTestDataIndex::Initialize() {
     */
 
             });
+#endif
 
 
     // MCF Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::MCFBike)
         ->expectDevice<mcfbike>()
         ->acceptDeviceName("MCF-", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
 
     // Mepanel Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::MepanelBike)
         ->expectDevice<mepanelbike>()
         ->acceptDeviceName("MEPANEL", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
 
     // Nautilus Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::NautilusBike)
         ->expectDevice<nautilusbike>()
         ->acceptDeviceName("NAUTILUS B", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
 
     // Nautilus Elliptical
@@ -1199,10 +1314,12 @@ void DeviceTestDataIndex::Initialize() {
 
 
     // Nordictrack IFit ADB Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::NordictrackIFitADBBike)
         ->expectDevice<nordictrackifitadbbike>()
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::tdf_10_ip, testIP, "");
+#endif
 
     // Nordictrack IFit ADB Elliptical
     RegisterNewDeviceTestData(DeviceIndex::NordictrackIFitADBElliptical)
@@ -1217,20 +1334,25 @@ void DeviceTestDataIndex::Initialize() {
         ->configureSettingsWith(QZSettings::nordictrack_2950_ip, testIP, "");
 
     // NPE Cable Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::NPECableBike)
         ->expectDevice<npecablebike>()
         ->acceptDeviceName(">CABLE", DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("MD", DeviceNameComparison::StartsWithIgnoreCase, 7)
         ->configureSettingsWith(QZSettings::flywheel_life_fitness_ic8, false);
+#endif
 
     // NPE Cable Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::NPECableBike)
         ->expectDevice<npecablebike>()
         ->acceptDeviceName(">CABLE", DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("MD", DeviceNameComparison::StartsWithIgnoreCase, 7);
+#endif
 
 
     // NPE Cable Bike (excluding Flywheel Life Fitness IC8)
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::NPECableBike_Excluding_FlywheelLifeFitnessIC8)
         ->expectDevice<npecablebike>()
 
@@ -1241,6 +1363,7 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("BIKE567", DeviceNameComparison::IgnoreCase)
 
         ->configureSettingsWith(QZSettings::flywheel_life_fitness_ic8, false /* don't allow this device if the Flywheel bike is enabled. */);
+#endif
 
     // Octane Elliptical
     RegisterNewDeviceTestData(DeviceIndex::OctaneElliptical)
@@ -1253,10 +1376,12 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceNames({"ZR7", "ZR8"}, DeviceNameComparison::StartsWithIgnoreCase);
 
     // Pafers Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::PafersBike)
         ->expectDevice<pafersbike>()
         ->acceptDeviceName("PAFERS_", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::pafers_treadmill,false);
+#endif
 
     // Pafers Treadmill
     RegisterNewDeviceTestData(DeviceIndex::PafersTreadmill)
@@ -1279,14 +1404,18 @@ void DeviceTestDataIndex::Initialize() {
         });
 
     // Pitpat Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::PitpatBike)
         ->expectDevice<pitpatbike>()
         ->acceptDeviceName("PITPAT-S", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Proform Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::ProformBike)
         ->expectDevice<proformbike>()        
         ->acceptDeviceNames({"I_EB", "I_SB"}, DeviceNameComparison::StartsWith);
+#endif
 
     // Proform Elliptical
     RegisterNewDeviceTestData(DeviceIndex::ProformElliptical)
@@ -1299,9 +1428,11 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("I_VE", DeviceNameComparison::StartsWithIgnoreCase);
 
     // Proform Rower
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::ProFormRower)
         ->expectDevice<proformrower>()
         ->acceptDeviceName("I_RW", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Proform Treadmill
     RegisterNewDeviceTestData(DeviceIndex::ProFormTreadmill)
@@ -1309,17 +1440,21 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("I_TL", DeviceNameComparison::StartsWith);
 
     // ProForm Wifi Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::ProFormWifiBike)
         ->expectDevice<proformwifibike>()        
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::proformtdf4ip, testIP, "");
+#endif
 
     // ProForm Wifi Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::ProFormTelnetBike)
         ->expectDevice<proformtelnetbike>()
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::proformtdf1ip, testIP, "")
         ->disable("Locks up");
+#endif
 
     // ProForm Wifi Treadmill
     RegisterNewDeviceTestData(DeviceIndex::ProFormWifiTreadmill)
@@ -1328,19 +1463,24 @@ void DeviceTestDataIndex::Initialize() {
         ->configureSettingsWith(QZSettings::proformtreadmillip, testIP, "");
 
     // Renpho Bike General
+#if 0 // rowing and cycling
     auto renphoBikeExclusions = {
         GetTypeId<fitplusbike>(),
         GetTypeId<snodebike>()
     };
+#endif
 
     // Renpho Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::RenphoBike)
         ->expectDevice<renphobike>()
         ->acceptDeviceName("RQ", DeviceNameComparison::StartsWithIgnoreCase, 5)
         ->acceptDeviceName("SCH130", DeviceNameComparison::StartsWithIgnoreCase)
         ->excluding(renphoBikeExclusions);
+#endif
 
     // Renpho Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::RenphoBike2)
         ->expectDevice<renphobike>()
         // TODO: generate valid/invalid names for a minimum length
@@ -1349,8 +1489,10 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("R-Q123", DeviceNameComparison::IgnoreCase) // too short
         ->configureSettingsWith(QZSettings::power_sensor_as_bike, false)
         ->excluding(renphoBikeExclusions);
+#endif
 
     // Renpho Bike (Toorx FTMS)
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::RenphoBike_ToorxFTMS)
         ->expectDevice<renphobike>()
         ->acceptDeviceName("TOORX", DeviceNameComparison::StartsWith)
@@ -1367,67 +1509,85 @@ void DeviceTestDataIndex::Initialize() {
                 configurations.push_back(config);
             })
         ->excluding(renphoBikeExclusions);
+#endif
 
 
     // Schwinn 170 Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::Schwinn170Bike)
         ->expectDevice<schwinn170bike>()        
         ->acceptDeviceName("SCHWINN 170/270", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
 
     // Schwinn IC4 Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SchwinnIC4Bike)
         ->expectDevice<schwinnic4bike>()        
         ->acceptDeviceNames({"IC BIKE", "C7-", "C9/C10"}, DeviceNameComparison::StartsWithIgnoreCase)
 
         // 17 characters, beginning with C7-
         ->rejectDeviceName("C7-45678901234567", DeviceNameComparison::IgnoreCase);;
+#endif
 
 
     // Shuaa5 Treadmill
     RegisterNewDeviceTestData(DeviceIndex::Shuaa5Treadmill)
         ->expectDevice<shuaa5treadmill>()
         ->acceptDeviceName("ZW-", DeviceNameComparison::StartsWithIgnoreCase)
-        ->configureSettingsWith(QZSettings::ftms_bike, "X"+QZSettings::default_ftms_bike+"X", "XX");
+//         ->configureSettingsWith(QZSettings::ftms_bike, "X"+QZSettings::default_ftms_bike+"X", "XX"); // rowing and cycling, ftms_bike is ignored
+        ;
 
 
     // Skandika Wiry Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SkandikaWiryBike)
         ->expectDevice<skandikawiribike>()        
         ->acceptDeviceName("BFCP", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
 
     // Smart Row Rower
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SmartRowRower)
         ->expectDevice<smartrowrower>()        
         ->acceptDeviceName("SMARTROW", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Snode Bike General
+#if 0 // rowing and cycling
     auto snodeBikeExclusions = {
         GetTypeId<fitplusbike>(),
         GetTypeId<ftmsbike>()
     };
+#endif
 
     // Snode Bike FS
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SnodeBikeFS)
         ->expectDevice<snodebike>()
         ->acceptDeviceName("FS-", DeviceNameComparison::StartsWith)
         ->configureSettingsWith(QZSettings::snode_bike)
         ->excluding(snodeBikeExclusions);
+#endif
 
     // Snode Bike TF
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SnodeBikeTF)
         ->expectDevice<snodebike>()        
         ->acceptDeviceName("TF-", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::horizon_treadmill_force_ftms, false)
         ->excluding(snodeBikeExclusions);
+#endif
 
 
     // Sole Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SoleBike)
         ->expectDevice<solebike>()
         ->acceptDeviceNames({"LCB", "LCR", "R92"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::ftms_bike, QZSettings::default_ftms_bike, "XX");
+#endif
 
     // Sole Elliptical
     RegisterNewDeviceTestData(DeviceIndex::SoleElliptical)
@@ -1485,6 +1645,7 @@ void DeviceTestDataIndex::Initialize() {
         });
 
     // Sole/Spirit/Xterra FTMS bikes: "<model>" or "<model> - XXXX"
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SoleFTMSBikeModels)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceNames({"XBU55ENT","XBR25","CR800","CR800ENT","CU800","CU800ENT","CRS800S","SB4500","R52",
@@ -1496,8 +1657,10 @@ void DeviceTestDataIndex::Initialize() {
             if (enable)
                 configurations.push_back(info);
         });
+#endif
 
     // Sole/Spirit/Xterra FTMS rowers: "<model>" or "<model> - XXXX"
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SoleFTMSRower)
         ->expectDevice<ftmsrower>()
         ->acceptDeviceNames({"SR550","SR500","CSC980","CSC880","CSC900","CVC800","SR550 - 1A2B"},
@@ -1507,6 +1670,7 @@ void DeviceTestDataIndex::Initialize() {
             if (enable)
                 configurations.push_back(info);
         });
+#endif
 
     // Spirit Treadmill
     RegisterNewDeviceTestData(DeviceIndex::SpiritTreadmill)
@@ -1514,41 +1678,52 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceNames({"XT385","XT485","XT800","XT900"}, DeviceNameComparison::StartsWithIgnoreCase);
 
     // Sports Plus Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SportsPlusBike)
         ->expectDevice<sportsplusbike>()        
         ->acceptDeviceName("CARDIOFIT", DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("CARE113770737", DeviceNameComparison::IgnoreCase);
+#endif
 
     // Sports Plus Rower
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SportsPlusRower)
         ->expectDevice<sportsplusrower>()
         ->acceptDeviceName("CARE10692135", DeviceNameComparison::IgnoreCase);
+#endif
 
     // Sports Tech Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::SportsTechBike)
         ->expectDevice<sportstechbike>()        
         ->acceptDeviceName("EW-BK", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
 
     // Stages Bike General
-    auto stagesBikeExclusions = { GetTypeId<ftmsbike>() };
+//     auto stagesBikeExclusions = { GetTypeId<ftmsbike>() };
 
     // Stages Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::StagesBike)
         ->expectDevice<stagesbike>()        
         ->acceptDeviceNames({"STAGES ", "TACX SATORI", "RACER S", "ELITETRAINER", "MISURO B+"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceNames({"QD","DFC", "KU"}, DeviceNameComparison::IgnoreCase)
         ->excluding(stagesBikeExclusions);
+#endif
 
     // Stages Bike Stages Bike (Assioma / Power Sensor disabled
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::StagesBike_Assioma_PowerSensorDisabled)
         ->expectDevice<stagesbike>()        
         ->acceptDeviceName("ASSIOMA", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::power_sensor_name, "DisabledX", "XDisabled")
         ->excluding(stagesBikeExclusions);
+#endif
 
     // Power (Stages) Bike
     QString powerSensorName = "WattsItCalled";
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::StagesPowerBike)
         ->expectDevice<stagesbike>()
         ->acceptDeviceName(powerSensorName+"Suffix", DeviceNameComparison::Exact) // needs a non-trivial name, but could be anything
@@ -1576,6 +1751,7 @@ void DeviceTestDataIndex::Initialize() {
                 configurations.push_back(config);
             }
         });
+#endif
 
     // StrydeRun Power Sensor
     RegisterNewDeviceTestData(DeviceIndex::StrydeRunTreadmill_PowerSensor)
@@ -1615,6 +1791,7 @@ void DeviceTestDataIndex::Initialize() {
         ->configureSettingsWith(QBluetoothUuid((quint16)0x1814));
 
     // Tacx Neo Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::TacxNeoBike)
         ->expectDevice<tacxneo2>()        
         ->acceptDeviceNames({"TACX ", "TACX SMART BIKE","THINK X"}, DeviceNameComparison::StartsWithIgnoreCase)
@@ -1622,8 +1799,10 @@ void DeviceTestDataIndex::Initialize() {
         ->rejectDeviceName("NEO 2T EXTRA", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("NEO 3M ", DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("TACX SATORI", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Tacx Neo 2 Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::TacxNeo2Bike)
         ->expectDevice<tacxneo2>()
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
@@ -1635,6 +1814,7 @@ void DeviceTestDataIndex::Initialize() {
             configurations.push_back(config);
 
         });
+#endif
 
     // TechnoGym MyRun Treadmill
     RegisterNewDeviceTestData(DeviceIndex::TechnoGymMyRunTreadmill)
@@ -1655,6 +1835,7 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceNames({"BH DUALKIT TREAD", "BH-TR-", "MASTERT40-"}, DeviceNameComparison::StartsWithIgnoreCase);
 
     // Trixter X-Dream Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::TrixterXDreambike)
         ->expectDevice<trixterxdreambike>()
         ->initializeWith([]() -> void {
@@ -1663,6 +1844,7 @@ void DeviceTestDataIndex::Initialize() {
         })
         ->acceptDeviceName("", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::trixter_xdream_bike_enabled);
+#endif
 
     // True Treadmill
     RegisterNewDeviceTestData(DeviceIndex::TrueTreadmill)
@@ -1694,11 +1876,14 @@ void DeviceTestDataIndex::Initialize() {
     auto toorxAppGateUSBBikeExclusions ={ GetTypeId<trxappgateusbtreadmill>() };
 
     // Body Sculpture BC7330G uses the proprietary iConsole+ protocol independently of Toorx settings.
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::BodySculpture203)
         ->expectDevice<trxappgateusbbike>()
         ->acceptDeviceName("BODYSCULPTURE", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Toorx AppGate USB Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::ToorxAppGateUSBBike)
         ->expectDevice<trxappgateusbbike>()        
         ->acceptDeviceNames({"TUN ","PASYOU-","IBIKING+",}, DeviceNameComparison::StartsWithIgnoreCase)
@@ -1718,11 +1903,13 @@ void DeviceTestDataIndex::Initialize() {
                 configurations.push_back(config);
             })
         ->excluding(toorxAppGateUSBBikeExclusions);
+#endif
 
 
     // TODO: revisit, this missing a few names
 
     // Toorx AppGate USB Bike (Enabled in settings)
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::ToorxAppGateUSBBike_EnabledInSettings)
         ->expectDevice<trxappgateusbbike>()        
         ->acceptDeviceName("TOORX", DeviceNameComparison::StartsWith)
@@ -1753,6 +1940,7 @@ void DeviceTestDataIndex::Initialize() {
                 }
             })
         ->excluding(toorxAppGateUSBBikeExclusions);
+#endif
 
 
     auto trxAppGateUSBEllipticalSettingsApplicator =
@@ -1765,8 +1953,9 @@ void DeviceTestDataIndex::Initialize() {
             config.setValue(QZSettings::ftms_bike, "X"+QZSettings::default_ftms_bike+"X");
             configurations.push_back(config);
         } else {
-            config.setValue(QZSettings::ftms_bike, "PLACEHOLDER");
-            configurations.push_back(config);
+            // rowing and cycling, the bike settings are ignored: ftms_bike disabled it
+            // config.setValue(QZSettings::ftms_bike, "PLACEHOLDER");
+            // configurations.push_back(config);
         }
     };
     // TrxAppGateUSB Elliptical
@@ -1815,7 +2004,10 @@ void DeviceTestDataIndex::Initialize() {
                                         config.setValue(QZSettings::iconsole_elliptical, false);
                                         configurations.push_back(config);
                                     } else {
+                                        // rowing and cycling: toorx_bike and toorx_ftms are ignored, only the other two disable it
                                         for(int i=1; i<16; i++) {
+                                            if(!(i&2) && !(i&8))
+                                                continue;
                                             config.setValue(QZSettings::toorx_bike, i&1);
                                             config.setValue(QZSettings::toorx_ftms_treadmill, i&2);
                                             config.setValue(QZSettings::toorx_ftms, i&4);
@@ -1824,17 +2016,21 @@ void DeviceTestDataIndex::Initialize() {
                                         }
                                     }
                                 })
-        ->excluding<trxappgateusbbike>();
+        ; // rowing and cycling: ->excluding<trxappgateusbbike>()
 
     // Ultrasport Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::UltrasportBike)
         ->expectDevice<ultrasportbike>()
         ->acceptDeviceName("X-BIKE", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // XCX Bike (proprietary FFF6 telemetry; explicitly not generic FTMS)
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::XcxBike)
         ->expectDevice<xcxbike>()
         ->acceptDeviceName("XCX-001048", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // No setting is needed to detect these: one configuration when enabled, none when disabled,
     // so the name tests actually run.
@@ -1844,21 +2040,26 @@ void DeviceTestDataIndex::Initialize() {
     };
 
     // Volava Bike (proprietary protocol; XQ01 is the Volava treadmill)
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::VolavaBike)
         ->expectDevice<volavabike>()
         ->acceptDeviceName("XQ0203D67441", DeviceNameComparison::IgnoreCase) // OVICX 200B
         ->rejectDeviceName("XQ0103D67441", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("XQ0203D6744", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(noSettingsNeeded);
+#endif
 
     // Volava Bike with a numeric name (FTMS); XQ01 is the Volava treadmill
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::VolavaFTMSBike)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceName("XQ0201118141", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("XQ0101118141", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(noSettingsNeeded);
+#endif
 
     // Bodytone Active Bike 300/350/400/500 (FTMS); AB500SMS exact or AB500SMS-, as in ftmsbike.cpp
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::BodytoneActiveBike)
         ->expectDevice<ftmsbike>()
         ->acceptDeviceName("AB300S-", DeviceNameComparison::StartsWithIgnoreCase)
@@ -1868,47 +2069,60 @@ void DeviceTestDataIndex::Initialize() {
         ->acceptDeviceName("AB500SMS", DeviceNameComparison::IgnoreCase)
         ->rejectDeviceName("AB500SMSX", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(noSettingsNeeded);
+#endif
 
     // BODY BIKE Smart+ / Phantom+ (Cycling Power): the module names itself "SMART+ #<id>" or "PHANTOM+ #<id>"
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::BodyBikeSmartPlus)
         ->expectDevice<stagesbike>()
         ->acceptDeviceName("SMART+ #", DeviceNameComparison::StartsWithIgnoreCase)
         ->acceptDeviceName("PHANTOM+ #", DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("PHANTOM+", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(noSettingsNeeded);
+#endif
 
     // MYX bike sensor (Cycling Power, XOR-masked): the sensor names itself "BKSNSR<serial>"
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::MyxBikeSensor)
         ->expectDevice<stagesbike>()
         ->acceptDeviceName("BKSNSR", DeviceNameComparison::StartsWithIgnoreCase)
         ->rejectDeviceName("BKSNS", DeviceNameComparison::IgnoreCase)
         ->configureSettingsWith(noSettingsNeeded);
+#endif
 
 
     // Wahoo KICKR CORE
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::WahooKickrSnapBike_KICKRCORE)
         ->expectDevice<wahookickrsnapbike>()
         ->acceptDeviceNames({"KICKR CORE" }, DeviceNameComparison::StartsWithIgnoreCase)
         ->excluding<ftmsbike>();
+#endif
 
     // Wahoo Kickr Snap Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::WahooKickrSnapBike)
         ->expectDevice<wahookickrsnapbike>()        
         ->acceptDeviceNames({"KICKR SNAP","KICKR BIKE", "KICKR ROLLR","WAHOO KICKR"}, DeviceNameComparison::StartsWithIgnoreCase)
         ->excluding<ftmsbike>();
+#endif
 
     // Wahoo Kickr Snap Bike (Saris Trainer)
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::WahooKickrSarisTrainer)
         ->expectDevice<wahookickrsnapbike>()
         ->acceptDeviceName("HAMMER ", DeviceNameComparison::StartsWithIgnoreCase)
         ->configureSettingsWith(QZSettings::saris_trainer)
         ->excluding<ftmsbike>();
+#endif
 
     // Yesoul Bike
+#if 0 // rowing and cycling
     RegisterNewDeviceTestData(DeviceIndex::YesoulBike)
         ->expectDevice<yesoulbike>()        
         ->acceptDeviceName(yesoulbike::bluetoothName, DeviceNameComparison::StartsWith)
         ->acceptDeviceName("YS_G1M_", DeviceNameComparison::StartsWithIgnoreCase);
+#endif
 
     // Ypoo Elliptical
     RegisterNewDeviceTestData(DeviceIndex::YpooElliptical)

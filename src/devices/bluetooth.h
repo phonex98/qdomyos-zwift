@@ -24,172 +24,260 @@
 
 #include "devices/activiotreadmill/activiotreadmill.h"
 #include "devices/speraxtreadmill/speraxtreadmill.h"
-#include "devices/antbike/antbike.h"
-#include "devices/android_antbike/android_antbike.h"
-#include "devices/apexbike/apexbike.h"
-#include "devices/volavabike/volavabike.h"
+// #include "devices/antbike/antbike.h"
+// #include "devices/android_antbike/android_antbike.h"
+// #include "devices/apexbike/apexbike.h"
+// #include "devices/volavabike/volavabike.h"
 #include "devices/bhfitnesselliptical/bhfitnesselliptical.h"
-#include "devices/bkoolbike/bkoolbike.h"
+// #include "devices/bkoolbike/bkoolbike.h"
 #include "devices/bluetoothdevice.h"
-#include "devices/freebeatboombike/freebeatboombike.h"
+// #include "devices/freebeatboombike/freebeatboombike.h"
 #include "devices/bowflext216treadmill/bowflext216treadmill.h"
 #include "devices/bowflextreadmill/bowflextreadmill.h"
-#include "devices/chronobike/chronobike.h"
+// #include "devices/chronobike/chronobike.h"
 #include "devices/coresensor/coresensor.h"
 #ifndef Q_OS_IOS
-#include "devices/computrainerbike/computrainerbike.h"
-#include "devices/kettlerusbbike/kettlerusbbike.h"
-#include "devices/volavausbbike/volavausbbike.h"
-#include "devices/daumbike/daumbike.h"
-#include "devices/freebeatbike/freebeatbike.h"
-#include "devices/csaferower/csaferower.h"
+// #include "devices/computrainerbike/computrainerbike.h"
+// #include "devices/kettlerusbbike/kettlerusbbike.h"
+// #include "devices/volavausbbike/volavausbbike.h"
+// #include "devices/daumbike/daumbike.h"
+// #include "devices/freebeatbike/freebeatbike.h"
+// #include "devices/csaferower/csaferower.h"
 #include "devices/csafeelliptical/csafeelliptical.h"
 #endif
-#include "devices/concept2skierg/concept2skierg.h"
+// #include "devices/concept2skierg/concept2skierg.h"
 #include "devices/crossrope/crossrope.h"
 #include "devices/cscbike/cscbike.h"
-#include "devices/cycleopsphantombike/cycleopsphantombike.h"
+// #include "devices/cycleopsphantombike/cycleopsphantombike.h"
 #include "devices/deeruntreadmill/deerruntreadmill.h"
-#include "devices/domyosbike/domyosbike.h"
+// #include "devices/domyosbike/domyosbike.h"
 #include "devices/domyoselliptical/domyoselliptical.h"
-#include "devices/domyosrower/domyosrower.h"
+// #include "devices/domyosrower/domyosrower.h"
 #include "devices/domyostreadmill/domyostreadmill.h"
 
-#include "devices/echelonconnectsport/echelonconnectsport.h"
-#include "devices/echelonrower/echelonrower.h"
+// #include "devices/echelonconnectsport/echelonconnectsport.h"
+// #include "devices/echelonrower/echelonrower.h"
 #include "devices/echelonstairclimber/echelonstairclimber.h"
 #include "devices/eliteariafan/eliteariafan.h"
-#include "devices/eliterizer/eliterizer.h"
-#include "devices/elitesquarecontroller/elitesquarecontroller.h"
-#include "devices/elitesterzosmart/elitesterzosmart.h"
+// #include "devices/eliterizer/eliterizer.h"
+// #include "devices/elitesquarecontroller/elitesquarecontroller.h"
+// #include "devices/elitesterzosmart/elitesterzosmart.h"
 #include "devices/eslinkertreadmill/eslinkertreadmill.h"
-#include "devices/fakebike/fakebike.h"
+// #include "devices/fakebike/fakebike.h"
 #include "devices/fakeelliptical/fakeelliptical.h"
-#include "devices/fakerower/fakerower.h"
+// #include "devices/fakerower/fakerower.h"
 #include "devices/faketreadmill/faketreadmill.h"
 #include "devices/fitmetria_fanfit/fitmetria_fanfit.h"
-#include "devices/fitplusbike/fitplusbike.h"
-#include "devices/fitplusrower/fitplusrower.h"
-#include "devices/fitshowrower/fitshowrower.h"
+// #include "devices/fitplusbike/fitplusbike.h"
+// #include "devices/fitplusrower/fitplusrower.h"
+// #include "devices/fitshowrower/fitshowrower.h"
 
 #include "devices/fitshowtreadmill/fitshowtreadmill.h"
-#include "devices/flywheelbike/flywheelbike.h"
-#include "devices/ftmsbike/ftmsbike.h"
-#include "devices/ftmsrower/ftmsrower.h"
+// #include "devices/flywheelbike/flywheelbike.h"
+// #include "devices/ftmsbike/ftmsbike.h"
+// #include "devices/ftmsrower/ftmsrower.h"
 #include "devices/focustreadmill/focustreadmill.h"
 #include "devices/heartratebelt/heartratebelt.h"
-#include "devices/horizongr7bike/horizongr7bike.h"
+// #include "devices/horizongr7bike/horizongr7bike.h"
 #include "devices/horizontreadmill/horizontreadmill.h"
 #include "devices/ypootreadmill/ypootreadmill.h"
-#include "devices/iconceptbike/iconceptbike.h"
+// #include "devices/iconceptbike/iconceptbike.h"
 #include "devices/iconceptelliptical/iconceptelliptical.h"
-#include "devices/inspirebike/inspirebike.h"
-#include "devices/keepbike/keepbike.h"
-#include "devices/kineticinroadbike/kineticinroadbike.h"
+// #include "devices/inspirebike/inspirebike.h"
+// #include "devices/keepbike/keepbike.h"
+// #include "devices/kineticinroadbike/kineticinroadbike.h"
 #include "devices/kingsmithr1protreadmill/kingsmithr1protreadmill.h"
 #include "devices/kingsmithr2treadmill/kingsmithr2treadmill.h"
 #include "devices/lifefitnesstreadmill/lifefitnesstreadmill.h"
-#include "devices/lifespanbike/lifespanbike.h"
+// #include "devices/lifespanbike/lifespanbike.h"
 #include "devices/lifespantreadmill/lifespantreadmill.h"
-#include "devices/m3ibike/m3ibike.h"
-#include "devices/mcfbike/mcfbike.h"
-#include "devices/mepanelbike/mepanelbike.h"
+// #include "devices/m3ibike/m3ibike.h"
+// #include "devices/mcfbike/mcfbike.h"
+// #include "devices/mepanelbike/mepanelbike.h"
 #include "devices/moxy5sensor/moxy5sensor.h"
-#include "devices/nautilusbike/nautilusbike.h"
+// #include "devices/nautilusbike/nautilusbike.h"
 #include "devices/nautiluselliptical/nautiluselliptical.h"
 #include "devices/nautilustreadmill/nautilustreadmill.h"
 #include "devices/nordictrackelliptical/nordictrackelliptical.h"
-#include "devices/nordictrackifitadbbike/nordictrackifitadbbike.h"
+// #include "devices/nordictrackifitadbbike/nordictrackifitadbbike.h"
 #include "devices/nordictrackifitadbelliptical/nordictrackifitadbelliptical.h"
-#include "devices/nordictrackifitadbrower/nordictrackifitadbrower.h"
+// #include "devices/nordictrackifitadbrower/nordictrackifitadbrower.h"
 #include "devices/nordictrackifitadbtreadmill/nordictrackifitadbtreadmill.h"
-#include "devices/npecablebike/npecablebike.h"
+// #include "devices/npecablebike/npecablebike.h"
 #include "devices/octaneelliptical/octaneelliptical.h"
 #include "devices/octanetreadmill/octanetreadmill.h"
-#include "devices/pafersbike/pafersbike.h"
-#include "devices/pafersrower/pafersrower.h"
+// #include "devices/pafersbike/pafersbike.h"
+// #include "devices/pafersrower/pafersrower.h"
 #include "devices/paferstreadmill/paferstreadmill.h"
-#include "devices/pelotonbike/pelotonbike.h"
-#include "devices/pitpatbike/pitpatbike.h"
-#include "devices/proformbike/proformbike.h"
+// #include "devices/pelotonbike/pelotonbike.h"
+// #include "devices/pitpatbike/pitpatbike.h"
+// #include "devices/proformbike/proformbike.h"
 #include "devices/proformelliptical/proformelliptical.h"
 #include "devices/proformellipticaltrainer/proformellipticaltrainer.h"
-#include "devices/proformrower/proformrower.h"
+// #include "devices/proformrower/proformrower.h"
 #include "devices/proformtreadmill/proformtreadmill.h"
-#include "devices/proformtelnetbike/proformtelnetbike.h"
-#include "devices/proformwifibike/proformwifibike.h"
+// #include "devices/proformtelnetbike/proformtelnetbike.h"
+// #include "devices/proformwifibike/proformwifibike.h"
 #include "devices/proformwifitreadmill/proformwifitreadmill.h"
-#include "devices/schwinn170bike/schwinn170bike.h"
-#include "devices/schwinnic4bike/schwinnic4bike.h"
+// #include "devices/schwinn170bike/schwinn170bike.h"
+// #include "devices/schwinnic4bike/schwinnic4bike.h"
 #include "signalhandler.h"
-#include "devices/skandikawiribike/skandikawiribike.h"
-#include "devices/smartrowrower/smartrowrower.h"
+// #include "devices/skandikawiribike/skandikawiribike.h"
+// #include "devices/smartrowrower/smartrowrower.h"
 #include "devices/sunnyfitstepper/sunnyfitstepper.h"
-#include "devices/smartspin2k/smartspin2k.h"
-#include "devices/snodebike/snodebike.h"
+// #include "devices/smartspin2k/smartspin2k.h"
+// #include "devices/snodebike/snodebike.h"
 #include "devices/strydrunpowersensor/strydrunpowersensor.h"
 
 #include "devices/shuaa5treadmill/shuaa5treadmill.h"
-#include "devices/solebike/solebike.h"
+// #include "devices/solebike/solebike.h"
 #include "devices/soleelliptical/soleelliptical.h"
 #include "devices/solef80treadmill/solef80treadmill.h"
 
 #include "devices/spirittreadmill/spirittreadmill.h"
-#include "devices/sportsplusbike/sportsplusbike.h"
-#include "devices/sportsplusrower/sportsplusrower.h"
-#include "devices/sportstechbike/sportstechbike.h"
+// #include "devices/sportsplusbike/sportsplusbike.h"
+// #include "devices/sportsplusrower/sportsplusrower.h"
+// #include "devices/sportstechbike/sportstechbike.h"
 #include "devices/sportstechelliptical/sportstechelliptical.h"
-#include "devices/sportstechrower/sportstechrower.h"
-#include "devices/sramAXSController/sramAXSController.h"
-#include "devices/shimanoDi2Controller/shimanoDi2Controller.h"
-#include "devices/stagesbike/stagesbike.h"
-#include "devices/kettlerracersbike/kettlerracersbike.h"
-#include "devices/kettlerc12bike/kettlerc12bike.h"
+// #include "devices/sportstechrower/sportstechrower.h"
+// #include "devices/sramAXSController/sramAXSController.h"
+// #include "devices/shimanoDi2Controller/shimanoDi2Controller.h"
+// #include "devices/stagesbike/stagesbike.h"
+// #include "devices/kettlerracersbike/kettlerracersbike.h"
+// #include "devices/kettlerc12bike/kettlerc12bike.h"
 
-#include "devices/renphobike/renphobike.h"
-#include "devices/tacxneo2/tacxneo2.h"
+// #include "devices/renphobike/renphobike.h"
+// #include "devices/tacxneo2/tacxneo2.h"
 #include "devices/technogymmyruntreadmill/technogymmyruntreadmill.h"
 #include "devices/technogymmyruntreadmillrfcomm/technogymmyruntreadmillrfcomm.h"
 
 #include "devices/echelonstride/echelonstride.h"
 
 #include "templateinfosenderbuilder.h"
-#include "technogymbike/technogymbike.h"
+// #include "technogymbike/technogymbike.h"
 #include "devices/toorxtreadmill/toorxtreadmill.h"
-#include "devices/kettlerclassicbike/kettlerclassicbike.h"
+// #include "devices/kettlerclassicbike/kettlerclassicbike.h"
 #include "devices/kettlerrun7treadmill/kettlerrun7treadmill.h"
-#include "devices/kettlercoachrower/kettlercoachrower.h"
-#include "devices/iconsolebike/iconsolebike.h"
+// #include "devices/kettlercoachrower/kettlercoachrower.h"
+// #include "devices/iconsolebike/iconsolebike.h"
+#include "devices/rower.h"
 #include "devices/treadmill.h"
 #include "devices/truetreadmill/truetreadmill.h"
 #ifndef Q_OS_IOS
-#include "devices/trixterxdreambike/trixterxdreambike.h"
+// #include "devices/trixterxdreambike/trixterxdreambike.h"
 #endif
-#include "devices/trxappgateusbbike/trxappgateusbbike.h"
+// #include "devices/trxappgateusbbike/trxappgateusbbike.h"
 #include "devices/trxappgateusbelliptical/trxappgateusbelliptical.h"
-#include "devices/trxappgateusbrower/trxappgateusbrower.h"
+// #include "devices/trxappgateusbrower/trxappgateusbrower.h"
 #include "devices/trxappgateusbtreadmill/trxappgateusbtreadmill.h"
-#include "devices/waterrowerusb/waterrowerusb.h"
-#include "devices/ultrasportbike/ultrasportbike.h"
+// #include "devices/waterrowerusb/waterrowerusb.h"
+// #include "devices/ultrasportbike/ultrasportbike.h"
 #include "devices/wahookickrheadwind/wahookickrheadwind.h"
-#include "devices/wahookickrsnapbike/wahookickrsnapbike.h"
-#include "devices/dircon/wahoodirconbike.h"
+// #include "devices/wahookickrsnapbike/wahookickrsnapbike.h"
+// #include "devices/dircon/wahoodirconbike.h"
 #include "devices/dircon/wahoodircontreadmill.h"
 #include "devices/dircon/dircondiscovery.h"
 #include "devices/wahookickruntreadmill/wahookickruntreadmill.h"
-#include "devices/xcxbike/xcxbike.h"
-#include "devices/yesoulbike/yesoulbike.h"
+// #include "devices/xcxbike/xcxbike.h"
+// #include "devices/yesoulbike/yesoulbike.h"
 #include "devices/ypooelliptical/ypooelliptical.h"
 #include "devices/ziprotreadmill/ziprotreadmill.h"
 
-#include "zwift_play/zwiftPlayDevice.h"
-#include "zwift_play/zwiftclickremote.h"
-#include "devices/cycplusbc2controller/cycplusbc2controller.h"
-#include "devices/thinkridercontroller/thinkridercontroller.h"
+// #include "zwift_play/zwiftPlayDevice.h"
+// #include "zwift_play/zwiftclickremote.h"
+// #include "devices/cycplusbc2controller/cycplusbc2controller.h"
+// #include "devices/thinkridercontroller/thinkridercontroller.h"
 
 #ifdef Q_OS_IOS
 #include "ios/lockscreen.h"
 #endif
+
+// Rowing and cycling is commented out. The chain in bluetooth.cpp still checks these pointers, which stay null.
+class android_antbike;
+class antbike;
+class apexbike;
+class bkoolbike;
+class chronobike;
+class computrainerbike;
+class concept2skierg;
+class csaferower;
+class cycleopsphantombike;
+class cycplusbc2controller;
+class daumbike;
+class domyosbike;
+class domyosrower;
+class echelonconnectsport;
+class echelonrower;
+class eliterizer;
+class elitesquarecontroller;
+class elitesterzosmart;
+class fakebike;
+class fakerower;
+class fitplusbike;
+class fitplusrower;
+class fitshowrower;
+class flywheelbike;
+class freebeatbike;
+class freebeatboombike;
+class ftmsbike;
+class ftmsrower;
+class horizongr7bike;
+class iconceptbike;
+class iconsolebike;
+class inspirebike;
+class keepbike;
+class kettlerc12bike;
+class kettlerclassicbike;
+class kettlercoachrower;
+class kettlerracersbike;
+class kettlerusbbike;
+class kineticinroadbike;
+class lifespanbike;
+class m3ibike;
+class mcfbike;
+class mepanelbike;
+class nautilusbike;
+class nordictrackifitadbbike;
+class nordictrackifitadbrower;
+class npecablebike;
+class pafersbike;
+class pafersrower;
+class pelotonbike;
+class pitpatbike;
+class proformbike;
+class proformrower;
+class proformtelnetbike;
+class proformwifibike;
+class renphobike;
+class schwinn170bike;
+class schwinnic4bike;
+class shimanodi2controller;
+class skandikawiribike;
+class smartrowrower;
+class smartspin2k;
+class snodebike;
+class solebike;
+class sportsplusbike;
+class sportsplusrower;
+class sportstechbike;
+class sportstechrower;
+class sramaxscontroller;
+class stagesbike;
+class tacxneo2;
+class technogymbike;
+class thinkridercontroller;
+class trixterxdreambike;
+class trxappgateusbbike;
+class trxappgateusbrower;
+class ultrasportbike;
+class volavabike;
+class volavausbbike;
+class wahoodirconbike;
+class wahookickrsnapbike;
+class waterrowerusb;
+class xcxbike;
+class yesoulbike;
+class zwiftclickremote;
 
 class bluetooth : public QObject, public SignalHandler {
 
@@ -202,7 +290,7 @@ class bluetooth : public QObject, public SignalHandler {
                        bool startDiscovery = true);
     ~bluetooth();
     bluetoothdevice *device();
-    bluetoothdevice *externalInclination() { return eliteRizer; }
+    bluetoothdevice *externalInclination() { return nullptr; /* eliteRizer */ }
     bluetoothdevice *heartRateDevice() { return heartRateBelt; }
     // The sensors, fans and controllers QZ connects next to the trainer, for the Current setup page. The pointers
     // are for the call only: any of them may be deleted later
@@ -596,7 +684,7 @@ class bluetooth : public QObject, public SignalHandler {
     // address: the Bluetooth address, the device UUID on iOS; onTap: found by the search a tap started
     // (heartRateSensorSearch()), not by the background one
     void heartRateSensorFound(const QString &name, const QString &address, int rssi, bool onTap);
-    void ftmsAccessoryConnected(smartspin2k *d);
+    // void ftmsAccessoryConnected(smartspin2k *d);
 
     void bluetoothDeviceConnected(bluetoothdevice *b);
     void bluetoothDeviceDisconnected();

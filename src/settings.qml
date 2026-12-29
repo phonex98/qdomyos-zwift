@@ -909,6 +909,9 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
             var pages = settingsCatalog.pages || []
 
             for (var i = 0; i < virtualSettings.length; i++) {
+                // The model list of the bikes, commented out in this fork
+                if (virtualSettings[i].visible === false)
+                    continue
                 virtualSettings[i].catalogKind = "virtual"
                 items.push(virtualSettings[i])
             }
@@ -5357,3442 +5360,3443 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 }
             }
 
-            AccordionElement {
-                id: bikeOptionsAccordion
-                title: qsTr("Bike Options")
-                iconName: "pedal_bike"
-                indicatRectColor: Material.color(Material.Grey)
-                textColor: Material.color(Material.Grey)
-                color: Material.backgroundColor
-                //width: 640
-                //anchors.top: acc1.bottom
-                //anchors.topMargin: 10
-                accordionContent: ColumnLayout {
-                    spacing: 0
-                    IndicatorOnlySwitch {
-                        id: speedPowerBasedDelegate
-                        text: qsTr("Speed calculates on Power")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.speed_power_based
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.speed_power_based = checked
-                    }
-                    Label {
-                        text: qsTr("QZ calculates speed based on your pedal cadence (RPMs). Enable this setting if you want your speed to be calculated based on your power output (watts), as Zwift and some other apps do. Default is off.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: gearsRestoreDelegate
-                        text: qsTr("Restore Gears on Startup")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.gears_restore_value
-                        enabled: !gearsRestoreValueDelegate.checked
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.gears_restore_value = checked
-                    }
-
-                    Label {
-                        text: qsTr("QZ will remember the last Gears value and it will restore on startup")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    // Add the new specific gear value restore setting
-                    IndicatorOnlySwitch {
-                        id: gearsRestoreValueDelegate
-                        text: qsTr("Restore Specific Gear Value")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.restore_specific_gear
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: {
-                            settings.restore_specific_gear = checked
-                            if (checked) {
-                                settings.gears_restore_value = false
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        enabled: gearsRestoreValueDelegate.checked
-                        opacity: enabled ? 1.0 : 0.5
-
-                        Label {
-                            text: qsTr("Gear Value:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: specificGearValueField
-                            minimum: -9999
-                            maximum: 9999
-                            signed: true
-                            savedText: settings.gears_current_value_f
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            enabled: gearsRestoreValueDelegate.checked
-                            onAccepted: if (valid) settings.gears_current_value_f = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            enabled: gearsRestoreValueDelegate.checked && specificGearValueField.valid && specificGearValueField.dirty
-                            onClicked: {
-                                settings.gears_current_value_f = specificGearValueField.value
-                                toast.show(qsTr("Setting saved!"))
-                            }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Specify a particular gear value to be restored at startup. This will override the 'Restore Gears on Startup' setting.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelRollingResistance
-                            text: qsTr("Rolling Resistance Factor")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: rollingreistanceTextField
-                            decimals: 4
-                            savedText: settings.rolling_resistance
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.rolling_resistance = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okRollingResistanceButton
-                            text: qsTr("OK")
-                            enabled: rollingreistanceTextField.valid && rollingreistanceTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.rolling_resistance = rollingreistanceTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-                    Label {
-                        id: labelRollingResistanceInfo
-                        text: qsTr("0.005 = Clinchers\n0.004 = Tubulars\n0.012 = MTB")
-                        font.italic: true
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        color: window.ui.modern ? window.ui.textMuted : "steelblue"
-                    }
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelBikeWeight
-                            text: qsTr("Bike Weight (%1)").arg((settings.miles_unit && !settings.weight_kg_unit) ? qsTr("lbs") : qsTr("kg"))
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: bikeweightTextField
-                            savedText: Number(((settings.miles_unit && !settings.weight_kg_unit)?settings.bike_weight * 2.20462:settings.bike_weight).toFixed(2))
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.bike_weight = ((settings.miles_unit && !settings.weight_kg_unit)?value / 2.20462:value)
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okBikeWeightButton
-                            text: qsTr("OK")
-                            enabled: bikeweightTextField.valid && bikeweightTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.bike_weight = ((settings.miles_unit && !settings.weight_kg_unit)?bikeweightTextField.value / 2.20462:bikeweightTextField.value); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Enables QZ to include the weight of your bike when calculating speed. For example, if you are competing against yourself on VZfit, adding bike weight will 'level the playing field' against your virtual self. If you have set QZ to calculate distance in miles, enter the bike weight in pounds (lbs) unless you enable 'Use kg for weight'. Default unit is kilograms (kgs).")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelCRRGain
-                            text: qsTr("Rolling Res. Gain")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: crrGainTextField
-                            savedText: settings.crrGain
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.crrGain = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okCRRGainButton
-                            text: qsTr("OK")
-                            enabled: crrGainTextField.valid && crrGainTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.crrGain = crrGainTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelCWGain
-                            text: qsTr("Wind Res. Gain")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: cwGainTextField
-                            savedText: settings.cwGain
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.cwGain = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okCWGainButton
-                            text: qsTr("OK")
-                            enabled: cwGainTextField.valid && cwGainTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.cwGain = cwGainTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-                    IndicatorOnlySwitch {
-                        id: zwiftErgDelegate
-                        text: qsTr("Zwift Workout/Erg Mode")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_erg
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.zwift_erg = checked
-                    }
-
-                    Label {
-                        text: qsTr("Enable this setting ONLY when using Zwift in ERG (workout) Mode. QZ will communicate the target resistance (or automatically adjust your resistance if your bike has this capability) to match the target watts based on your cadence (RPM). In ERG Mode, the changes in road slope will not affect target resistance, as is the case in Simulation Mode. Default is off.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }                    
-
-                    AccordionElement {
-                        id: openBikeControlAccordion
-                        title: qsTr("OpenBikeControl")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Grey)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-
-                            IndicatorOnlySwitch {
-                                text: qsTr("Enable OpenBikeControl")
-                                leftPadding: 0
-                                rightPadding: 0
-                                checked: settings.mywhoosh_link_enabled
-                                Layout.fillWidth: true
-                                onClicked: {
-                                    settings.mywhoosh_link_enabled = checked;
-                                    if (checked && settings.dircon_yes) {
-                                        settings.dircon_yes = false;
-                                        toast.show(qsTr("OpenBikeControl enabled: Wahoo direct connect disabled."));
-                                    }
-                                    window.settings_restart_to_apply = true;
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Enable TCP server on port 21587 to send control commands using the OpenBikeControl link protocol")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-
-                            IndicatorOnlySwitch {
-                                text: qsTr("Override Local Gear Changes")
-                                leftPadding: 0
-                                rightPadding: 0
-                                checked: settings.mywhoosh_link_override_gears
-                                Layout.fillWidth: true
-                                onClicked: { settings.mywhoosh_link_override_gears = checked; window.settings_restart_to_apply = true; }
-                            }
-
-                            Label {
-                                text: qsTr("When enabled, gear shift commands go only to OpenBikeControl clients. When disabled, they go to both OpenBikeControl clients and the local gear system")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-
-                            Label {
-                                text: qsTr("Left Controller Buttons")
-                                // Modern look: a subheader of the section, Title Small 14 Medium in the accent
-                                font.weight: window.ui.modern ? Font.Medium : Font.Bold
-                                font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 2)
-                                color: window.ui.modern ? window.ui.accent : enabled ? Material.foreground : Material.hintTextColor // classic: as Label of the Material style
-                                Layout.fillWidth: true
-                                Layout.topMargin: 20
-                                wrapMode: window.labelWrap
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Up:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_left_up
-                                    onActivated: { settings.mywhoosh_link_left_up = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Down:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_left_down
-                                    onActivated: { settings.mywhoosh_link_left_down = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Left:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_left_left
-                                    onActivated: { settings.mywhoosh_link_left_left = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Right:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_left_right
-                                    onActivated: { settings.mywhoosh_link_left_right = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Shoulder:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_left_shoulder
-                                    onActivated: { settings.mywhoosh_link_left_shoulder = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Power:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_left_power
-                                    onActivated: { settings.mywhoosh_link_left_power = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Right Controller Buttons")
-                                // Modern look: a subheader of the section, Title Small 14 Medium in the accent
-                                font.weight: window.ui.modern ? Font.Medium : Font.Bold
-                                font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 2)
-                                color: window.ui.modern ? window.ui.accent : enabled ? Material.foreground : Material.hintTextColor // classic: as Label of the Material style
-                                Layout.fillWidth: true
-                                Layout.topMargin: 20
-                                wrapMode: window.labelWrap
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right Y:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_right_y
-                                    onActivated: { settings.mywhoosh_link_right_y = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right A:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_right_a
-                                    onActivated: { settings.mywhoosh_link_right_a = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right B:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_right_b
-                                    onActivated: { settings.mywhoosh_link_right_b = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right Z:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_right_z
-                                    onActivated: { settings.mywhoosh_link_right_z = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right Shoulder:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_right_shoulder
-                                    onActivated: { settings.mywhoosh_link_right_shoulder = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right Power:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
-                                    currentIndex: settings.mywhoosh_link_right_power
-                                    onActivated: { settings.mywhoosh_link_right_power = currentIndex; window.settings_restart_to_apply = true; }
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Note: Left and Right paddles are fixed to Steer Left/Right and cannot be configured")
-                                font.bold: true
-                                font.italic: true
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                Layout.topMargin: 10
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Orange)
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelBikeResistanceOffset
-                            text: qsTr("Zwift Resistance Offset:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: bikeResistanceOffsetTextField
-                            minimum: -100
-                            maximum: 100
-                            signed: true
-                            decimals: 0
-                            savedText: settings.bike_resistance_offset
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            onAccepted: if (valid) settings.bike_resistance_offset = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okBikeResistanceOffsetButton
-                            text: qsTr("OK")
-                            enabled: bikeResistanceOffsetTextField.valid && bikeResistanceOffsetTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.bike_resistance_offset = bikeResistanceOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("This setting sets your “flat road” in Zwift. All communicated resistance changes will be based on this setting. The value entered is personal preference and will be dependent on your level of fitness. The suggested value for Echelon bikes is between 18 and 20. Default is 4.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelBikePowerOffset
-                            text: qsTr("Zwift Power Offset (W):")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: bikePowerOffsetTextField
-                            signed: true
-                            decimals: 0
-                            savedText: settings.bike_power_offset
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            onAccepted: settings.bike_power_offset = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okBikePowerOffsetButton
-                            text: qsTr("OK")
-                            enabled: bikePowerOffsetTextField.valid && bikePowerOffsetTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.bike_power_offset = bikePowerOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Add an offset in watts to the requested power from apps like Zwift. Positive values increase power, negative values decrease it. Default is 0.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelBikeResistanceGain
-                            text: qsTr("Zwift Resistance Gain:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: bikeResistanceGainTextField
-                            savedText: settings.bike_resistance_gain_f
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.bike_resistance_gain_f = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okBikeResistanceGainButton
-                            text: qsTr("OK")
-                            enabled: bikeResistanceGainTextField.valid && bikeResistanceGainTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.bike_resistance_gain_f = bikeResistanceGainTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("(for bikes and treadmills when using “treadmill as a bike” setting). This setting scales the resistance from your bike or the speed from your treadmill before sending it to Zwift. Default is 1.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    IndicatorOnlySwitch {
-                        id: externalErgBiasCompensationDelegate
-                        text: qsTr("External Power Meter ERG Bias Compensation")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.external_erg_bias_compensation
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.external_erg_bias_compensation = checked
-                    }
-
-                    Label {
-                        text: qsTr("For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelZwiftErgFilter
-                            text: qsTr("Zwift ERG Watt Up Filter:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: zwiftErgFilterTextField
-                            savedText: settings.zwift_erg_filter
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.zwift_erg_filter = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okzwiftErgFilterButton
-                            text: qsTr("OK")
-                            enabled: zwiftErgFilterTextField.valid && zwiftErgFilterTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.zwift_erg_filter = zwiftErgFilterTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("In ERG Mode or during a Power Zone workout on Peloton, the app sends a “target output” request. If the output requested doesn’t match your current output (calculated using cadence and resistance level), your target resistance will change to help you get closer to the target output. If the filter is set to higher values, you will get less adjustment of the target resistance and you will have to increase your cadence to match the target output. The Up and Down Watt Filter settings are the upper and lower margin before the adjustment of resistance is communicated. Example: if the up and down filters are set to 10 and the target output is 100 watts, a change of your resistance will only be communicated if your bike produces less than 90 watts or more than 110 watts. Default is 10.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelZwiftErgDownFilter
-                            text: qsTr("Zwift ERG Watt Down Filter:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: zwiftErgDownFilterTextField
-                            savedText: settings.zwift_erg_filter_down
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.zwift_erg_filter_down = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okzwiftErgDownFilterButton
-                            text: qsTr("OK")
-                            enabled: zwiftErgDownFilterTextField.valid && zwiftErgDownFilterTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.zwift_erg_filter_down = zwiftErgDownFilterTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("See above. Default is 10.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelZwiftErgResistanceDown
-                            text: qsTr("Min. Resistance:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: zwiftErgResistanceDownTextField
-                            savedText: settings.zwift_erg_resistance_down
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.zwift_erg_resistance_down = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okzwiftErgResistanceDownButton
-                            text: qsTr("OK")
-                            enabled: zwiftErgResistanceDownTextField.valid && zwiftErgResistanceDownTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.zwift_erg_resistance_down = zwiftErgResistanceDownTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Use this setting to set a minimum target resistance. For example, if you do not want to ride at a resistance below 25, enter a value of 25 and QZ will not set a target resistance below 25. Default is 0.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelZwiftErgResistanceUp
-                            text: qsTr("Max. Resistance:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: zwiftErgResistanceUpTextField
-                            savedText: settings.zwift_erg_resistance_up
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.zwift_erg_resistance_up = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okzwiftErgResistanceUpButton
-                            text: qsTr("OK")
-                            enabled: zwiftErgResistanceUpTextField.valid && zwiftErgResistanceUpTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.zwift_erg_resistance_up = zwiftErgResistanceUpTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Similar to the above, but sets a maximum target resistance. Default is 999.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelBikeResistanceStart
-                            text: qsTr("Resistance at Startup:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: bikeResistanceStartTextField
-                            decimals: 0
-                            savedText: settings.bike_resistance_start
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.bike_resistance_start = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okBikeResistanceStartButton
-                            text: qsTr("OK")
-                            enabled: bikeResistanceStartTextField.valid && bikeResistanceStartTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.bike_resistance_start = bikeResistanceStartTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("(only for bikes with electronically-controlled resistance): Enter the resistance level you want QZ to set at startup. Default is 1.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("Gears Gain:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: gearsGainTextField
-                            savedText: settings.gears_gain
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.gears_gain = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: gearsGainTextField.valid && gearsGainTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.gears_gain = gearsGainTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Applies a multiplier to the gears. Default is 1.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    NewPageElement {
-                        title: qsTr("Custom Gear Table")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: "customgears.qml"
-                        pageSettings: settings
-                    }
-
-                    NewPageElement {
-                        title: qsTr("Custom Inclination to Resistance Table")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: "custominclinationresistance.qml"
-                        pageSettings: settings
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("Gears Offset:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: gearsOffsetTextField
-                            signed: true
-                            savedText: settings.gears_offset
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                            onAccepted: settings.gears_offset = value
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: gearsOffsetTextField.valid && gearsOffsetTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.gears_offset = gearsOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Applies an offset to the gears. Default is 0.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("Gears Max:")
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: gearsMaxTextField
-                            Accessible.name: qsTr("Gears Max:") + " " + text
-                            minimum: 0
-                            savedText: settings.gears_max
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) settings.gears_max = value
-                            onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: gearsMaxTextField.valid && gearsMaxTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.gears_max = gearsMaxTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Maximum gear value allowed. Default is 999.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            text: qsTr("Gears Min:")
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: gearsMinTextField
-                            Accessible.name: qsTr("Gears Min:") + " " + text
-                            signed: true
-                            maximum: settings.gears_max
-                            savedText: settings.gears_min
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onAccepted: if (valid) settings.gears_min = value
-                            onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: gearsMinTextField.valid && gearsMinTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.gears_min = gearsMinTextField.value; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("Minimum gear value allowed. Default is -999.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    AccordionElement {
-                        id: automaticVirtualShiftingAccordion
-                        title: qsTr("Automatic Virtual Shifting")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Red)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-
-                            IndicatorOnlySwitch {
-                                id: automaticVirtualShiftingEnabledDelegate
-                                text: qsTr("Enable Automatic Virtual Shifting")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.automatic_virtual_shifting_enabled
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.automatic_virtual_shifting_enabled = checked
-                            }
-
-                            Label {
-                                text: qsTr("Enable automatic gear shifting based on cadence thresholds. When enabled, QZ will automatically shift gears up or down based on your pedaling cadence.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                            }
-
-                            UiSettingsRow {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Profile:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    id: automaticVirtualShiftingProfileComboBox
-                                    model: [qsTr("Cruise"), qsTr("Climb"), qsTr("Sprint")]
-                                    currentIndex: settings.automatic_virtual_shifting_profile
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onActivated: {
-                                        settings.automatic_virtual_shifting_profile = currentIndex
-                                    }
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Cruise Profile Settings")
-                                // Modern look: a subheader of the section, Title Small 14 Medium in the accent
-                                font.weight: window.ui.modern ? Font.Medium : Font.Bold
-                                font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 1)
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.accent : Material.color(Material.Grey)
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                wrapMode: window.labelWrap
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Cruise - Gear Up Cadence (RPM):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingGearUpCadenceTextField
-                                    minimum: 0
-                                    maximum: 250
-                                    decimals: 0
-                                    savedText: settings.automatic_virtual_shifting_gear_up_cadence
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: if (valid) settings.automatic_virtual_shifting_gear_up_cadence = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingGearUpCadenceTextField.valid && automaticVirtualShiftingGearUpCadenceTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_gear_up_cadence = automaticVirtualShiftingGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Cruise - Gear Up Time (seconds):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingGearUpTimeTextField
-                                    savedText: settings.automatic_virtual_shifting_gear_up_time
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.automatic_virtual_shifting_gear_up_time = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingGearUpTimeTextField.valid && automaticVirtualShiftingGearUpTimeTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_gear_up_time = automaticVirtualShiftingGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Cruise - Gear Down Cadence (RPM):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingGearDownCadenceTextField
-                                    minimum: 0
-                                    maximum: 250
-                                    decimals: 0
-                                    savedText: settings.automatic_virtual_shifting_gear_down_cadence
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: if (valid) settings.automatic_virtual_shifting_gear_down_cadence = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingGearDownCadenceTextField.valid && automaticVirtualShiftingGearDownCadenceTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_gear_down_cadence = automaticVirtualShiftingGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Cruise - Gear Down Time (seconds):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingGearDownTimeTextField
-                                    savedText: settings.automatic_virtual_shifting_gear_down_time
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.automatic_virtual_shifting_gear_down_time = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingGearDownTimeTextField.valid && automaticVirtualShiftingGearDownTimeTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_gear_down_time = automaticVirtualShiftingGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Climb Profile Settings")
-                                // Modern look: a subheader of the section, Title Small 14 Medium in the accent
-                                font.weight: window.ui.modern ? Font.Medium : Font.Bold
-                                font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 1)
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.accent : Material.color(Material.Grey)
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                wrapMode: window.labelWrap
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Climb - Gear Up Cadence (RPM):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingClimbGearUpCadenceTextField
-                                    minimum: 0
-                                    maximum: 250
-                                    decimals: 0
-                                    savedText: settings.automatic_virtual_shifting_climb_gear_up_cadence
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: if (valid) settings.automatic_virtual_shifting_climb_gear_up_cadence = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingClimbGearUpCadenceTextField.valid && automaticVirtualShiftingClimbGearUpCadenceTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_climb_gear_up_cadence = automaticVirtualShiftingClimbGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Climb - Gear Up Time (seconds):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingClimbGearUpTimeTextField
-                                    savedText: settings.automatic_virtual_shifting_climb_gear_up_time
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.automatic_virtual_shifting_climb_gear_up_time = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingClimbGearUpTimeTextField.valid && automaticVirtualShiftingClimbGearUpTimeTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_climb_gear_up_time = automaticVirtualShiftingClimbGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Climb - Gear Down Cadence (RPM):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingClimbGearDownCadenceTextField
-                                    minimum: 0
-                                    maximum: 250
-                                    decimals: 0
-                                    savedText: settings.automatic_virtual_shifting_climb_gear_down_cadence
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: if (valid) settings.automatic_virtual_shifting_climb_gear_down_cadence = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingClimbGearDownCadenceTextField.valid && automaticVirtualShiftingClimbGearDownCadenceTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_climb_gear_down_cadence = automaticVirtualShiftingClimbGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Climb - Gear Down Time (seconds):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingClimbGearDownTimeTextField
-                                    savedText: settings.automatic_virtual_shifting_climb_gear_down_time
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.automatic_virtual_shifting_climb_gear_down_time = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingClimbGearDownTimeTextField.valid && automaticVirtualShiftingClimbGearDownTimeTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_climb_gear_down_time = automaticVirtualShiftingClimbGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Sprint Profile Settings")
-                                // Modern look: a subheader of the section, Title Small 14 Medium in the accent
-                                font.weight: window.ui.modern ? Font.Medium : Font.Bold
-                                font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 1)
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.accent : Material.color(Material.Grey)
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                wrapMode: window.labelWrap
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Sprint - Gear Up Cadence (RPM):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingSprintGearUpCadenceTextField
-                                    minimum: 0
-                                    maximum: 250
-                                    decimals: 0
-                                    savedText: settings.automatic_virtual_shifting_sprint_gear_up_cadence
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: if (valid) settings.automatic_virtual_shifting_sprint_gear_up_cadence = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingSprintGearUpCadenceTextField.valid && automaticVirtualShiftingSprintGearUpCadenceTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_sprint_gear_up_cadence = automaticVirtualShiftingSprintGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Sprint - Gear Up Time (seconds):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingSprintGearUpTimeTextField
-                                    savedText: settings.automatic_virtual_shifting_sprint_gear_up_time
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.automatic_virtual_shifting_sprint_gear_up_time = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingSprintGearUpTimeTextField.valid && automaticVirtualShiftingSprintGearUpTimeTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_sprint_gear_up_time = automaticVirtualShiftingSprintGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Sprint - Gear Down Cadence (RPM):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingSprintGearDownCadenceTextField
-                                    minimum: 0
-                                    maximum: 250
-                                    decimals: 0
-                                    savedText: settings.automatic_virtual_shifting_sprint_gear_down_cadence
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: if (valid) settings.automatic_virtual_shifting_sprint_gear_down_cadence = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingSprintGearDownCadenceTextField.valid && automaticVirtualShiftingSprintGearDownCadenceTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_sprint_gear_down_cadence = automaticVirtualShiftingSprintGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                visible: automaticVirtualShiftingEnabledDelegate.checked
-                                Label {
-                                    text: qsTr("Sprint - Gear Down Time (seconds):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: automaticVirtualShiftingSprintGearDownTimeTextField
-                                    savedText: settings.automatic_virtual_shifting_sprint_gear_down_time
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.automatic_virtual_shifting_sprint_gear_down_time = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: automaticVirtualShiftingSprintGearDownTimeTextField.valid && automaticVirtualShiftingSprintGearDownTimeTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.automatic_virtual_shifting_sprint_gear_down_time = automaticVirtualShiftingSprintGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("FTMS Bike:")
-                        // Modern look: apart from the description above it, the name of a picker below
-                        topPadding: window.ui.modern ? 16 : 0
-                        Layout.fillWidth: true
-                        wrapMode: window.labelWrap
-                    }
-                    RowLayout {
-                        spacing: 10
-                        DeviceComboBox {
-                            id: ftmsBikeTextField
-                            labels: ({ "Disabled": qsTr("Disabled") })
-                            savedText: settings.ftms_bike
-                            Layout.fillHeight: false
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + ftmsBikeTextField.currentIndex)
-                             }
-
-                        }
-                        UiButton {
-                            applyOnSelect: false
-                            text: qsTr("OK")
-                            enabled: ftmsBikeTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.ftms_bike = stripRssi(ftmsBikeTextField.value); ftmsBikeTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
-
-                    Label {
-                        text: qsTr("If you have a generic FTMS bike and the tiles don't appear on the main QZ screen, select here the Bluetooth name of your bike.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-
-                    Label {
-                        text: qsTr("Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about the QZ settings for your equipment, open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }                    
-
-                    NewPageElement {
-                        title: qsTr("Wahoo Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: "gears.qml"
-                        pageSettings: settings
-                    }
-
-                    AccordionElement {
-                        id: schwinnBikeAccordion
-                        title: qsTr("Schwinn Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                id: schwinnBikeResistanceDelegate
-                                text: qsTr("Calc. Resistance")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.schwinn_bike_resistance
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.schwinn_bike_resistance = checked
-                            }
-                            IndicatorOnlySwitch {
-                                id: schwinnBikeResistanceV2Delegate
-                                text: qsTr("Res. Alternative Calc. v2")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.schwinn_bike_resistance_v2
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.schwinn_bike_resistance_v2 = checked
-                            }
-                            IndicatorOnlySwitch {
-                                text: qsTr("Res. Alternative Calc. v3")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.schwinn_bike_resistance_v3
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.schwinn_bike_resistance_v3 = checked
-                            }
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelSchwinnResistancSmoothing
-                                    text: qsTr("Resistance Smoothing:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: scwhinnResistanceSmoothTextField
-                                    decimals: 0
-                                    savedText: settings.schwinn_resistance_smooth
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.schwinn_resistance_smooth = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okschwinnResistanceSmoothButton
-                                    text: qsTr("OK")
-                                    enabled: scwhinnResistanceSmoothTextField.valid && scwhinnResistanceSmoothTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.schwinn_resistance_smooth = scwhinnResistanceSmoothTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            Label {
-                                text: qsTr("Since this bike doesn't send resistance over Bluetooth, QZ is calculating it using cadence and wattage. The result could be a little 'jumpy' and so, with this setting, you can filter the resistance tile value. The unit is a pure resistance level, so putting 5 means that you will see a resistance changes only when the resistance is changing by 5 levels.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
-                    AccordionElement {
-                        id: horizonBikeAccordion
-                        title: qsTr("Horizon Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: RowLayout {
-                            spacing: 10
-                            Label {
-                                id: labelHorizonGr7CadenceMultiplier
-                                text: qsTr("GR7 Cadence Multiplier:")
-                                wrapMode: window.labelWrap
-                                Layout.fillWidth: true
-                            }
-                            SettingsNumberField {
-                                id: horizonGr7CadenceMultiplierTextField
-                                savedText: settings.horizon_gr7_cadence_multiplier
-                                horizontalAlignment: Text.AlignRight
-                                Layout.fillHeight: false
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                onAccepted: settings.horizon_gr7_cadence_multiplier = value
-                                onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                            }
-                            UiButton {
-                                id: okhorizonGr7CadenceMultiplierButton
-                                text: qsTr("OK")
-                                enabled: horizonGr7CadenceMultiplierTextField.valid && horizonGr7CadenceMultiplierTextField.dirty
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                onClicked: { settings.horizon_gr7_cadence_multiplier = horizonGr7CadenceMultiplierTextField.value; toast.show(qsTr("Setting saved!")); }
-                            }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: echelonBikeOptionsAccordion
-                        title: qsTr("Echelon Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        //width: 640
-                        //anchors.top: acc1.bottom
-                        //anchors.topMargin: 10
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    id: labelEchelonWattTable
-                                    text: qsTr("Watt Profile:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    id: echelonWattTableTextField
-                                    model: [ "Echelon", "mgarcea" ]
-                                    savedText: settings.echelon_watttable
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onActivated: {
-                                        console.log("combomodel activated" + echelonWattTableTextField.currentIndex)
-                                        displayText = echelonWattTableTextField.currentValue
-                                    }
-
-                                }
-                                UiButton {
-                                    id: okEchelonWattTable
-                                    text: qsTr("OK")
-                                    enabled: echelonWattTableTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.echelon_watttable = echelonWattTableTextField.displayText; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelEchelonResistanceGain
-                                    text: qsTr("Resistance Gain:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: echelonResistanceGainTextField
-                                    savedText: settings.echelon_resistance_gain
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.echelon_resistance_gain = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okechelonResistanceGainButton
-                                    text: qsTr("OK")
-                                    enabled: echelonResistanceGainTextField.valid && echelonResistanceGainTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.echelon_resistance_gain = echelonResistanceGainTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelEchelonResistanceOffset
-                                    text: qsTr("Resistance Offset:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: echelonResistanceOffsetTextField
-                                    minimum: -100
-                                    maximum: 100
-                                    signed: true
-                                    savedText: settings.echelon_resistance_offset
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: if (valid) settings.echelon_resistance_offset = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okechelonResistanceOffsetButton
-                                    text: qsTr("OK")
-                                    enabled: echelonResistanceOffsetTextField.valid && echelonResistanceOffsetTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.echelon_resistance_offset = echelonResistanceOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            IndicatorOnlySwitch {
-                                text: qsTr("Change gears using knob (Experimental)")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.gears_from_bike
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.gears_from_bike = checked
-                            }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: inspireBikeAccordion
-                        title: qsTr("Inspire Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                        IndicatorOnlySwitch {
-                            id: inspirePelotonFormulaDelegate
-                            text: qsTr("Advanced Formula (15/3/2021)")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.inspire_peloton_formula
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: settings.inspire_peloton_formula = checked
-                        }
-                        IndicatorOnlySwitch {
-                            id: inspirePelotonFormula2Delegate
-                            text: qsTr("Advanced Formula (14/7/2021)")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.inspire_peloton_formula2
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: settings.inspire_peloton_formula2 = checked
-                        }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: renphoBikeAccordion
-                        title: qsTr("Renpho Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                id: renphoPelotonFormulaDelegate
-                                text: qsTr("New Peloton Formula (11/02/2022)")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.renpho_peloton_conversion_v2
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.renpho_peloton_conversion_v2 = checked
-                            }
-                            IndicatorOnlySwitch {
-                                text: qsTr("Use 0.5 resistance lvls")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.renpho_bike_double_resistance
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.renpho_bike_double_resistance = checked
-                            }
-                            IndicatorOnlySwitch {
-                                text: qsTr("Physical resistance knob controls QZ gears")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.renpho_bike_knob_gears
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.renpho_bike_knob_gears = checked
-                            }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: hammerBikeAccordion
-                        title: qsTr("Hammer Racer Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: IndicatorOnlySwitch {
-                            id: hammerBikeDelegate
-                            text: qsTr("Enable support")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.hammer_racer_s
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: { settings.hammer_racer_s = checked; window.settings_restart_to_apply = true; }
-                        }
-                    }
-
-                    AccordionElement {
-                        title: qsTr("Saris/Cycleops Hammer trainer Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: IndicatorOnlySwitch {
-                            text: qsTr("Enable support")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.saris_trainer
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: { settings.saris_trainer = checked; window.settings_restart_to_apply = true; }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: cardioFitBikeAccordion
-                        title: qsTr("CardioFIT Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: IndicatorOnlySwitch {
-                            id: spht9600iEBikeDelegate
-                            text: "SP-HT-9600iE"
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.sp_ht_9600ie
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: { settings.sp_ht_9600ie = checked; window.settings_restart_to_apply = true; }
-                        }
-                    }
-                    AccordionElement {
-                        id: trixterXDreambikeAccordion
-                        title: qsTr("Trixter X-Dream Bike Options (Windows/Linux only)")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent:
-                            ColumnLayout {
-                            SwitchDelegate {
-                                id: trixterXDream
-                                text: qsTr("Trixter X-Dream Bike Enabled")
-                                hoverEnabled: true
-                                ToolTip.visible: hovered
-                                ToolTip.text: qsTr("Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.trixter_xdream_bike_enabled
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.trixter_xdream_bike_enabled = checked
-                                Accessible.onPressAction: { toggle(); clicked(); }
-                            }
-                            RowLayout {
-                                id: trixterXDreambikeConnection
-                                spacing: 10
-                                Label {
-                                    id: labelTrixterXDreambikeConnectionTimeout
-                                    text: qsTr("Initial connection timeout (ms)")
-                                    Layout.fillWidth: true
-                                }
-                                SpinBox {
-                                    id: trixterXDreambikeConnectionTimeout
-                                    value: settings.trixter_xdream_bike_connection_timeout_ms
-                                    hoverEnabled: true
-                                    ToolTip.visible: hovered
-                                    ToolTip.text: qsTr("The number of milliseconds the app will wait for data from the bike when searching a port.")
-                                    Accessible.name: qsTr("The number of milliseconds the app will wait for data from the bike when searching a port : ")+value
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    stepSize: 100
-                                    from: 100
-                                    to: 10000
-                                    onValueChanged: settings.trixter_xdream_bike_connection_timeout_ms = value
-                                }
-                            }
-                            SwitchDelegate {
-                                id: trixterXDreamHeartRate
-                                text: qsTr("Heart Rate Signal Enabled")
-                                hoverEnabled: true
-                                ToolTip.visible: hovered
-                                ToolTip.text: qsTr("Use this to enable or disable the heart rate signal.")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.trixter_xdream_bike_heartrate_enabled
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.trixter_xdream_bike_heartrate_enabled = checked
-                                Accessible.onPressAction: { toggle(); clicked(); }
-                            }
-                            SwitchDelegate {
-                                id: trixterXDreamSteering
-                                text: qsTr("Steering Enabled")
-                                hoverEnabled: true
-                                ToolTip.visible: hovered
-                                ToolTip.text: qsTr("Use this to enable or disable steering.")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.trixter_xdream_bike_steering_enabled
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.trixter_xdream_bike_steering_enabled = checked
-                                Accessible.onPressAction: { toggle(); clicked(); }
-                            }
-                            ColumnLayout {
-                                id: trixterXDreamCalibration
-                                spacing: 10
-                                Label {
-                                    id: labelTrixterXDreambikeSteeringBoundariesAngular
-                                    text: qsTr("Steering Calibration (Use values from Steering Tile with default calibration)")
-                                    Layout.fillWidth: true
-                                }
-                                RowLayout {
-                                    Label {
-                                        text: qsTr("Unadjusted steering angle that is 100% left.")
-                                        Layout.fillWidth: true
-                                    }
-                                    SpinBox {
-                                        id: trixterXDreambikeSteeringAngleLeftSpinBox
-                                        value: settings.trixter_xdream_bike_steering_l
-                                        hoverEnabled: true
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: qsTr("Unadjusted steering angle that is 100% left.")
-                                        Accessible.name: qsTr("Unadjusted steering angle that is 100% left : ") + value
-                                        Layout.fillHeight: false
-                                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                        inputMethodHints: Qt.ImhDigitsOnly
-
-                                        from: -settings.trixter_xdream_bike_steering_max
-                                        to: trixterXDreambikeSteeringAngleCenterLeftSpinBox.value
-                                        onValueChanged: settings.trixter_xdream_bike_steering_l = value
-                                    }
-                                }
-                                RowLayout {
-                                    Label {
-                                        text: qsTr("Leftmost unadjusted steering angle to be mapped to 0 degrees.")
-                                        Layout.fillWidth: true
-                                    }
-                                    SpinBox {
-                                        id: trixterXDreambikeSteeringAngleCenterLeftSpinBox
-                                        value: settings.trixter_xdream_bike_steering_cl
-                                        hoverEnabled: true
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: qsTr("Leftmost unadjusted steering angle to be mapped to 0 degrees.")
-                                        Accessible.name: qsTr("Leftmost unadjusted steering angle to be mapped to 0 degrees : ") + value
-                                        Layout.fillHeight: false
-                                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                        inputMethodHints: Qt.ImhDigitsOnly
-
-                                        from: trixterXDreambikeSteeringAngleLeftSpinBox.value
-                                        to: trixterXDreambikeSteeringAngleCenterRightSpinBox.value
-                                        onValueChanged: settings.trixter_xdream_bike_steering_cl = value
-                                    }
-                                }
-                                RowLayout {
-                                    Label {
-                                        text: qsTr("Rightmost unadjusted steering angle to be mapped to 0 degrees.")
-                                        Layout.fillWidth: true
-                                    }
-                                    SpinBox {
-                                        id: trixterXDreambikeSteeringAngleCenterRightSpinBox
-                                        value: settings.trixter_xdream_bike_steering_cr
-                                        hoverEnabled: true
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: qsTr("Rightmost unadjusted steering angle to be mapped to 0 degrees.")
-                                        Accessible.name: qsTr("Rightmost unadjusted steering angle to be mapped to 0 degrees : ") + value
-                                        Layout.fillHeight: false
-                                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                        inputMethodHints: Qt.ImhDigitsOnly
-                                        from: trixterXDreambikeSteeringAngleCenterLeftSpinBox.value
-                                        to: trixterXDreambikeSteeringAngleRightSpinBox.value
-                                        onValueChanged: settings.trixter_xdream_bike_steering_cr = value
-                                    }}
-                                RowLayout {
-                                    Label {
-                                        text: qsTr("Unadjusted steering angle that is 100% right.")
-                                        Layout.fillWidth: true
-                                    }
-                                    SpinBox {
-                                        id: trixterXDreambikeSteeringAngleRightSpinBox
-                                        value: settings.trixter_xdream_bike_steering_r
-                                        hoverEnabled: true
-                                        ToolTip.visible: hovered
-                                        ToolTip.text: qsTr("Unadjusted steering angle that is 100% right.")
-                                        Accessible.name: qsTr("Unadjusted steering angle that is 100% right : ") + value
-                                        Layout.fillHeight: false
-                                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                        inputMethodHints: Qt.ImhDigitsOnly
-                                        from: trixterXDreambikeSteeringAngleCenterRightSpinBox.value
-                                        to: 45
-                                        onValueChanged: settings.trixter_xdream_bike_steering_r = value
-                                    }}
-                                Button {
-                                    id: resetTrixterXDreambikeSteeringAnglesReset
-                                    text: "RESET"
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: {
-                                        settings.trixter_xdream_bike_steering_l = -settings.trixter_xdream_bike_steering_max
-                                        settings.trixter_xdream_bike_steering_cl = -2
-                                        settings.trixter_xdream_bike_steering_cr = 2
-                                        settings.trixter_xdream_bike_steering_r = settings.trixter_xdream_bike_steering_max
-                                        trixterXDreamCalibration.update()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    AccordionElement {
-                        id: yesoulBikeAccordion
-                        title: qsTr("Yesoul Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: IndicatorOnlySwitch {
-                            id: yesoulBikeDelegate
-                            text: qsTr("Yesoul New Peloton Formula")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.yesoul_peloton_formula
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: settings.yesoul_peloton_formula = checked
-                        }
-                    }
-
-                    AccordionElement {
-                        id: snodeBikeAccordion
-                        title: qsTr("Snode Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: IndicatorOnlySwitch {
-                            id: snodeBikeDelegate
-                            text: "Snode Bike"
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.snode_bike
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: { settings.snode_bike = checked; window.settings_restart_to_apply = true; }
-                        }
-                    }
-                    AccordionElement {
-                        id: skandikaBikeAccordion
-                        title: qsTr("Skandika Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                id: skandikaX2000ProtocolDelegate
-                                text: qsTr("Skandika X-2000 Protocol")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.skandika_wiri_x2000_protocol
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.skandika_wiri_x2000_protocol = checked; window.settings_restart_to_apply = true; }
-                            }
-                            Label {
-                                text: qsTr("Enable this for Skandika X-2000 bikes. Disable for other Skandika models (e.g., HT211212095)")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
-                    AccordionElement {
-                        id: fitplusBikeAccordion
-                        title: qsTr("Fitplus Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent:
-												ColumnLayout {
-                            spacing: 0
-                        IndicatorOnlySwitch {
-                            id: fitplusBikeDelegate
-                            text: qsTr("Fit Plus Bike")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.fitplus_bike
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: { settings.fitplus_bike = checked; window.settings_restart_to_apply = true; }
-                        }
-                        IndicatorOnlySwitch {
-                            id: virtufitEtappeBikeDelegate
-                            text: qsTr("Virtufit Etappe 2.0 Bike")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.virtufit_etappe
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: { settings.virtufit_etappe = checked; window.settings_restart_to_apply = true; }
-                        }
-                        IndicatorOnlySwitch {
-                            id: sportstechSx600BikeDelegate
-                            text: qsTr("Sportstech SX600 bike")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.sportstech_sx600
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: { settings.sportstech_sx600 = checked; window.settings_restart_to_apply = true; }
-                        }
-                        IndicatorOnlySwitch {
-                            id: sportstechEsx500BikeDelegate
-                            text: qsTr("Sportstech ESX500 bike")
-                            spacing: 0
-                            bottomPadding: 0
-                            topPadding: 0
-                            rightPadding: 0
-                            leftPadding: 0
-                            clip: false
-                            checked: settings.sportstech_esx500
-                            Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                            Layout.fillWidth: true
-                            onClicked: { settings.sportstech_esx500 = checked; }
-                        }
-										   }
-                    }
-                    AccordionElement {
-                        id: lifespanBikeAccordion
-                        title: qsTr("LifeSpan Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                id: lifespanBikeDelegate
-                                text: "LifeSpan C7000i Bike"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.lifespan_bike
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.lifespan_bike = checked; window.settings_restart_to_apply = true; }
-                            }
-                        }
-                    }
-                    AccordionElement {
-                        id: flywheelBikeAccordion
-                        title: qsTr("Flywheel Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelflywheelBikeFilter
-                                    text: qsTr("Samples Filter:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: flywheelBikeFilterTextField
-                                    decimals: 0
-                                    savedText: settings.flywheel_filter
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: settings.flywheel_filter = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okflywheelBikeFilterButton
-                                    text: qsTr("OK")
-                                    enabled: flywheelBikeFilterTextField.valid && flywheelBikeFilterTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.flywheel_filter = flywheelBikeFilterTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            IndicatorOnlySwitch {
-                                id: lifeFitnessIC8Delegate
-                                text: "Life Fitness IC8"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.flywheel_life_fitness_ic8
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.flywheel_life_fitness_ic8 = checked; window.settings_restart_to_apply = true; }
-                            }
-                            IndicatorOnlySwitch {
-                                id: lifeFitnessIC5Delegate
-                                text: "Life Fitness IC5"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.life_fitness_ic5
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.life_fitness_ic5 = checked; window.settings_restart_to_apply = true; }
-                            }
-                        }
-                    }
-                    AccordionElement {
-                        id: domyosBikeAccordion
-                        title: qsTr("Domyos Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelDomyosBikeCadenceFilter
-                                    text: qsTr("Cadence Filter:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: domyosBikeCadenceFilterTextField
-                                    savedText: settings.domyos_bike_cadence_filter
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: settings.domyos_bike_cadence_filter = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okDomyosBikeCadenceFilter
-                                    text: qsTr("OK")
-                                    enabled: domyosBikeCadenceFilterTextField.valid && domyosBikeCadenceFilterTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.domyos_bike_cadence_filter = domyosBikeCadenceFilterTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            IndicatorOnlySwitch {
-                                text: qsTr("Ignore FTMS")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.domyosbike_notfmts
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.domyosbike_notfmts = checked
-                            }
-                            IndicatorOnlySwitch {
-                                //: Domyos bike switch: QZ sends its own calories and distance values to the bike console display.
-                                text: qsTr("Fix Calories/Km to Console")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.domyos_bike_display_calories
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.domyos_bike_display_calories = checked
-                            }
-                            IndicatorOnlySwitch {
-                                text: qsTr("Bike 500 wattage profile")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.domyos_bike_500_profile_v1
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.domyos_bike_500_profile_v1 = checked; settings.domyos_bike_500_profile_v2 = false; }
-                            }
-                            IndicatorOnlySwitch {
-                                text: qsTr("Bike 500 wattage profile v2")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.domyos_bike_500_profile_v2
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.domyos_bike_500_profile_v2 = checked; settings.domyos_bike_500_profile_v1 = false; }
-                            }
-                        }
-                    }                
-                    AccordionElement {
-                        title: qsTr("Tacx Neo Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            IndicatorOnlySwitch {
-                                text: qsTr("Peloton Configuration")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.tacx_neo2_peloton
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.tacx_neo2_peloton = checked
-                            }
-
-                            IndicatorOnlySwitch {
-                                text: qsTr("Disable Negative Inclination due to gear")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.tacxneo2_disable_negative_inclination
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.tacxneo2_disable_negative_inclination = checked
-                            }
-                            Label {
-                                text: qsTr("Enabling this QZ will ignore changing gears if the value is too low for this trainer. Default: disabled.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
-                    AccordionElement {
-                        id: proformBikeAccordion
-                        title: qsTr("Proform/Norditrack Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelproformBikeWheelRatio
-                                    text: qsTr("Wheel Ratio:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: proformBikeWheelRatioTextField
-                                    savedText: settings.proform_wheel_ratio
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.proform_wheel_ratio = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okproformBikeWheelRatioButton
-                                    text: qsTr("OK")
-                                    enabled: proformBikeWheelRatioTextField.valid && proformBikeWheelRatioTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.proform_wheel_ratio = proformBikeWheelRatioTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Specific Model:")
-                                Layout.fillWidth: true
-                                wrapMode: window.labelWrap
-                            }
-
-                            UiComboBox {
-                                Layout.fillWidth: true
-                                id: bikeModelComboBox
-                                property bool initialized: false
-
-                                model: [
-                                    "Other",
-                                    "Tour de France CLC",
-                                    "Proform Studio Bike",
-                                    "Proform Studio Bike NTEX71021",
-                                    "Freemotion Coachbike B22.7",
-                                    "Proform TDF 1.0",
-                                    "TDF 1.0 PFEVEX71316.1",
-                                    "Proform TDF 10",
-                                    "NordicTrack GX 2.7",
-                                    "NordicTrack GX 4.5",
-                                    "Cycle Trainer 300 CI",
-                                    "Cycle Trainer 400",
-                                    "Proform 225 CSX",
-                                    "Proform 325 CSX / Healthrider H30X",
-                                    "Proform SB",
-                                    "Nordictrack GX 4.4 Pro",
-                                    "TDF 1.0 PFEVEX71316.0",
-                                    "Proform XBike",
-                                    "Proform 225 CSX PFEX32925 INT.0",
-                                    "Proform CSX210",
-                                    "Nordictrack GX 4.5 Pro",
-                                    "Proform 325 CSX PFEX439210 INT.0",
-                                    "NordicTrack VR21",
-                                    "NordicTrack GX LE",
-                                    "NordicTrack VX450"
-                                ]
-
-                                // Initialize when the accordion content becomes visible
-                                Connections {
-                                    target: parent.parent  // Connect to the AccordionElement
-                                    function onContentBecameVisible() {
-                                        if (!bikeModelComboBox.initialized) {
-                                            bikeModelComboBox.initializeModel();
-                                        }
-                                    }
-                                }
-
-                                function initializeModel() {
-                                    if (initialized) return;
-
-                                    console.log("Initializing bike model ComboBox");
-
-                                    var selectedModel = settings.proform_tour_de_france_clc ? 1 :
-                                                    settings.proform_studio ? 2 :
-                                                    settings.proform_studio_NTEX71021 ? 3 :
-                                                    settings.freemotion_coachbike_b22_7 ? 4 :
-                                                    settings.proform_tdf_10 ? 5 :
-                                                    settings.proform_bike_PFEVEX71316_1 ? 6 :
-                                                    settings.proform_tdf_10_0 ? 7 :
-                                                    settings.nordictrack_gx_2_7 ? 8 :
-                                                    settings.nordictrack_GX4_5_bike ? 9 :
-                                                    settings.proform_cycle_trainer_300_ci ? 10 :
-                                                    settings.proform_cycle_trainer_400 ? 11 :
-                                                    settings.proform_bike_225_csx ? 12 :
-                                                    settings.proform_bike_325_csx ? 13 :
-                                                    settings.proform_bike_sb ? 14 :
-                                                    settings.nordictrack_gx_44_pro ? 15 :
-                                                    settings.proform_bike_PFEVEX71316_0 ? 16 :
-                                                    settings.proform_xbike ? 17 :
-                                                    settings.proform_225_csx_PFEX32925_INT_0 ? 18 :
-                                                    settings.proform_csx210 ? 19 : 
-                                                    settings.nordictrack_gx_4_5_pro ? 20 :
-                                                    settings.proform_bike_325_csx_PFEX439210INT_0 ? 21 : 
-                                                    settings.nordictrack_vr21 ? 22 :
-                                                    settings.nordictrack_gx_le ? 23 :
-                                                    settings.nordictrack_vx450 ? 24 : 0;
-
-                                    console.log("bikeModelComboBox selected model: " + selectedModel);
-                                    if (selectedModel >= 0) {
-                                        currentIndex = selectedModel;
-                                    }
-                                    initialized = true;
-                                }
-
-                                onActivated: {
-                                    if (!initialized) return;
-
-                                    console.log("bikeModelComboBox onActivated " + currentIndex);
-
-                                    // Reset all settings first
-                                    settings.proform_tour_de_france_clc = false;
-                                    settings.proform_studio = false;
-                                    settings.proform_studio_NTEX71021 = false;
-                                    settings.freemotion_coachbike_b22_7 = false;
-                                    settings.proform_tdf_10 = false;
-                                    settings.proform_bike_PFEVEX71316_1 = false;
-                                    settings.proform_tdf_10_0 = false;
-                                    settings.nordictrack_gx_2_7 = false;
-                                    settings.nordictrack_GX4_5_bike = false;
-                                    settings.proform_cycle_trainer_300_ci = false;
-                                    settings.proform_cycle_trainer_400 = false;
-                                    settings.proform_bike_225_csx = false;
-                                    settings.proform_bike_325_csx = false;
-                                    settings.proform_bike_sb = false;
-                                    settings.nordictrack_gx_44_pro = false;
-                                    settings.proform_bike_PFEVEX71316_0 = false;
-                                    settings.proform_xbike = false;
-                                    settings.proform_225_csx_PFEX32925_INT_0 = false;
-                                    settings.proform_csx210 = false;
-                                    settings.nordictrack_vr21 = false;
-                                    settings.proform_bike_325_csx_PFEX439210INT_0 = false;
-                                    settings.nordictrack_gx_4_5_pro = false;
-                                    settings.nordictrack_gx_le = false;
-                                    settings.nordictrack_vx450 = false;
-
-                                    // Set corresponding setting for selected model
-                                    switch (currentIndex) {
-                                        case 1: settings.proform_tour_de_france_clc = true; break;
-                                        case 2: settings.proform_studio = true; break;
-                                        case 3: settings.proform_studio_NTEX71021 = true; break;
-                                        case 4: settings.freemotion_coachbike_b22_7 = true; break;
-                                        case 5: settings.proform_tdf_10 = true; break;
-                                        case 6: settings.proform_bike_PFEVEX71316_1 = true; break;
-                                        case 7: settings.proform_tdf_10_0 = true; break;
-                                        case 8: settings.nordictrack_gx_2_7 = true; break;
-                                        case 9: settings.nordictrack_GX4_5_bike = true; break;
-                                        case 10: settings.proform_cycle_trainer_300_ci = true; break;
-                                        case 11: settings.proform_cycle_trainer_400 = true; break;
-                                        case 12: settings.proform_bike_225_csx = true; break;
-                                        case 13: settings.proform_bike_325_csx = true; break;
-                                        case 14: settings.proform_bike_sb = true; break;
-                                        case 15: settings.nordictrack_gx_44_pro = true; break;
-                                        case 16: settings.proform_bike_PFEVEX71316_0 = true; break;
-                                        case 17: settings.proform_xbike = true; break;
-                                        case 18: settings.proform_225_csx_PFEX32925_INT_0 = true; break;
-                                        case 19: settings.proform_csx210 = true; break;
-                                        case 20: settings.nordictrack_gx_4_5_pro = true; break;
-                                        case 21: settings.proform_bike_325_csx_PFEX439210INT_0 = true; break;
-                                        case 22: settings.nordictrack_vr21 = true; break;
-                                        case 23: settings.nordictrack_gx_le = true; break;
-                                        case 24: settings.nordictrack_vx450 = true; break;
-                                    }
-
-                                    window.settings_restart_to_apply = true;
-                                }
-                            }
-
-                            IndicatorOnlySwitch {
-                                id: proformTdfJonseedWattdelegate
-                                text: qsTr("TDF CBC Jonseed watt table")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.proform_tdf_jonseed_watt
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.proform_tdf_jonseed_watt = checked
-                            }
-
-                            IndicatorOnlySwitch {
-                                id: proformUseConsoleGearsDelegate
-                                text: qsTr("Use Console Gears")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.proform_use_console_gears
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: {
-                                    settings.proform_use_console_gears = checked
-                                    window.settings_restart_to_apply = true
-                                }
-                            }
-
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("TDF1 IP:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsFormatField {
-                                    id: proformTDF1IPTextField
-                                    format: "host"
-                                    savedText: settings.proformtdf1ip
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: { settings.proformtdf1ip = text; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: proformTDF1IPTextField.valid && proformTDF1IPTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.proformtdf1ip = proformTDF1IPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    id: labelproformTDF4IP
-                                    text: qsTr("TDF4 IP:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsFormatField {
-                                    id: proformTDF4IPTextField
-                                    format: "host"
-                                    savedText: settings.proformtdf4ip
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: { settings.proformtdf4ip = text; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okproformTDF4IPButton
-                                    text: qsTr("OK")
-                                    enabled: proformTDF4IPTextField.valid && proformTDF4IPTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.proformtdf4ip = proformTDF4IPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    id: labelproformTDFCompanionIP
-                                    text: qsTr("TDF Companion IP:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsFormatField {
-                                    id: proformTDFCompanionIPTextField
-                                    format: "host"
-                                    savedText: settings.tdf_10_ip
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: { settings.tdf_10_ip = text; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okproformTDFCompanionIPButton
-                                    text: qsTr("OK")
-                                    enabled: proformTDFCompanionIPTextField.valid && proformTDFCompanionIPTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.tdf_10_ip = proformTDFCompanionIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            IndicatorOnlySwitch {
-                                id: proformBikeAdbRemotedelegate
-                                text: qsTr("ADB Remote")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.nordictrack_ifit_adb_remote
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.nordictrack_ifit_adb_remote = checked; window.settings_restart_to_apply = true; }
-                            }
-                            IndicatorOnlySwitch {
-                                text: qsTr("Use Resistance instead of Inc.")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.nordictrackadbbike_resistance
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.nordictrackadbbike_resistance = checked; }
-                            }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: computrainerBikeAccordion
-                        title: qsTr("Computrainer Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        UiSettingsRow {
-                            spacing: 10
-                            Label {
-                                Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                id: labelcomputrainerSerialPort
-                                text: qsTr("Serial Port:")
-                                wrapMode: window.labelWrap
-                                Layout.fillWidth: true
-                            }
-                            SettingsTextField {
-                                id: computrainerSerialPortTextField
-                                savedText: settings.computrainer_serialport
-                                horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                Layout.fillHeight: false
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                onAccepted: { settings.computrainer_serialport = text; window.settings_restart_to_apply = true; }
-                                onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                            }
-                            UiButton {
-                                id: okcomputrainerSerialPortButton
-                                text: qsTr("OK")
-                                enabled: computrainerSerialPortTextField.dirty
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                onClicked: { settings.computrainer_serialport = computrainerSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                            }
-                        }
-                    }
-
-
-                    AccordionElement {
-                        id: volavaUsbBikeAccordion
-                        title: qsTr("Volava USB Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    id: labelvolavaUsbSerialPort
-                                    text: qsTr("Serial Port:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsTextField {
-                                    id: volavaUsbSerialPortTextField
-                                    Accessible.name: labelvolavaUsbSerialPort.text + " " + text
-                                    savedText: settings.volava_usb_serialport
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: { settings.volava_usb_serialport = text; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okvolavaUsbSerialPortButton
-                                    text: qsTr("OK")
-                                    enabled: volavaUsbSerialPortTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.volava_usb_serialport = volavaUsbSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("ADC at minimum resistance:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: volavaAdcLow
-                                    Accessible.name: qsTr("ADC at minimum resistance:") + " " + text
-                                    decimals: 0
-                                    minimum: settings.volava_usb_adc_high_resistance + 1
-                                    maximum: 9999
-                                    savedText: settings.volava_usb_adc_low_resistance
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onAccepted: if (valid) { settings.volava_usb_adc_low_resistance = value; window.settings_restart_to_apply = true; }
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: volavaAdcLow.valid && volavaAdcLow.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.volava_usb_adc_low_resistance = volavaAdcLow.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("ADC at maximum resistance:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: volavaAdcHigh
-                                    Accessible.name: qsTr("ADC at maximum resistance:") + " " + text
-                                    decimals: 0
-                                    minimum: 0
-                                    maximum: settings.volava_usb_adc_low_resistance - 1
-                                    savedText: settings.volava_usb_adc_high_resistance
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onAccepted: if (valid) { settings.volava_usb_adc_high_resistance = value; window.settings_restart_to_apply = true; }
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: volavaAdcHigh.valid && volavaAdcHigh.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.volava_usb_adc_high_resistance = volavaAdcHigh.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                        }
-                    }
-
-
-                    AccordionElement {
-                        id: kettlerUsbBikeAccordion
-                        title: qsTr("Kettler USB Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-												accordionContent: ColumnLayout {
-                            spacing: 0
-                        UiSettingsRow {
-                            spacing: 10
-                            Label {
-                                Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                id: labelKettlerUsbSerialPort
-                                text: qsTr("Serial Port:")
-                                wrapMode: window.labelWrap
-                                Layout.fillWidth: true
-                            }
-                            SettingsTextField {
-                                id: kettlerUsbSerialPortTextField
-                                savedText: settings.kettler_usb_serialport
-                                horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                Layout.fillHeight: false
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                onAccepted: { settings.kettler_usb_serialport = text; window.settings_restart_to_apply = true; }
-                                onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                            }
-                            UiButton {
-                                id: okKettlerUsbSerialPortButton
-                                text: qsTr("OK")
-                                enabled: kettlerUsbSerialPortTextField.dirty
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                onClicked: { settings.kettler_usb_serialport = kettlerUsbSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                            }
-                        }
-                        UiSettingsRow {
-                            spacing: 10
-                            Label {
-                                Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                id: labelKettlerUsbBaudrate
-                                text: qsTr("Baudrate:")
-                                wrapMode: window.labelWrap
-                                Layout.fillWidth: true
-                            }
-                            UiComboBox {
-                                id: kettlerUsbBaudrateComboBox
-                                model: [ "9600", "57600" ]
-                                savedText: settings.kettler_usb_baudrate.toString()
-                                Layout.fillHeight: false
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                onActivated: {
-                                    console.log("kettler baudrate combobox activated" + kettlerUsbBaudrateComboBox.currentIndex)
-                                    displayText = kettlerUsbBaudrateComboBox.currentValue
-                                }
-                            }
-                            UiButton {
-                                applyOnSelect: false
-                                id: okKettlerUsbBaudrateButton
-                                text: qsTr("OK")
-                                enabled: kettlerUsbBaudrateComboBox.dirty
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                onClicked: {
-                                    settings.kettler_usb_baudrate = parseInt(kettlerUsbBaudrateComboBox.displayText);
-                                    window.settings_restart_to_apply = true;
-                                    toast.show(qsTr("Setting saved!"));
-                                }
-                            }
-                        }
-                    }
-										}
-
-
-                    AccordionElement {
-                        id: daumBikeAccordion
-                        title: qsTr("Daum Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    id: labelDaumSerialPort
-                                    text: qsTr("Serial Port:")
-                                    Layout.fillWidth: true
-                                }
-                                SettingsTextField {
-                                    id: daumSerialPortTextField
-                                    savedText: settings.daum_serialport
-                                    Accessible.name: labelDaumSerialPort.text + " " + text
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onAccepted: { settings.daum_serialport = text; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okDaumSerialPortButton
-                                    text: qsTr("OK")
-                                    enabled: daumSerialPortTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.daum_serialport = daumSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Serial port used by classic Daum ergometers such as the 8008 TRS 3. On Android with a USB-to-serial adapter use 'usb'. COM1, COM2, etc. are accepted on Android as aliases for the USB-adapter scan, but they are not Android port names. On Windows use COM1 or COM3; on Linux/macOS use the serial device path, for example /dev/ttyUSB0.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelDaumResistanceDelay
-                                    text: qsTr("Resistance Polling Delay:")
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: daumResistanceDelayTextField
-                                    savedText: settings.inclination_delay_seconds
-                                    Accessible.name: labelDaumResistanceDelay.text + " " + text
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onAccepted: if (valid) settings.inclination_delay_seconds = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: daumResistanceDelayTextField.valid && daumResistanceDelayTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.inclination_delay_seconds = daumResistanceDelayTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            Label {
-                                text: qsTr("Uses the Inclination Delay setting to limit how often QZ sends Daum resistance and power updates. Default: 0 seconds.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
-
-
-                    AccordionElement {
-                        id: freebeatBikeAccordion
-                        title: qsTr("Freebeat Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    id: labelFreebeatSerialPort
-                                    text: qsTr("Serial Port:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsTextField {
-                                    id: freebeatSerialPortTextField
-                                    savedText: settings.freebeat_serialport
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onAccepted: { settings.freebeat_serialport = text; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okFreebeatSerialPortButton
-                                    text: qsTr("OK")
-                                    enabled: freebeatSerialPortTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.freebeat_serialport = freebeatSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                        }
-                    }
-
-
-                    AccordionElement {
-                        id: m3iBikeAccordion
-                        title: qsTr("M3i Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        //width: 640
-                        //anchors.top: acc1.bottom
-                        //anchors.topMargin: 10
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                id: m3iBikeQtSearchDelegate
-                                text: qsTr("Use QT search on Android / iOS")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.m3i_bike_qt_search
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.m3i_bike_qt_search = checked; window.settings_restart_to_apply = true; }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelm3iBikeId
-                                    text: qsTr("Bike ID:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: m3iBikeIdTextField
-                                    decimals: 0
-                                    savedText: settings.m3i_bike_id
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: { settings.m3i_bike_id = value; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okm3iBikeIdButton
-                                    text: qsTr("OK")
-                                    enabled: m3iBikeIdTextField.valid && m3iBikeIdTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.m3i_bike_id = m3iBikeIdTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelm3iBikeSpeedBuffsize
-                                    text: qsTr("Speed Buffer Size:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: m3iBikeSpeedBuffsizeTextField
-                                    decimals: 0
-                                    savedText: settings.m3i_bike_speed_buffsize
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: settings.m3i_bike_speed_buffsize = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okm3iBikeSpeedBuffsizeButton
-                                    text: qsTr("OK")
-                                    enabled: m3iBikeSpeedBuffsizeTextField.valid && m3iBikeSpeedBuffsizeTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.m3i_bike_speed_buffsize = m3iBikeSpeedBuffsizeTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-
-                            IndicatorOnlySwitch {
-                                id: m3iBikeKcalDelegate
-                                text: qsTr("Use KCal from the Bike")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.m3i_bike_kcal
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.m3i_bike_kcal = checked
-                            }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: soleBikeAccordion
-                        title: qsTr("Sole Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                text: qsTr("Miles unit from the device")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.sole_treadmill_miles
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.sole_treadmill_miles = checked
-                            }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: technogymBikeAccordion
-                        title: qsTr("Technogym Bike Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                id: technogymBikeDelegate
-                                text: qsTr("Technogym Bike (BIKE 1, BIKE 2, etc)")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.technogym_bike
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.technogym_bike = checked; window.settings_restart_to_apply = true; }
-                            }
-                            IndicatorOnlySwitch {
-                                id: technogymGroupCycleDelegate
-                                text: qsTr("Group Cycle")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.technogym_group_cycle
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { 
-                                    settings.technogym_group_cycle = checked; 
-                                    if (checked) {
-                                        settings.android_antbike = true;
-                                    }
-                                    window.settings_restart_to_apply = true; 
-                                }
-                            }
-
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("ANT+ Bike Device Number (0=Auto):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: antBikeDeviceNumberTextField
-                                    minimum: 0
-                                    maximum: 65535
-                                    decimals: 0
-                                    savedText: settings.ant_bike_device_number
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: if (valid) { settings.ant_bike_device_number = value; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okAntBikeDeviceNumberButton
-                                    text: qsTr("OK")
-                                    enabled: antBikeDeviceNumberTextField.valid && antBikeDeviceNumberTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.ant_bike_device_number = antBikeDeviceNumberTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                        }
-                    }
-
-                    AccordionElement {
-                        id: toputureBikeAccordion
-                        title: qsTr("Toputure Bikes")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                id: toputureTeb1Delegate
-                                text: "Toputure TEB1"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.toputure_teb1
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: settings.toputure_teb1 = checked
-                            }
-
-                            Label {
-                                text: qsTr("Enable the special SPORT01 instant power formula only for the Toputure TEB1 bike. Leave disabled to use the standard FTMS instant power reported by the device.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
-                }                
-            }
+            // Rowing and cycling options, commented out in this fork
+//             AccordionElement {
+//                 id: bikeOptionsAccordion
+//                 title: qsTr("Bike Options")
+//                 iconName: "pedal_bike"
+//                 indicatRectColor: Material.color(Material.Grey)
+//                 textColor: Material.color(Material.Grey)
+//                 color: Material.backgroundColor
+//                 //width: 640
+//                 //anchors.top: acc1.bottom
+//                 //anchors.topMargin: 10
+//                 accordionContent: ColumnLayout {
+//                     spacing: 0
+//                     IndicatorOnlySwitch {
+//                         id: speedPowerBasedDelegate
+//                         text: qsTr("Speed calculates on Power")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.speed_power_based
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: settings.speed_power_based = checked
+//                     }
+//                     Label {
+//                         text: qsTr("QZ calculates speed based on your pedal cadence (RPMs). Enable this setting if you want your speed to be calculated based on your power output (watts), as Zwift and some other apps do. Default is off.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     IndicatorOnlySwitch {
+//                         id: gearsRestoreDelegate
+//                         text: qsTr("Restore Gears on Startup")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.gears_restore_value
+//                         enabled: !gearsRestoreValueDelegate.checked
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: settings.gears_restore_value = checked
+//                     }
+
+//                     Label {
+//                         text: qsTr("QZ will remember the last Gears value and it will restore on startup")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     // Add the new specific gear value restore setting
+//                     IndicatorOnlySwitch {
+//                         id: gearsRestoreValueDelegate
+//                         text: qsTr("Restore Specific Gear Value")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.restore_specific_gear
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: {
+//                             settings.restore_specific_gear = checked
+//                             if (checked) {
+//                                 settings.gears_restore_value = false
+//                             }
+//                         }
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         enabled: gearsRestoreValueDelegate.checked
+//                         opacity: enabled ? 1.0 : 0.5
+
+//                         Label {
+//                             text: qsTr("Gear Value:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: specificGearValueField
+//                             minimum: -9999
+//                             maximum: 9999
+//                             signed: true
+//                             savedText: settings.gears_current_value_f
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             enabled: gearsRestoreValueDelegate.checked
+//                             onAccepted: if (valid) settings.gears_current_value_f = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             text: qsTr("OK")
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             enabled: gearsRestoreValueDelegate.checked && specificGearValueField.valid && specificGearValueField.dirty
+//                             onClicked: {
+//                                 settings.gears_current_value_f = specificGearValueField.value
+//                                 toast.show(qsTr("Setting saved!"))
+//                             }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Specify a particular gear value to be restored at startup. This will override the 'Restore Gears on Startup' setting.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelRollingResistance
+//                             text: qsTr("Rolling Resistance Factor")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: rollingreistanceTextField
+//                             decimals: 4
+//                             savedText: settings.rolling_resistance
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.rolling_resistance = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okRollingResistanceButton
+//                             text: qsTr("OK")
+//                             enabled: rollingreistanceTextField.valid && rollingreistanceTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.rolling_resistance = rollingreistanceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+//                     Label {
+//                         id: labelRollingResistanceInfo
+//                         text: qsTr("0.005 = Clinchers\n0.004 = Tubulars\n0.012 = MTB")
+//                         font.italic: true
+//                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         color: window.ui.modern ? window.ui.textMuted : "steelblue"
+//                     }
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelBikeWeight
+//                             text: qsTr("Bike Weight (%1)").arg((settings.miles_unit && !settings.weight_kg_unit) ? qsTr("lbs") : qsTr("kg"))
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: bikeweightTextField
+//                             savedText: Number(((settings.miles_unit && !settings.weight_kg_unit)?settings.bike_weight * 2.20462:settings.bike_weight).toFixed(2))
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.bike_weight = ((settings.miles_unit && !settings.weight_kg_unit)?value / 2.20462:value)
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okBikeWeightButton
+//                             text: qsTr("OK")
+//                             enabled: bikeweightTextField.valid && bikeweightTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.bike_weight = ((settings.miles_unit && !settings.weight_kg_unit)?bikeweightTextField.value / 2.20462:bikeweightTextField.value); toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Enables QZ to include the weight of your bike when calculating speed. For example, if you are competing against yourself on VZfit, adding bike weight will 'level the playing field' against your virtual self. If you have set QZ to calculate distance in miles, enter the bike weight in pounds (lbs) unless you enable 'Use kg for weight'. Default unit is kilograms (kgs).")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelCRRGain
+//                             text: qsTr("Rolling Res. Gain")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: crrGainTextField
+//                             savedText: settings.crrGain
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.crrGain = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okCRRGainButton
+//                             text: qsTr("OK")
+//                             enabled: crrGainTextField.valid && crrGainTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.crrGain = crrGainTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelCWGain
+//                             text: qsTr("Wind Res. Gain")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: cwGainTextField
+//                             savedText: settings.cwGain
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.cwGain = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okCWGainButton
+//                             text: qsTr("OK")
+//                             enabled: cwGainTextField.valid && cwGainTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.cwGain = cwGainTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+//                     IndicatorOnlySwitch {
+//                         id: zwiftErgDelegate
+//                         text: qsTr("Zwift Workout/Erg Mode")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.zwift_erg
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: settings.zwift_erg = checked
+//                     }
+
+//                     Label {
+//                         text: qsTr("Enable this setting ONLY when using Zwift in ERG (workout) Mode. QZ will communicate the target resistance (or automatically adjust your resistance if your bike has this capability) to match the target watts based on your cadence (RPM). In ERG Mode, the changes in road slope will not affect target resistance, as is the case in Simulation Mode. Default is off.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }                    
+
+//                     AccordionElement {
+//                         id: openBikeControlAccordion
+//                         title: qsTr("OpenBikeControl")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Grey)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Enable OpenBikeControl")
+//                                 leftPadding: 0
+//                                 rightPadding: 0
+//                                 checked: settings.mywhoosh_link_enabled
+//                                 Layout.fillWidth: true
+//                                 onClicked: {
+//                                     settings.mywhoosh_link_enabled = checked;
+//                                     if (checked && settings.dircon_yes) {
+//                                         settings.dircon_yes = false;
+//                                         toast.show(qsTr("OpenBikeControl enabled: Wahoo direct connect disabled."));
+//                                     }
+//                                     window.settings_restart_to_apply = true;
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Enable TCP server on port 21587 to send control commands using the OpenBikeControl link protocol")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 wrapMode: Text.WordWrap
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Override Local Gear Changes")
+//                                 leftPadding: 0
+//                                 rightPadding: 0
+//                                 checked: settings.mywhoosh_link_override_gears
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.mywhoosh_link_override_gears = checked; window.settings_restart_to_apply = true; }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("When enabled, gear shift commands go only to OpenBikeControl clients. When disabled, they go to both OpenBikeControl clients and the local gear system")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 wrapMode: Text.WordWrap
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Left Controller Buttons")
+//                                 // Modern look: a subheader of the section, Title Small 14 Medium in the accent
+//                                 font.weight: window.ui.modern ? Font.Medium : Font.Bold
+//                                 font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 2)
+//                                 color: window.ui.modern ? window.ui.accent : enabled ? Material.foreground : Material.hintTextColor // classic: as Label of the Material style
+//                                 Layout.fillWidth: true
+//                                 Layout.topMargin: 20
+//                                 wrapMode: window.labelWrap
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Up:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_left_up
+//                                     onActivated: { settings.mywhoosh_link_left_up = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Down:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_left_down
+//                                     onActivated: { settings.mywhoosh_link_left_down = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Left:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_left_left
+//                                     onActivated: { settings.mywhoosh_link_left_left = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Right:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_left_right
+//                                     onActivated: { settings.mywhoosh_link_left_right = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Shoulder:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_left_shoulder
+//                                     onActivated: { settings.mywhoosh_link_left_shoulder = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Power:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_left_power
+//                                     onActivated: { settings.mywhoosh_link_left_power = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Right Controller Buttons")
+//                                 // Modern look: a subheader of the section, Title Small 14 Medium in the accent
+//                                 font.weight: window.ui.modern ? Font.Medium : Font.Bold
+//                                 font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 2)
+//                                 color: window.ui.modern ? window.ui.accent : enabled ? Material.foreground : Material.hintTextColor // classic: as Label of the Material style
+//                                 Layout.fillWidth: true
+//                                 Layout.topMargin: 20
+//                                 wrapMode: window.labelWrap
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right Y:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_right_y
+//                                     onActivated: { settings.mywhoosh_link_right_y = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right A:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_right_a
+//                                     onActivated: { settings.mywhoosh_link_right_a = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right B:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_right_b
+//                                     onActivated: { settings.mywhoosh_link_right_b = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right Z:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_right_z
+//                                     onActivated: { settings.mywhoosh_link_right_z = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right Shoulder:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_right_shoulder
+//                                     onActivated: { settings.mywhoosh_link_right_shoulder = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right Power:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down"), qsTr("Steer Left"), qsTr("Steer Right"), qsTr("U-Turn"), qsTr("Camera Angle"), qsTr("Emote"), qsTr("Tuck"), qsTr("Nav Up"), qsTr("Nav Down"), qsTr("Nav Left"), qsTr("Nav Right"), qsTr("Select/Confirm"), qsTr("Back/Cancel"), qsTr("Menu"), qsTr("Home")]
+//                                     currentIndex: settings.mywhoosh_link_right_power
+//                                     onActivated: { settings.mywhoosh_link_right_power = currentIndex; window.settings_restart_to_apply = true; }
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Note: Left and Right paddles are fixed to Steer Left/Right and cannot be configured")
+//                                 font.bold: true
+//                                 font.italic: true
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 wrapMode: Text.WordWrap
+//                                 Layout.fillWidth: true
+//                                 Layout.topMargin: 10
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Orange)
+//                             }
+//                         }
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelBikeResistanceOffset
+//                             text: qsTr("Zwift Resistance Offset:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: bikeResistanceOffsetTextField
+//                             minimum: -100
+//                             maximum: 100
+//                             signed: true
+//                             decimals: 0
+//                             savedText: settings.bike_resistance_offset
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             inputMethodHints: Qt.ImhDigitsOnly
+//                             onAccepted: if (valid) settings.bike_resistance_offset = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okBikeResistanceOffsetButton
+//                             text: qsTr("OK")
+//                             enabled: bikeResistanceOffsetTextField.valid && bikeResistanceOffsetTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.bike_resistance_offset = bikeResistanceOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("This setting sets your “flat road” in Zwift. All communicated resistance changes will be based on this setting. The value entered is personal preference and will be dependent on your level of fitness. The suggested value for Echelon bikes is between 18 and 20. Default is 4.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelBikePowerOffset
+//                             text: qsTr("Zwift Power Offset (W):")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: bikePowerOffsetTextField
+//                             signed: true
+//                             decimals: 0
+//                             savedText: settings.bike_power_offset
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             inputMethodHints: Qt.ImhDigitsOnly
+//                             onAccepted: settings.bike_power_offset = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okBikePowerOffsetButton
+//                             text: qsTr("OK")
+//                             enabled: bikePowerOffsetTextField.valid && bikePowerOffsetTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.bike_power_offset = bikePowerOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Add an offset in watts to the requested power from apps like Zwift. Positive values increase power, negative values decrease it. Default is 0.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelBikeResistanceGain
+//                             text: qsTr("Zwift Resistance Gain:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: bikeResistanceGainTextField
+//                             savedText: settings.bike_resistance_gain_f
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.bike_resistance_gain_f = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okBikeResistanceGainButton
+//                             text: qsTr("OK")
+//                             enabled: bikeResistanceGainTextField.valid && bikeResistanceGainTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.bike_resistance_gain_f = bikeResistanceGainTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("(for bikes and treadmills when using “treadmill as a bike” setting). This setting scales the resistance from your bike or the speed from your treadmill before sending it to Zwift. Default is 1.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     IndicatorOnlySwitch {
+//                         id: externalErgBiasCompensationDelegate
+//                         text: qsTr("External Power Meter ERG Bias Compensation")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.external_erg_bias_compensation
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: settings.external_erg_bias_compensation = checked
+//                     }
+
+//                     Label {
+//                         text: qsTr("For bikes with native ERG and an external power meter, compensate the difference between trainer and power meter readings. The Up and Down Watt Filters limit the correction in each direction. Default is off (legacy compensation).")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelZwiftErgFilter
+//                             text: qsTr("Zwift ERG Watt Up Filter:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: zwiftErgFilterTextField
+//                             savedText: settings.zwift_erg_filter
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.zwift_erg_filter = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okzwiftErgFilterButton
+//                             text: qsTr("OK")
+//                             enabled: zwiftErgFilterTextField.valid && zwiftErgFilterTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.zwift_erg_filter = zwiftErgFilterTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("In ERG Mode or during a Power Zone workout on Peloton, the app sends a “target output” request. If the output requested doesn’t match your current output (calculated using cadence and resistance level), your target resistance will change to help you get closer to the target output. If the filter is set to higher values, you will get less adjustment of the target resistance and you will have to increase your cadence to match the target output. The Up and Down Watt Filter settings are the upper and lower margin before the adjustment of resistance is communicated. Example: if the up and down filters are set to 10 and the target output is 100 watts, a change of your resistance will only be communicated if your bike produces less than 90 watts or more than 110 watts. Default is 10.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelZwiftErgDownFilter
+//                             text: qsTr("Zwift ERG Watt Down Filter:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: zwiftErgDownFilterTextField
+//                             savedText: settings.zwift_erg_filter_down
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.zwift_erg_filter_down = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okzwiftErgDownFilterButton
+//                             text: qsTr("OK")
+//                             enabled: zwiftErgDownFilterTextField.valid && zwiftErgDownFilterTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.zwift_erg_filter_down = zwiftErgDownFilterTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("See above. Default is 10.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelZwiftErgResistanceDown
+//                             text: qsTr("Min. Resistance:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: zwiftErgResistanceDownTextField
+//                             savedText: settings.zwift_erg_resistance_down
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.zwift_erg_resistance_down = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okzwiftErgResistanceDownButton
+//                             text: qsTr("OK")
+//                             enabled: zwiftErgResistanceDownTextField.valid && zwiftErgResistanceDownTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.zwift_erg_resistance_down = zwiftErgResistanceDownTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Use this setting to set a minimum target resistance. For example, if you do not want to ride at a resistance below 25, enter a value of 25 and QZ will not set a target resistance below 25. Default is 0.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelZwiftErgResistanceUp
+//                             text: qsTr("Max. Resistance:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: zwiftErgResistanceUpTextField
+//                             savedText: settings.zwift_erg_resistance_up
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.zwift_erg_resistance_up = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okzwiftErgResistanceUpButton
+//                             text: qsTr("OK")
+//                             enabled: zwiftErgResistanceUpTextField.valid && zwiftErgResistanceUpTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.zwift_erg_resistance_up = zwiftErgResistanceUpTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Similar to the above, but sets a maximum target resistance. Default is 999.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelBikeResistanceStart
+//                             text: qsTr("Resistance at Startup:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: bikeResistanceStartTextField
+//                             decimals: 0
+//                             savedText: settings.bike_resistance_start
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.bike_resistance_start = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okBikeResistanceStartButton
+//                             text: qsTr("OK")
+//                             enabled: bikeResistanceStartTextField.valid && bikeResistanceStartTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.bike_resistance_start = bikeResistanceStartTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("(only for bikes with electronically-controlled resistance): Enter the resistance level you want QZ to set at startup. Default is 1.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             text: qsTr("Gears Gain:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: gearsGainTextField
+//                             savedText: settings.gears_gain
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.gears_gain = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             text: qsTr("OK")
+//                             enabled: gearsGainTextField.valid && gearsGainTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.gears_gain = gearsGainTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Applies a multiplier to the gears. Default is 1.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     NewPageElement {
+//                         title: qsTr("Custom Gear Table")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: "customgears.qml"
+//                         pageSettings: settings
+//                     }
+
+//                     NewPageElement {
+//                         title: qsTr("Custom Inclination to Resistance Table")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: "custominclinationresistance.qml"
+//                         pageSettings: settings
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             text: qsTr("Gears Offset:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: gearsOffsetTextField
+//                             signed: true
+//                             savedText: settings.gears_offset
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                             onAccepted: settings.gears_offset = value
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             text: qsTr("OK")
+//                             enabled: gearsOffsetTextField.valid && gearsOffsetTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.gears_offset = gearsOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Applies an offset to the gears. Default is 0.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             text: qsTr("Gears Max:")
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: gearsMaxTextField
+//                             Accessible.name: qsTr("Gears Max:") + " " + text
+//                             minimum: 0
+//                             savedText: settings.gears_max
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onAccepted: if (valid) settings.gears_max = value
+//                             onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             text: qsTr("OK")
+//                             enabled: gearsMaxTextField.valid && gearsMaxTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.gears_max = gearsMaxTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Maximum gear value allowed. Default is 999.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             text: qsTr("Gears Min:")
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: gearsMinTextField
+//                             Accessible.name: qsTr("Gears Min:") + " " + text
+//                             signed: true
+//                             maximum: settings.gears_max
+//                             savedText: settings.gears_min
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onAccepted: if (valid) settings.gears_min = value
+//                             onActiveFocusChanged: if (this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             text: qsTr("OK")
+//                             enabled: gearsMinTextField.valid && gearsMinTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.gears_min = gearsMinTextField.value; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("Minimum gear value allowed. Default is -999.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     AccordionElement {
+//                         id: automaticVirtualShiftingAccordion
+//                         title: qsTr("Automatic Virtual Shifting")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Red)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+
+//                             IndicatorOnlySwitch {
+//                                 id: automaticVirtualShiftingEnabledDelegate
+//                                 text: qsTr("Enable Automatic Virtual Shifting")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.automatic_virtual_shifting_enabled
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.automatic_virtual_shifting_enabled = checked
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Enable automatic gear shifting based on cadence thresholds. When enabled, QZ will automatically shift gears up or down based on your pedaling cadence.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                             }
+
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Profile:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     id: automaticVirtualShiftingProfileComboBox
+//                                     model: [qsTr("Cruise"), qsTr("Climb"), qsTr("Sprint")]
+//                                     currentIndex: settings.automatic_virtual_shifting_profile
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onActivated: {
+//                                         settings.automatic_virtual_shifting_profile = currentIndex
+//                                     }
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Cruise Profile Settings")
+//                                 // Modern look: a subheader of the section, Title Small 14 Medium in the accent
+//                                 font.weight: window.ui.modern ? Font.Medium : Font.Bold
+//                                 font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 1)
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.accent : Material.color(Material.Grey)
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 wrapMode: window.labelWrap
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Cruise - Gear Up Cadence (RPM):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingGearUpCadenceTextField
+//                                     minimum: 0
+//                                     maximum: 250
+//                                     decimals: 0
+//                                     savedText: settings.automatic_virtual_shifting_gear_up_cadence
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: if (valid) settings.automatic_virtual_shifting_gear_up_cadence = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingGearUpCadenceTextField.valid && automaticVirtualShiftingGearUpCadenceTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_gear_up_cadence = automaticVirtualShiftingGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Cruise - Gear Up Time (seconds):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingGearUpTimeTextField
+//                                     savedText: settings.automatic_virtual_shifting_gear_up_time
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.automatic_virtual_shifting_gear_up_time = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingGearUpTimeTextField.valid && automaticVirtualShiftingGearUpTimeTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_gear_up_time = automaticVirtualShiftingGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Cruise - Gear Down Cadence (RPM):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingGearDownCadenceTextField
+//                                     minimum: 0
+//                                     maximum: 250
+//                                     decimals: 0
+//                                     savedText: settings.automatic_virtual_shifting_gear_down_cadence
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: if (valid) settings.automatic_virtual_shifting_gear_down_cadence = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingGearDownCadenceTextField.valid && automaticVirtualShiftingGearDownCadenceTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_gear_down_cadence = automaticVirtualShiftingGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Cruise - Gear Down Time (seconds):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingGearDownTimeTextField
+//                                     savedText: settings.automatic_virtual_shifting_gear_down_time
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.automatic_virtual_shifting_gear_down_time = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingGearDownTimeTextField.valid && automaticVirtualShiftingGearDownTimeTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_gear_down_time = automaticVirtualShiftingGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Climb Profile Settings")
+//                                 // Modern look: a subheader of the section, Title Small 14 Medium in the accent
+//                                 font.weight: window.ui.modern ? Font.Medium : Font.Bold
+//                                 font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 1)
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.accent : Material.color(Material.Grey)
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 wrapMode: window.labelWrap
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Climb - Gear Up Cadence (RPM):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingClimbGearUpCadenceTextField
+//                                     minimum: 0
+//                                     maximum: 250
+//                                     decimals: 0
+//                                     savedText: settings.automatic_virtual_shifting_climb_gear_up_cadence
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: if (valid) settings.automatic_virtual_shifting_climb_gear_up_cadence = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingClimbGearUpCadenceTextField.valid && automaticVirtualShiftingClimbGearUpCadenceTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_climb_gear_up_cadence = automaticVirtualShiftingClimbGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Climb - Gear Up Time (seconds):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingClimbGearUpTimeTextField
+//                                     savedText: settings.automatic_virtual_shifting_climb_gear_up_time
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.automatic_virtual_shifting_climb_gear_up_time = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingClimbGearUpTimeTextField.valid && automaticVirtualShiftingClimbGearUpTimeTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_climb_gear_up_time = automaticVirtualShiftingClimbGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Climb - Gear Down Cadence (RPM):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingClimbGearDownCadenceTextField
+//                                     minimum: 0
+//                                     maximum: 250
+//                                     decimals: 0
+//                                     savedText: settings.automatic_virtual_shifting_climb_gear_down_cadence
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: if (valid) settings.automatic_virtual_shifting_climb_gear_down_cadence = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingClimbGearDownCadenceTextField.valid && automaticVirtualShiftingClimbGearDownCadenceTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_climb_gear_down_cadence = automaticVirtualShiftingClimbGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Climb - Gear Down Time (seconds):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingClimbGearDownTimeTextField
+//                                     savedText: settings.automatic_virtual_shifting_climb_gear_down_time
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.automatic_virtual_shifting_climb_gear_down_time = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingClimbGearDownTimeTextField.valid && automaticVirtualShiftingClimbGearDownTimeTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_climb_gear_down_time = automaticVirtualShiftingClimbGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Sprint Profile Settings")
+//                                 // Modern look: a subheader of the section, Title Small 14 Medium in the accent
+//                                 font.weight: window.ui.modern ? Font.Medium : Font.Bold
+//                                 font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 1)
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.accent : Material.color(Material.Grey)
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 wrapMode: window.labelWrap
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Sprint - Gear Up Cadence (RPM):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingSprintGearUpCadenceTextField
+//                                     minimum: 0
+//                                     maximum: 250
+//                                     decimals: 0
+//                                     savedText: settings.automatic_virtual_shifting_sprint_gear_up_cadence
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: if (valid) settings.automatic_virtual_shifting_sprint_gear_up_cadence = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingSprintGearUpCadenceTextField.valid && automaticVirtualShiftingSprintGearUpCadenceTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_sprint_gear_up_cadence = automaticVirtualShiftingSprintGearUpCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Sprint - Gear Up Time (seconds):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingSprintGearUpTimeTextField
+//                                     savedText: settings.automatic_virtual_shifting_sprint_gear_up_time
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.automatic_virtual_shifting_sprint_gear_up_time = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingSprintGearUpTimeTextField.valid && automaticVirtualShiftingSprintGearUpTimeTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_sprint_gear_up_time = automaticVirtualShiftingSprintGearUpTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Sprint - Gear Down Cadence (RPM):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingSprintGearDownCadenceTextField
+//                                     minimum: 0
+//                                     maximum: 250
+//                                     decimals: 0
+//                                     savedText: settings.automatic_virtual_shifting_sprint_gear_down_cadence
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: if (valid) settings.automatic_virtual_shifting_sprint_gear_down_cadence = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingSprintGearDownCadenceTextField.valid && automaticVirtualShiftingSprintGearDownCadenceTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_sprint_gear_down_cadence = automaticVirtualShiftingSprintGearDownCadenceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 visible: automaticVirtualShiftingEnabledDelegate.checked
+//                                 Label {
+//                                     text: qsTr("Sprint - Gear Down Time (seconds):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: automaticVirtualShiftingSprintGearDownTimeTextField
+//                                     savedText: settings.automatic_virtual_shifting_sprint_gear_down_time
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.automatic_virtual_shifting_sprint_gear_down_time = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: automaticVirtualShiftingSprintGearDownTimeTextField.valid && automaticVirtualShiftingSprintGearDownTimeTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.automatic_virtual_shifting_sprint_gear_down_time = automaticVirtualShiftingSprintGearDownTimeTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("FTMS Bike:")
+//                         // Modern look: apart from the description above it, the name of a picker below
+//                         topPadding: window.ui.modern ? 16 : 0
+//                         Layout.fillWidth: true
+//                         wrapMode: window.labelWrap
+//                     }
+//                     RowLayout {
+//                         spacing: 10
+//                         DeviceComboBox {
+//                             id: ftmsBikeTextField
+//                             labels: ({ "Disabled": qsTr("Disabled") })
+//                             savedText: settings.ftms_bike
+//                             Layout.fillHeight: false
+//                             Layout.fillWidth: true
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onActivated: {
+//                                 console.log("combomodel activated" + ftmsBikeTextField.currentIndex)
+//                              }
+
+//                         }
+//                         UiButton {
+//                             applyOnSelect: false
+//                             text: qsTr("OK")
+//                             enabled: ftmsBikeTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.ftms_bike = stripRssi(ftmsBikeTextField.value); ftmsBikeTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
+
+//                     Label {
+//                         text: qsTr("If you have a generic FTMS bike and the tiles don't appear on the main QZ screen, select here the Bluetooth name of your bike.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+
+//                     Label {
+//                         text: qsTr("Expand the bars to the right to display the options under this setting. Select your specific model (if it is listed) and leave all other settings on default. If you encounter problems or have a question about the QZ settings for your equipment, open a support ticket on GitHub or ask the QZ community on the QZ Facebook Group.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }                    
+
+//                     NewPageElement {
+//                         title: qsTr("Wahoo Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: "gears.qml"
+//                         pageSettings: settings
+//                     }
+
+//                     AccordionElement {
+//                         id: schwinnBikeAccordion
+//                         title: qsTr("Schwinn Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 id: schwinnBikeResistanceDelegate
+//                                 text: qsTr("Calc. Resistance")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.schwinn_bike_resistance
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.schwinn_bike_resistance = checked
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 id: schwinnBikeResistanceV2Delegate
+//                                 text: qsTr("Res. Alternative Calc. v2")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.schwinn_bike_resistance_v2
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.schwinn_bike_resistance_v2 = checked
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Res. Alternative Calc. v3")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.schwinn_bike_resistance_v3
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.schwinn_bike_resistance_v3 = checked
+//                             }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelSchwinnResistancSmoothing
+//                                     text: qsTr("Resistance Smoothing:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: scwhinnResistanceSmoothTextField
+//                                     decimals: 0
+//                                     savedText: settings.schwinn_resistance_smooth
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.schwinn_resistance_smooth = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okschwinnResistanceSmoothButton
+//                                     text: qsTr("OK")
+//                                     enabled: scwhinnResistanceSmoothTextField.valid && scwhinnResistanceSmoothTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.schwinn_resistance_smooth = scwhinnResistanceSmoothTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             Label {
+//                                 text: qsTr("Since this bike doesn't send resistance over Bluetooth, QZ is calculating it using cadence and wattage. The result could be a little 'jumpy' and so, with this setting, you can filter the resistance tile value. The unit is a pure resistance level, so putting 5 means that you will see a resistance changes only when the resistance is changing by 5 levels.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
+//                     AccordionElement {
+//                         id: horizonBikeAccordion
+//                         title: qsTr("Horizon Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: RowLayout {
+//                             spacing: 10
+//                             Label {
+//                                 id: labelHorizonGr7CadenceMultiplier
+//                                 text: qsTr("GR7 Cadence Multiplier:")
+//                                 wrapMode: window.labelWrap
+//                                 Layout.fillWidth: true
+//                             }
+//                             SettingsNumberField {
+//                                 id: horizonGr7CadenceMultiplierTextField
+//                                 savedText: settings.horizon_gr7_cadence_multiplier
+//                                 horizontalAlignment: Text.AlignRight
+//                                 Layout.fillHeight: false
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                 onAccepted: settings.horizon_gr7_cadence_multiplier = value
+//                                 onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                             }
+//                             UiButton {
+//                                 id: okhorizonGr7CadenceMultiplierButton
+//                                 text: qsTr("OK")
+//                                 enabled: horizonGr7CadenceMultiplierTextField.valid && horizonGr7CadenceMultiplierTextField.dirty
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 onClicked: { settings.horizon_gr7_cadence_multiplier = horizonGr7CadenceMultiplierTextField.value; toast.show(qsTr("Setting saved!")); }
+//                             }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: echelonBikeOptionsAccordion
+//                         title: qsTr("Echelon Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         //width: 640
+//                         //anchors.top: acc1.bottom
+//                         //anchors.topMargin: 10
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     id: labelEchelonWattTable
+//                                     text: qsTr("Watt Profile:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     id: echelonWattTableTextField
+//                                     model: [ "Echelon", "mgarcea" ]
+//                                     savedText: settings.echelon_watttable
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onActivated: {
+//                                         console.log("combomodel activated" + echelonWattTableTextField.currentIndex)
+//                                         displayText = echelonWattTableTextField.currentValue
+//                                     }
+
+//                                 }
+//                                 UiButton {
+//                                     id: okEchelonWattTable
+//                                     text: qsTr("OK")
+//                                     enabled: echelonWattTableTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.echelon_watttable = echelonWattTableTextField.displayText; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelEchelonResistanceGain
+//                                     text: qsTr("Resistance Gain:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: echelonResistanceGainTextField
+//                                     savedText: settings.echelon_resistance_gain
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.echelon_resistance_gain = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okechelonResistanceGainButton
+//                                     text: qsTr("OK")
+//                                     enabled: echelonResistanceGainTextField.valid && echelonResistanceGainTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.echelon_resistance_gain = echelonResistanceGainTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelEchelonResistanceOffset
+//                                     text: qsTr("Resistance Offset:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: echelonResistanceOffsetTextField
+//                                     minimum: -100
+//                                     maximum: 100
+//                                     signed: true
+//                                     savedText: settings.echelon_resistance_offset
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: if (valid) settings.echelon_resistance_offset = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okechelonResistanceOffsetButton
+//                                     text: qsTr("OK")
+//                                     enabled: echelonResistanceOffsetTextField.valid && echelonResistanceOffsetTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.echelon_resistance_offset = echelonResistanceOffsetTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Change gears using knob (Experimental)")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.gears_from_bike
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.gears_from_bike = checked
+//                             }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: inspireBikeAccordion
+//                         title: qsTr("Inspire Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                         IndicatorOnlySwitch {
+//                             id: inspirePelotonFormulaDelegate
+//                             text: qsTr("Advanced Formula (15/3/2021)")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.inspire_peloton_formula
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: settings.inspire_peloton_formula = checked
+//                         }
+//                         IndicatorOnlySwitch {
+//                             id: inspirePelotonFormula2Delegate
+//                             text: qsTr("Advanced Formula (14/7/2021)")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.inspire_peloton_formula2
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: settings.inspire_peloton_formula2 = checked
+//                         }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: renphoBikeAccordion
+//                         title: qsTr("Renpho Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 id: renphoPelotonFormulaDelegate
+//                                 text: qsTr("New Peloton Formula (11/02/2022)")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.renpho_peloton_conversion_v2
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.renpho_peloton_conversion_v2 = checked
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Use 0.5 resistance lvls")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.renpho_bike_double_resistance
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.renpho_bike_double_resistance = checked
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Physical resistance knob controls QZ gears")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.renpho_bike_knob_gears
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.renpho_bike_knob_gears = checked
+//                             }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: hammerBikeAccordion
+//                         title: qsTr("Hammer Racer Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: IndicatorOnlySwitch {
+//                             id: hammerBikeDelegate
+//                             text: qsTr("Enable support")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.hammer_racer_s
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: { settings.hammer_racer_s = checked; window.settings_restart_to_apply = true; }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         title: qsTr("Saris/Cycleops Hammer trainer Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: IndicatorOnlySwitch {
+//                             text: qsTr("Enable support")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.saris_trainer
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: { settings.saris_trainer = checked; window.settings_restart_to_apply = true; }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: cardioFitBikeAccordion
+//                         title: qsTr("CardioFIT Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: IndicatorOnlySwitch {
+//                             id: spht9600iEBikeDelegate
+//                             text: "SP-HT-9600iE"
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.sp_ht_9600ie
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: { settings.sp_ht_9600ie = checked; window.settings_restart_to_apply = true; }
+//                         }
+//                     }
+//                     AccordionElement {
+//                         id: trixterXDreambikeAccordion
+//                         title: qsTr("Trixter X-Dream Bike Options (Windows/Linux only)")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent:
+//                             ColumnLayout {
+//                             SwitchDelegate {
+//                                 id: trixterXDream
+//                                 text: qsTr("Trixter X-Dream Bike Enabled")
+//                                 hoverEnabled: true
+//                                 ToolTip.visible: hovered
+//                                 ToolTip.text: qsTr("Use this to enable or disable detection of the Trixter X-Dream Bike. Not supported in iOS.")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.trixter_xdream_bike_enabled
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.trixter_xdream_bike_enabled = checked
+//                                 Accessible.onPressAction: { toggle(); clicked(); }
+//                             }
+//                             RowLayout {
+//                                 id: trixterXDreambikeConnection
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelTrixterXDreambikeConnectionTimeout
+//                                     text: qsTr("Initial connection timeout (ms)")
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SpinBox {
+//                                     id: trixterXDreambikeConnectionTimeout
+//                                     value: settings.trixter_xdream_bike_connection_timeout_ms
+//                                     hoverEnabled: true
+//                                     ToolTip.visible: hovered
+//                                     ToolTip.text: qsTr("The number of milliseconds the app will wait for data from the bike when searching a port.")
+//                                     Accessible.name: qsTr("The number of milliseconds the app will wait for data from the bike when searching a port : ")+value
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     stepSize: 100
+//                                     from: 100
+//                                     to: 10000
+//                                     onValueChanged: settings.trixter_xdream_bike_connection_timeout_ms = value
+//                                 }
+//                             }
+//                             SwitchDelegate {
+//                                 id: trixterXDreamHeartRate
+//                                 text: qsTr("Heart Rate Signal Enabled")
+//                                 hoverEnabled: true
+//                                 ToolTip.visible: hovered
+//                                 ToolTip.text: qsTr("Use this to enable or disable the heart rate signal.")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.trixter_xdream_bike_heartrate_enabled
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.trixter_xdream_bike_heartrate_enabled = checked
+//                                 Accessible.onPressAction: { toggle(); clicked(); }
+//                             }
+//                             SwitchDelegate {
+//                                 id: trixterXDreamSteering
+//                                 text: qsTr("Steering Enabled")
+//                                 hoverEnabled: true
+//                                 ToolTip.visible: hovered
+//                                 ToolTip.text: qsTr("Use this to enable or disable steering.")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.trixter_xdream_bike_steering_enabled
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.trixter_xdream_bike_steering_enabled = checked
+//                                 Accessible.onPressAction: { toggle(); clicked(); }
+//                             }
+//                             ColumnLayout {
+//                                 id: trixterXDreamCalibration
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelTrixterXDreambikeSteeringBoundariesAngular
+//                                     text: qsTr("Steering Calibration (Use values from Steering Tile with default calibration)")
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 RowLayout {
+//                                     Label {
+//                                         text: qsTr("Unadjusted steering angle that is 100% left.")
+//                                         Layout.fillWidth: true
+//                                     }
+//                                     SpinBox {
+//                                         id: trixterXDreambikeSteeringAngleLeftSpinBox
+//                                         value: settings.trixter_xdream_bike_steering_l
+//                                         hoverEnabled: true
+//                                         ToolTip.visible: hovered
+//                                         ToolTip.text: qsTr("Unadjusted steering angle that is 100% left.")
+//                                         Accessible.name: qsTr("Unadjusted steering angle that is 100% left : ") + value
+//                                         Layout.fillHeight: false
+//                                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                         inputMethodHints: Qt.ImhDigitsOnly
+
+//                                         from: -settings.trixter_xdream_bike_steering_max
+//                                         to: trixterXDreambikeSteeringAngleCenterLeftSpinBox.value
+//                                         onValueChanged: settings.trixter_xdream_bike_steering_l = value
+//                                     }
+//                                 }
+//                                 RowLayout {
+//                                     Label {
+//                                         text: qsTr("Leftmost unadjusted steering angle to be mapped to 0 degrees.")
+//                                         Layout.fillWidth: true
+//                                     }
+//                                     SpinBox {
+//                                         id: trixterXDreambikeSteeringAngleCenterLeftSpinBox
+//                                         value: settings.trixter_xdream_bike_steering_cl
+//                                         hoverEnabled: true
+//                                         ToolTip.visible: hovered
+//                                         ToolTip.text: qsTr("Leftmost unadjusted steering angle to be mapped to 0 degrees.")
+//                                         Accessible.name: qsTr("Leftmost unadjusted steering angle to be mapped to 0 degrees : ") + value
+//                                         Layout.fillHeight: false
+//                                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                         inputMethodHints: Qt.ImhDigitsOnly
+
+//                                         from: trixterXDreambikeSteeringAngleLeftSpinBox.value
+//                                         to: trixterXDreambikeSteeringAngleCenterRightSpinBox.value
+//                                         onValueChanged: settings.trixter_xdream_bike_steering_cl = value
+//                                     }
+//                                 }
+//                                 RowLayout {
+//                                     Label {
+//                                         text: qsTr("Rightmost unadjusted steering angle to be mapped to 0 degrees.")
+//                                         Layout.fillWidth: true
+//                                     }
+//                                     SpinBox {
+//                                         id: trixterXDreambikeSteeringAngleCenterRightSpinBox
+//                                         value: settings.trixter_xdream_bike_steering_cr
+//                                         hoverEnabled: true
+//                                         ToolTip.visible: hovered
+//                                         ToolTip.text: qsTr("Rightmost unadjusted steering angle to be mapped to 0 degrees.")
+//                                         Accessible.name: qsTr("Rightmost unadjusted steering angle to be mapped to 0 degrees : ") + value
+//                                         Layout.fillHeight: false
+//                                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                         inputMethodHints: Qt.ImhDigitsOnly
+//                                         from: trixterXDreambikeSteeringAngleCenterLeftSpinBox.value
+//                                         to: trixterXDreambikeSteeringAngleRightSpinBox.value
+//                                         onValueChanged: settings.trixter_xdream_bike_steering_cr = value
+//                                     }}
+//                                 RowLayout {
+//                                     Label {
+//                                         text: qsTr("Unadjusted steering angle that is 100% right.")
+//                                         Layout.fillWidth: true
+//                                     }
+//                                     SpinBox {
+//                                         id: trixterXDreambikeSteeringAngleRightSpinBox
+//                                         value: settings.trixter_xdream_bike_steering_r
+//                                         hoverEnabled: true
+//                                         ToolTip.visible: hovered
+//                                         ToolTip.text: qsTr("Unadjusted steering angle that is 100% right.")
+//                                         Accessible.name: qsTr("Unadjusted steering angle that is 100% right : ") + value
+//                                         Layout.fillHeight: false
+//                                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                         inputMethodHints: Qt.ImhDigitsOnly
+//                                         from: trixterXDreambikeSteeringAngleCenterRightSpinBox.value
+//                                         to: 45
+//                                         onValueChanged: settings.trixter_xdream_bike_steering_r = value
+//                                     }}
+//                                 Button {
+//                                     id: resetTrixterXDreambikeSteeringAnglesReset
+//                                     text: "RESET"
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: {
+//                                         settings.trixter_xdream_bike_steering_l = -settings.trixter_xdream_bike_steering_max
+//                                         settings.trixter_xdream_bike_steering_cl = -2
+//                                         settings.trixter_xdream_bike_steering_cr = 2
+//                                         settings.trixter_xdream_bike_steering_r = settings.trixter_xdream_bike_steering_max
+//                                         trixterXDreamCalibration.update()
+//                                     }
+//                                 }
+//                             }
+//                         }
+//                     }
+//                     AccordionElement {
+//                         id: yesoulBikeAccordion
+//                         title: qsTr("Yesoul Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: IndicatorOnlySwitch {
+//                             id: yesoulBikeDelegate
+//                             text: qsTr("Yesoul New Peloton Formula")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.yesoul_peloton_formula
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: settings.yesoul_peloton_formula = checked
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: snodeBikeAccordion
+//                         title: qsTr("Snode Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: IndicatorOnlySwitch {
+//                             id: snodeBikeDelegate
+//                             text: "Snode Bike"
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.snode_bike
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: { settings.snode_bike = checked; window.settings_restart_to_apply = true; }
+//                         }
+//                     }
+//                     AccordionElement {
+//                         id: skandikaBikeAccordion
+//                         title: qsTr("Skandika Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 id: skandikaX2000ProtocolDelegate
+//                                 text: qsTr("Skandika X-2000 Protocol")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.skandika_wiri_x2000_protocol
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.skandika_wiri_x2000_protocol = checked; window.settings_restart_to_apply = true; }
+//                             }
+//                             Label {
+//                                 text: qsTr("Enable this for Skandika X-2000 bikes. Disable for other Skandika models (e.g., HT211212095)")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
+//                     AccordionElement {
+//                         id: fitplusBikeAccordion
+//                         title: qsTr("Fitplus Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent:
+// 												ColumnLayout {
+//                             spacing: 0
+//                         IndicatorOnlySwitch {
+//                             id: fitplusBikeDelegate
+//                             text: qsTr("Fit Plus Bike")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.fitplus_bike
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: { settings.fitplus_bike = checked; window.settings_restart_to_apply = true; }
+//                         }
+//                         IndicatorOnlySwitch {
+//                             id: virtufitEtappeBikeDelegate
+//                             text: qsTr("Virtufit Etappe 2.0 Bike")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.virtufit_etappe
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: { settings.virtufit_etappe = checked; window.settings_restart_to_apply = true; }
+//                         }
+//                         IndicatorOnlySwitch {
+//                             id: sportstechSx600BikeDelegate
+//                             text: qsTr("Sportstech SX600 bike")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.sportstech_sx600
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: { settings.sportstech_sx600 = checked; window.settings_restart_to_apply = true; }
+//                         }
+//                         IndicatorOnlySwitch {
+//                             id: sportstechEsx500BikeDelegate
+//                             text: qsTr("Sportstech ESX500 bike")
+//                             spacing: 0
+//                             bottomPadding: 0
+//                             topPadding: 0
+//                             rightPadding: 0
+//                             leftPadding: 0
+//                             clip: false
+//                             checked: settings.sportstech_esx500
+//                             Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                             Layout.fillWidth: true
+//                             onClicked: { settings.sportstech_esx500 = checked; }
+//                         }
+// 										   }
+//                     }
+//                     AccordionElement {
+//                         id: lifespanBikeAccordion
+//                         title: qsTr("LifeSpan Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 id: lifespanBikeDelegate
+//                                 text: "LifeSpan C7000i Bike"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.lifespan_bike
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.lifespan_bike = checked; window.settings_restart_to_apply = true; }
+//                             }
+//                         }
+//                     }
+//                     AccordionElement {
+//                         id: flywheelBikeAccordion
+//                         title: qsTr("Flywheel Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelflywheelBikeFilter
+//                                     text: qsTr("Samples Filter:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: flywheelBikeFilterTextField
+//                                     decimals: 0
+//                                     savedText: settings.flywheel_filter
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: settings.flywheel_filter = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okflywheelBikeFilterButton
+//                                     text: qsTr("OK")
+//                                     enabled: flywheelBikeFilterTextField.valid && flywheelBikeFilterTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.flywheel_filter = flywheelBikeFilterTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 id: lifeFitnessIC8Delegate
+//                                 text: "Life Fitness IC8"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.flywheel_life_fitness_ic8
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.flywheel_life_fitness_ic8 = checked; window.settings_restart_to_apply = true; }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 id: lifeFitnessIC5Delegate
+//                                 text: "Life Fitness IC5"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.life_fitness_ic5
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.life_fitness_ic5 = checked; window.settings_restart_to_apply = true; }
+//                             }
+//                         }
+//                     }
+//                     AccordionElement {
+//                         id: domyosBikeAccordion
+//                         title: qsTr("Domyos Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelDomyosBikeCadenceFilter
+//                                     text: qsTr("Cadence Filter:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: domyosBikeCadenceFilterTextField
+//                                     savedText: settings.domyos_bike_cadence_filter
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: settings.domyos_bike_cadence_filter = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okDomyosBikeCadenceFilter
+//                                     text: qsTr("OK")
+//                                     enabled: domyosBikeCadenceFilterTextField.valid && domyosBikeCadenceFilterTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.domyos_bike_cadence_filter = domyosBikeCadenceFilterTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Ignore FTMS")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.domyosbike_notfmts
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.domyosbike_notfmts = checked
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 //: Domyos bike switch: QZ sends its own calories and distance values to the bike console display.
+//                                 text: qsTr("Fix Calories/Km to Console")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.domyos_bike_display_calories
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.domyos_bike_display_calories = checked
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Bike 500 wattage profile")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.domyos_bike_500_profile_v1
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.domyos_bike_500_profile_v1 = checked; settings.domyos_bike_500_profile_v2 = false; }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Bike 500 wattage profile v2")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.domyos_bike_500_profile_v2
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.domyos_bike_500_profile_v2 = checked; settings.domyos_bike_500_profile_v1 = false; }
+//                             }
+//                         }
+//                     }                
+//                     AccordionElement {
+//                         title: qsTr("Tacx Neo Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Peloton Configuration")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.tacx_neo2_peloton
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.tacx_neo2_peloton = checked
+//                             }
+
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Disable Negative Inclination due to gear")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.tacxneo2_disable_negative_inclination
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.tacxneo2_disable_negative_inclination = checked
+//                             }
+//                             Label {
+//                                 text: qsTr("Enabling this QZ will ignore changing gears if the value is too low for this trainer. Default: disabled.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
+//                     AccordionElement {
+//                         id: proformBikeAccordion
+//                         title: qsTr("Proform/Norditrack Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelproformBikeWheelRatio
+//                                     text: qsTr("Wheel Ratio:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: proformBikeWheelRatioTextField
+//                                     savedText: settings.proform_wheel_ratio
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.proform_wheel_ratio = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okproformBikeWheelRatioButton
+//                                     text: qsTr("OK")
+//                                     enabled: proformBikeWheelRatioTextField.valid && proformBikeWheelRatioTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.proform_wheel_ratio = proformBikeWheelRatioTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Specific Model:")
+//                                 Layout.fillWidth: true
+//                                 wrapMode: window.labelWrap
+//                             }
+
+//                             UiComboBox {
+//                                 Layout.fillWidth: true
+//                                 id: bikeModelComboBox
+//                                 property bool initialized: false
+
+//                                 model: [
+//                                     "Other",
+//                                     "Tour de France CLC",
+//                                     "Proform Studio Bike",
+//                                     "Proform Studio Bike NTEX71021",
+//                                     "Freemotion Coachbike B22.7",
+//                                     "Proform TDF 1.0",
+//                                     "TDF 1.0 PFEVEX71316.1",
+//                                     "Proform TDF 10",
+//                                     "NordicTrack GX 2.7",
+//                                     "NordicTrack GX 4.5",
+//                                     "Cycle Trainer 300 CI",
+//                                     "Cycle Trainer 400",
+//                                     "Proform 225 CSX",
+//                                     "Proform 325 CSX / Healthrider H30X",
+//                                     "Proform SB",
+//                                     "Nordictrack GX 4.4 Pro",
+//                                     "TDF 1.0 PFEVEX71316.0",
+//                                     "Proform XBike",
+//                                     "Proform 225 CSX PFEX32925 INT.0",
+//                                     "Proform CSX210",
+//                                     "Nordictrack GX 4.5 Pro",
+//                                     "Proform 325 CSX PFEX439210 INT.0",
+//                                     "NordicTrack VR21",
+//                                     "NordicTrack GX LE",
+//                                     "NordicTrack VX450"
+//                                 ]
+
+//                                 // Initialize when the accordion content becomes visible
+//                                 Connections {
+//                                     target: parent.parent  // Connect to the AccordionElement
+//                                     function onContentBecameVisible() {
+//                                         if (!bikeModelComboBox.initialized) {
+//                                             bikeModelComboBox.initializeModel();
+//                                         }
+//                                     }
+//                                 }
+
+//                                 function initializeModel() {
+//                                     if (initialized) return;
+
+//                                     console.log("Initializing bike model ComboBox");
+
+//                                     var selectedModel = settings.proform_tour_de_france_clc ? 1 :
+//                                                     settings.proform_studio ? 2 :
+//                                                     settings.proform_studio_NTEX71021 ? 3 :
+//                                                     settings.freemotion_coachbike_b22_7 ? 4 :
+//                                                     settings.proform_tdf_10 ? 5 :
+//                                                     settings.proform_bike_PFEVEX71316_1 ? 6 :
+//                                                     settings.proform_tdf_10_0 ? 7 :
+//                                                     settings.nordictrack_gx_2_7 ? 8 :
+//                                                     settings.nordictrack_GX4_5_bike ? 9 :
+//                                                     settings.proform_cycle_trainer_300_ci ? 10 :
+//                                                     settings.proform_cycle_trainer_400 ? 11 :
+//                                                     settings.proform_bike_225_csx ? 12 :
+//                                                     settings.proform_bike_325_csx ? 13 :
+//                                                     settings.proform_bike_sb ? 14 :
+//                                                     settings.nordictrack_gx_44_pro ? 15 :
+//                                                     settings.proform_bike_PFEVEX71316_0 ? 16 :
+//                                                     settings.proform_xbike ? 17 :
+//                                                     settings.proform_225_csx_PFEX32925_INT_0 ? 18 :
+//                                                     settings.proform_csx210 ? 19 : 
+//                                                     settings.nordictrack_gx_4_5_pro ? 20 :
+//                                                     settings.proform_bike_325_csx_PFEX439210INT_0 ? 21 : 
+//                                                     settings.nordictrack_vr21 ? 22 :
+//                                                     settings.nordictrack_gx_le ? 23 :
+//                                                     settings.nordictrack_vx450 ? 24 : 0;
+
+//                                     console.log("bikeModelComboBox selected model: " + selectedModel);
+//                                     if (selectedModel >= 0) {
+//                                         currentIndex = selectedModel;
+//                                     }
+//                                     initialized = true;
+//                                 }
+
+//                                 onActivated: {
+//                                     if (!initialized) return;
+
+//                                     console.log("bikeModelComboBox onActivated " + currentIndex);
+
+//                                     // Reset all settings first
+//                                     settings.proform_tour_de_france_clc = false;
+//                                     settings.proform_studio = false;
+//                                     settings.proform_studio_NTEX71021 = false;
+//                                     settings.freemotion_coachbike_b22_7 = false;
+//                                     settings.proform_tdf_10 = false;
+//                                     settings.proform_bike_PFEVEX71316_1 = false;
+//                                     settings.proform_tdf_10_0 = false;
+//                                     settings.nordictrack_gx_2_7 = false;
+//                                     settings.nordictrack_GX4_5_bike = false;
+//                                     settings.proform_cycle_trainer_300_ci = false;
+//                                     settings.proform_cycle_trainer_400 = false;
+//                                     settings.proform_bike_225_csx = false;
+//                                     settings.proform_bike_325_csx = false;
+//                                     settings.proform_bike_sb = false;
+//                                     settings.nordictrack_gx_44_pro = false;
+//                                     settings.proform_bike_PFEVEX71316_0 = false;
+//                                     settings.proform_xbike = false;
+//                                     settings.proform_225_csx_PFEX32925_INT_0 = false;
+//                                     settings.proform_csx210 = false;
+//                                     settings.nordictrack_vr21 = false;
+//                                     settings.proform_bike_325_csx_PFEX439210INT_0 = false;
+//                                     settings.nordictrack_gx_4_5_pro = false;
+//                                     settings.nordictrack_gx_le = false;
+//                                     settings.nordictrack_vx450 = false;
+
+//                                     // Set corresponding setting for selected model
+//                                     switch (currentIndex) {
+//                                         case 1: settings.proform_tour_de_france_clc = true; break;
+//                                         case 2: settings.proform_studio = true; break;
+//                                         case 3: settings.proform_studio_NTEX71021 = true; break;
+//                                         case 4: settings.freemotion_coachbike_b22_7 = true; break;
+//                                         case 5: settings.proform_tdf_10 = true; break;
+//                                         case 6: settings.proform_bike_PFEVEX71316_1 = true; break;
+//                                         case 7: settings.proform_tdf_10_0 = true; break;
+//                                         case 8: settings.nordictrack_gx_2_7 = true; break;
+//                                         case 9: settings.nordictrack_GX4_5_bike = true; break;
+//                                         case 10: settings.proform_cycle_trainer_300_ci = true; break;
+//                                         case 11: settings.proform_cycle_trainer_400 = true; break;
+//                                         case 12: settings.proform_bike_225_csx = true; break;
+//                                         case 13: settings.proform_bike_325_csx = true; break;
+//                                         case 14: settings.proform_bike_sb = true; break;
+//                                         case 15: settings.nordictrack_gx_44_pro = true; break;
+//                                         case 16: settings.proform_bike_PFEVEX71316_0 = true; break;
+//                                         case 17: settings.proform_xbike = true; break;
+//                                         case 18: settings.proform_225_csx_PFEX32925_INT_0 = true; break;
+//                                         case 19: settings.proform_csx210 = true; break;
+//                                         case 20: settings.nordictrack_gx_4_5_pro = true; break;
+//                                         case 21: settings.proform_bike_325_csx_PFEX439210INT_0 = true; break;
+//                                         case 22: settings.nordictrack_vr21 = true; break;
+//                                         case 23: settings.nordictrack_gx_le = true; break;
+//                                         case 24: settings.nordictrack_vx450 = true; break;
+//                                     }
+
+//                                     window.settings_restart_to_apply = true;
+//                                 }
+//                             }
+
+//                             IndicatorOnlySwitch {
+//                                 id: proformTdfJonseedWattdelegate
+//                                 text: qsTr("TDF CBC Jonseed watt table")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.proform_tdf_jonseed_watt
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.proform_tdf_jonseed_watt = checked
+//                             }
+
+//                             IndicatorOnlySwitch {
+//                                 id: proformUseConsoleGearsDelegate
+//                                 text: qsTr("Use Console Gears")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.proform_use_console_gears
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: {
+//                                     settings.proform_use_console_gears = checked
+//                                     window.settings_restart_to_apply = true
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("TDF1 IP:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsFormatField {
+//                                     id: proformTDF1IPTextField
+//                                     format: "host"
+//                                     savedText: settings.proformtdf1ip
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: { settings.proformtdf1ip = text; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: proformTDF1IPTextField.valid && proformTDF1IPTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.proformtdf1ip = proformTDF1IPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     id: labelproformTDF4IP
+//                                     text: qsTr("TDF4 IP:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsFormatField {
+//                                     id: proformTDF4IPTextField
+//                                     format: "host"
+//                                     savedText: settings.proformtdf4ip
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: { settings.proformtdf4ip = text; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okproformTDF4IPButton
+//                                     text: qsTr("OK")
+//                                     enabled: proformTDF4IPTextField.valid && proformTDF4IPTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.proformtdf4ip = proformTDF4IPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     id: labelproformTDFCompanionIP
+//                                     text: qsTr("TDF Companion IP:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsFormatField {
+//                                     id: proformTDFCompanionIPTextField
+//                                     format: "host"
+//                                     savedText: settings.tdf_10_ip
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: { settings.tdf_10_ip = text; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okproformTDFCompanionIPButton
+//                                     text: qsTr("OK")
+//                                     enabled: proformTDFCompanionIPTextField.valid && proformTDFCompanionIPTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.tdf_10_ip = proformTDFCompanionIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 id: proformBikeAdbRemotedelegate
+//                                 text: qsTr("ADB Remote")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.nordictrack_ifit_adb_remote
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.nordictrack_ifit_adb_remote = checked; window.settings_restart_to_apply = true; }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Use Resistance instead of Inc.")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.nordictrackadbbike_resistance
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.nordictrackadbbike_resistance = checked; }
+//                             }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: computrainerBikeAccordion
+//                         title: qsTr("Computrainer Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         UiSettingsRow {
+//                             spacing: 10
+//                             Label {
+//                                 Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                 id: labelcomputrainerSerialPort
+//                                 text: qsTr("Serial Port:")
+//                                 wrapMode: window.labelWrap
+//                                 Layout.fillWidth: true
+//                             }
+//                             SettingsTextField {
+//                                 id: computrainerSerialPortTextField
+//                                 savedText: settings.computrainer_serialport
+//                                 horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                 Layout.fillHeight: false
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                 onAccepted: { settings.computrainer_serialport = text; window.settings_restart_to_apply = true; }
+//                                 onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                             }
+//                             UiButton {
+//                                 id: okcomputrainerSerialPortButton
+//                                 text: qsTr("OK")
+//                                 enabled: computrainerSerialPortTextField.dirty
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 onClicked: { settings.computrainer_serialport = computrainerSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                             }
+//                         }
+//                     }
+
+
+//                     AccordionElement {
+//                         id: volavaUsbBikeAccordion
+//                         title: qsTr("Volava USB Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     id: labelvolavaUsbSerialPort
+//                                     text: qsTr("Serial Port:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsTextField {
+//                                     id: volavaUsbSerialPortTextField
+//                                     Accessible.name: labelvolavaUsbSerialPort.text + " " + text
+//                                     savedText: settings.volava_usb_serialport
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: { settings.volava_usb_serialport = text; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okvolavaUsbSerialPortButton
+//                                     text: qsTr("OK")
+//                                     enabled: volavaUsbSerialPortTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.volava_usb_serialport = volavaUsbSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("ADC at minimum resistance:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: volavaAdcLow
+//                                     Accessible.name: qsTr("ADC at minimum resistance:") + " " + text
+//                                     decimals: 0
+//                                     minimum: settings.volava_usb_adc_high_resistance + 1
+//                                     maximum: 9999
+//                                     savedText: settings.volava_usb_adc_low_resistance
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onAccepted: if (valid) { settings.volava_usb_adc_low_resistance = value; window.settings_restart_to_apply = true; }
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: volavaAdcLow.valid && volavaAdcLow.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.volava_usb_adc_low_resistance = volavaAdcLow.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("ADC at maximum resistance:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: volavaAdcHigh
+//                                     Accessible.name: qsTr("ADC at maximum resistance:") + " " + text
+//                                     decimals: 0
+//                                     minimum: 0
+//                                     maximum: settings.volava_usb_adc_low_resistance - 1
+//                                     savedText: settings.volava_usb_adc_high_resistance
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onAccepted: if (valid) { settings.volava_usb_adc_high_resistance = value; window.settings_restart_to_apply = true; }
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: volavaAdcHigh.valid && volavaAdcHigh.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.volava_usb_adc_high_resistance = volavaAdcHigh.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                         }
+//                     }
+
+
+//                     AccordionElement {
+//                         id: kettlerUsbBikeAccordion
+//                         title: qsTr("Kettler USB Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+// 												accordionContent: ColumnLayout {
+//                             spacing: 0
+//                         UiSettingsRow {
+//                             spacing: 10
+//                             Label {
+//                                 Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                 id: labelKettlerUsbSerialPort
+//                                 text: qsTr("Serial Port:")
+//                                 wrapMode: window.labelWrap
+//                                 Layout.fillWidth: true
+//                             }
+//                             SettingsTextField {
+//                                 id: kettlerUsbSerialPortTextField
+//                                 savedText: settings.kettler_usb_serialport
+//                                 horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                 Layout.fillHeight: false
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 onAccepted: { settings.kettler_usb_serialport = text; window.settings_restart_to_apply = true; }
+//                                 onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                             }
+//                             UiButton {
+//                                 id: okKettlerUsbSerialPortButton
+//                                 text: qsTr("OK")
+//                                 enabled: kettlerUsbSerialPortTextField.dirty
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 onClicked: { settings.kettler_usb_serialport = kettlerUsbSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                             }
+//                         }
+//                         UiSettingsRow {
+//                             spacing: 10
+//                             Label {
+//                                 Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                 id: labelKettlerUsbBaudrate
+//                                 text: qsTr("Baudrate:")
+//                                 wrapMode: window.labelWrap
+//                                 Layout.fillWidth: true
+//                             }
+//                             UiComboBox {
+//                                 id: kettlerUsbBaudrateComboBox
+//                                 model: [ "9600", "57600" ]
+//                                 savedText: settings.kettler_usb_baudrate.toString()
+//                                 Layout.fillHeight: false
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 onActivated: {
+//                                     console.log("kettler baudrate combobox activated" + kettlerUsbBaudrateComboBox.currentIndex)
+//                                     displayText = kettlerUsbBaudrateComboBox.currentValue
+//                                 }
+//                             }
+//                             UiButton {
+//                                 applyOnSelect: false
+//                                 id: okKettlerUsbBaudrateButton
+//                                 text: qsTr("OK")
+//                                 enabled: kettlerUsbBaudrateComboBox.dirty
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 onClicked: {
+//                                     settings.kettler_usb_baudrate = parseInt(kettlerUsbBaudrateComboBox.displayText);
+//                                     window.settings_restart_to_apply = true;
+//                                     toast.show(qsTr("Setting saved!"));
+//                                 }
+//                             }
+//                         }
+//                     }
+// 										}
+
+
+//                     AccordionElement {
+//                         id: daumBikeAccordion
+//                         title: qsTr("Daum Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     id: labelDaumSerialPort
+//                                     text: qsTr("Serial Port:")
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsTextField {
+//                                     id: daumSerialPortTextField
+//                                     savedText: settings.daum_serialport
+//                                     Accessible.name: labelDaumSerialPort.text + " " + text
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onAccepted: { settings.daum_serialport = text; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okDaumSerialPortButton
+//                                     text: qsTr("OK")
+//                                     enabled: daumSerialPortTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.daum_serialport = daumSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Serial port used by classic Daum ergometers such as the 8008 TRS 3. On Android with a USB-to-serial adapter use 'usb'. COM1, COM2, etc. are accepted on Android as aliases for the USB-adapter scan, but they are not Android port names. On Windows use COM1 or COM3; on Linux/macOS use the serial device path, for example /dev/ttyUSB0.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelDaumResistanceDelay
+//                                     text: qsTr("Resistance Polling Delay:")
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: daumResistanceDelayTextField
+//                                     savedText: settings.inclination_delay_seconds
+//                                     Accessible.name: labelDaumResistanceDelay.text + " " + text
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onAccepted: if (valid) settings.inclination_delay_seconds = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: daumResistanceDelayTextField.valid && daumResistanceDelayTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.inclination_delay_seconds = daumResistanceDelayTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Uses the Inclination Delay setting to limit how often QZ sends Daum resistance and power updates. Default: 0 seconds.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
+
+
+//                     AccordionElement {
+//                         id: freebeatBikeAccordion
+//                         title: qsTr("Freebeat Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     id: labelFreebeatSerialPort
+//                                     text: qsTr("Serial Port:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsTextField {
+//                                     id: freebeatSerialPortTextField
+//                                     savedText: settings.freebeat_serialport
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onAccepted: { settings.freebeat_serialport = text; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okFreebeatSerialPortButton
+//                                     text: qsTr("OK")
+//                                     enabled: freebeatSerialPortTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.freebeat_serialport = freebeatSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                         }
+//                     }
+
+
+//                     AccordionElement {
+//                         id: m3iBikeAccordion
+//                         title: qsTr("M3i Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         //width: 640
+//                         //anchors.top: acc1.bottom
+//                         //anchors.topMargin: 10
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 id: m3iBikeQtSearchDelegate
+//                                 text: qsTr("Use QT search on Android / iOS")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.m3i_bike_qt_search
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.m3i_bike_qt_search = checked; window.settings_restart_to_apply = true; }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelm3iBikeId
+//                                     text: qsTr("Bike ID:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: m3iBikeIdTextField
+//                                     decimals: 0
+//                                     savedText: settings.m3i_bike_id
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: { settings.m3i_bike_id = value; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okm3iBikeIdButton
+//                                     text: qsTr("OK")
+//                                     enabled: m3iBikeIdTextField.valid && m3iBikeIdTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.m3i_bike_id = m3iBikeIdTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelm3iBikeSpeedBuffsize
+//                                     text: qsTr("Speed Buffer Size:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: m3iBikeSpeedBuffsizeTextField
+//                                     decimals: 0
+//                                     savedText: settings.m3i_bike_speed_buffsize
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: settings.m3i_bike_speed_buffsize = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okm3iBikeSpeedBuffsizeButton
+//                                     text: qsTr("OK")
+//                                     enabled: m3iBikeSpeedBuffsizeTextField.valid && m3iBikeSpeedBuffsizeTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.m3i_bike_speed_buffsize = m3iBikeSpeedBuffsizeTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+
+//                             IndicatorOnlySwitch {
+//                                 id: m3iBikeKcalDelegate
+//                                 text: qsTr("Use KCal from the Bike")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.m3i_bike_kcal
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.m3i_bike_kcal = checked
+//                             }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: soleBikeAccordion
+//                         title: qsTr("Sole Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Miles unit from the device")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.sole_treadmill_miles
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.sole_treadmill_miles = checked
+//                             }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: technogymBikeAccordion
+//                         title: qsTr("Technogym Bike Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 id: technogymBikeDelegate
+//                                 text: qsTr("Technogym Bike (BIKE 1, BIKE 2, etc)")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.technogym_bike
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.technogym_bike = checked; window.settings_restart_to_apply = true; }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 id: technogymGroupCycleDelegate
+//                                 text: qsTr("Group Cycle")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.technogym_group_cycle
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { 
+//                                     settings.technogym_group_cycle = checked; 
+//                                     if (checked) {
+//                                         settings.android_antbike = true;
+//                                     }
+//                                     window.settings_restart_to_apply = true; 
+//                                 }
+//                             }
+
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     text: qsTr("ANT+ Bike Device Number (0=Auto):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: antBikeDeviceNumberTextField
+//                                     minimum: 0
+//                                     maximum: 65535
+//                                     decimals: 0
+//                                     savedText: settings.ant_bike_device_number
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: if (valid) { settings.ant_bike_device_number = value; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okAntBikeDeviceNumberButton
+//                                     text: qsTr("OK")
+//                                     enabled: antBikeDeviceNumberTextField.valid && antBikeDeviceNumberTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.ant_bike_device_number = antBikeDeviceNumberTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                         }
+//                     }
+
+//                     AccordionElement {
+//                         id: toputureBikeAccordion
+//                         title: qsTr("Toputure Bikes")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 id: toputureTeb1Delegate
+//                                 text: "Toputure TEB1"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.toputure_teb1
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: settings.toputure_teb1 = checked
+//                             }
+
+//                             Label {
+//                                 text: qsTr("Enable the special SPORT01 instant power formula only for the Toputure TEB1 bike. Leave disabled to use the standard FTMS instant power reported by the device.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
+//                 }                
+//             }
 
             AccordionElement {
                 id: uiAntOptionsAccordion
@@ -8988,33 +8992,34 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("Ant+ Bike")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.android_antbike
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.android_antbike = checked; window.settings_restart_to_apply = true; }
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Ant+ Bike")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.android_antbike
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.android_antbike = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    Label {
-                        text: qsTr("Use this to connect to your bike using ANT+ instead of Bluetooth. Default: Disabled")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Use this to connect to your bike using ANT+ instead of Bluetooth. Default: Disabled")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
                 }
             }
 /*
@@ -10569,47 +10574,48 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    UiSettingsRow {
-                        spacing: 10
-                        Label {
-                            Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                            text: qsTr("Rower Level:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        UiComboBox {
-                            id: pelotonRowerLevelTextField
-                            model: [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" ]
-                            savedText: settings.peloton_rower_level
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + pelotonRowerLevelTextField.currentIndex)
-                                displayText = pelotonRowerLevelTextField.currentValue
-                             }
+                    // Rowing and cycling options, commented out in this fork
+//                     UiSettingsRow {
+//                         spacing: 10
+//                         Label {
+//                             Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                             text: qsTr("Rower Level:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         UiComboBox {
+//                             id: pelotonRowerLevelTextField
+//                             model: [ "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" ]
+//                             savedText: settings.peloton_rower_level
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onActivated: {
+//                                 console.log("combomodel activated" + pelotonRowerLevelTextField.currentIndex)
+//                                 displayText = pelotonRowerLevelTextField.currentValue
+//                              }
 
-                        }
-                        UiButton {
-                            text: qsTr("OK")
-                            enabled: pelotonRowerLevelTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.peloton_rower_level = parseInt(pelotonRowerLevelTextField.displayText); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
+//                         }
+//                         UiButton {
+//                             text: qsTr("OK")
+//                             enabled: pelotonRowerLevelTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.peloton_rower_level = parseInt(pelotonRowerLevelTextField.displayText); toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
 
-                    Label {
-                        text: qsTr("Difficulty level for Peloton rower classes. 1 is easy 10 is hard.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Difficulty level for Peloton rower classes. 1 is easy 10 is hard.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
                     UiSettingsRow {
                         spacing: 10
@@ -11047,33 +11053,34 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("Spinups Autoresistance")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.peloton_spinups_autoresistance
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.peloton_spinups_autoresistance = checked
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Spinups Autoresistance")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.peloton_spinups_autoresistance
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: settings.peloton_spinups_autoresistance = checked
+//                     }
 
-                    Label {
-                        text: qsTr("By default, QZ treats Spin-UPS in Power Zone rides as an increasing ramp to warm you up. You can disable this, to leave the resistance up to you.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("By default, QZ treats Spin-UPS in Power Zone rides as an increasing ramp to warm you up. You can disable this, to leave the resistance up to you.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
                     IndicatorOnlySwitch {
                         id: pelotonWorkoutOCRDelegate
@@ -11266,113 +11273,114 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }              
 
-                    UiMessageDialog {
-                        id: zwiftPlaySettingsDialog
-                        text: qsTr("Zwift Play & Click Settings")
-                        informativeText: qsTr("Would you like to disable Zwift Play and Zwift Click settings? Having them enabled together with 'Get gears from Zwift' may cause conflicts.")
-                        buttons: (MessageDialog.Yes | MessageDialog.No)
-                        onYesClicked: {
-                            settings.zwift_play = false;
-                            settings.zwift_click = false;
-                            settings.zwift_play_emulator = true;
-                            window.settings_restart_to_apply = true;
-                        }
-                        visible: false
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     UiMessageDialog {
+//                         id: zwiftPlaySettingsDialog
+//                         text: qsTr("Zwift Play & Click Settings")
+//                         informativeText: qsTr("Would you like to disable Zwift Play and Zwift Click settings? Having them enabled together with 'Get gears from Zwift' may cause conflicts.")
+//                         buttons: (MessageDialog.Yes | MessageDialog.No)
+//                         onYesClicked: {
+//                             settings.zwift_play = false;
+//                             settings.zwift_click = false;
+//                             settings.zwift_play_emulator = true;
+//                             window.settings_restart_to_apply = true;
+//                         }
+//                         visible: false
+//                     }
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("Get Gears from Zwift")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_play_emulator
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: {
-                             if (checked && !settings.zwift_play_emulator) {  // Only show dialog when enabling
-                                 if (settings.zwift_play || settings.zwift_click) {
-                                     zwiftPlaySettingsDialog.visible = true;
-                                 }
-                                 settings.watt_bike_emulator = false;
-                             }
-                             window.settings_restart_to_apply = true;
-                             settings.zwift_play_emulator = checked;
-                         }
-                    }
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Get Gears from Zwift")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.zwift_play_emulator
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: {
+//                              if (checked && !settings.zwift_play_emulator) {  // Only show dialog when enabling
+//                                  if (settings.zwift_play || settings.zwift_click) {
+//                                      zwiftPlaySettingsDialog.visible = true;
+//                                  }
+//                                  settings.watt_bike_emulator = false;
+//                              }
+//                              window.settings_restart_to_apply = true;
+//                              settings.zwift_play_emulator = checked;
+//                          }
+//                     }
 
-                    Label {
-                        text: qsTr("This setting bring virtual gearing from zwift to all the bikes directly from the Zwift interface. You have to configure Zwift: Wahoo virtual device from QZ as for power and cadence, and your QZ device as resistance. MUST be disabled for Mywhoosh app. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-/*
-                    IndicatorOnlySwitch {
-                        text: qsTr("Show Gears to Zwift Only")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.watt_bike_emulator
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.watt_bike_emulator = checked; if(checked) { settings.zwift_play_emulator = false; } window.settings_restart_to_apply = true; }
-                    }
+//                     Label {
+//                         text: qsTr("This setting bring virtual gearing from zwift to all the bikes directly from the Zwift interface. You have to configure Zwift: Wahoo virtual device from QZ as for power and cadence, and your QZ device as resistance. MUST be disabled for Mywhoosh app. Default: disabled.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+// /*
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Show Gears to Zwift Only")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.watt_bike_emulator
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.watt_bike_emulator = checked; if(checked) { settings.zwift_play_emulator = false; } window.settings_restart_to_apply = true; }
+//                     }
 
-                    Label {
-                        text: qsTr("This setting shows the actual gear from QZ to Zwift. Negative values are not displayed on Zwift and it could have also limitation to higher gain value. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-*/
+//                     Label {
+//                         text: qsTr("This setting shows the actual gear from QZ to Zwift. Negative values are not displayed on Zwift and it could have also limitation to higher gain value. Default: disabled.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+// */
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("Align Gear Value on Both Zwift and QZ")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.zwift_gear_ui_aligned
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.zwift_gear_ui_aligned = checked; }
-                    }
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Align Gear Value on Both Zwift and QZ")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.zwift_gear_ui_aligned
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.zwift_gear_ui_aligned = checked; }
+//                     }
 
-                    Label {
-                        text: qsTr("By default QZ is showing the actual gears from the bike. Enabling this, QZ will show the same gears that you see on Zwift. This doesn't affect the real gear value one the bike. Default: disabled.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("By default QZ is showing the actual gears from the bike. Enabling this, QZ will show the same gears that you see on Zwift. This doesn't affect the real gear value one the bike. Default: disabled.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
                     RowLayout {
                         spacing: 10
@@ -11551,24 +11559,25 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         Layout.fillWidth: true
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
-                    Label {
-                        text: qsTr("Virtual Gearing Profile")
-                        Layout.fillWidth: true
-                    }
-                    ComboBox {
-                        Accessible.name: qsTr("Virtual Gearing Profile") + ": " + displayText
-                        Layout.fillWidth: true
-                        model: [qsTr("Mixed Terrain (1×24)"), qsTr("Flat"),
-                                qsTr("All-Arounder"), qsTr("Climbing")]
-                        currentIndex: settings.rouvy_virtual_gearing_profile
-                        onActivated: settings.rouvy_virtual_gearing_profile = currentIndex
-                    }
-                    Label {
-                        text: qsTr("Select the same sequential gearing profile as in Rouvy.")
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        color: Material.color(Material.Lime)
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     Label {
+//                         text: qsTr("Virtual Gearing Profile")
+//                         Layout.fillWidth: true
+//                     }
+//                     ComboBox {
+//                         Accessible.name: qsTr("Virtual Gearing Profile") + ": " + displayText
+//                         Layout.fillWidth: true
+//                         model: [qsTr("Mixed Terrain (1×24)"), qsTr("Flat"),
+//                                 qsTr("All-Arounder"), qsTr("Climbing")]
+//                         currentIndex: settings.rouvy_virtual_gearing_profile
+//                         onActivated: settings.rouvy_virtual_gearing_profile = currentIndex
+//                     }
+//                     Label {
+//                         text: qsTr("Select the same sequential gearing profile as in Rouvy.")
+//                         wrapMode: Text.WordWrap
+//                         Layout.fillWidth: true
+//                         color: Material.color(Material.Lime)
+//                     }
 
                 }
             }
@@ -11639,33 +11648,34 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("Ant+ Bike Over Garmin Watch")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.antbike
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.antbike = checked; window.settings_restart_to_apply = true; }
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Ant+ Bike Over Garmin Watch")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.antbike
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.antbike = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    Label {
-                        text: qsTr("Use your garmin watch to get the ANT+ metrics from a bike")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Use your garmin watch to get the ANT+ metrics from a bike")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
                     Label {
                         id: garminConnectLabel
@@ -13666,46 +13676,47 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    RowLayout {
-                        spacing: 10
-                        Label {
-                            id: labelPidHeartZoneErgModeWattStep
-                            text: qsTr("ERG Mode Watt Step:")
-                            wrapMode: window.labelWrap
-                            Layout.fillWidth: true
-                        }
-                        SettingsNumberField {
-                            id: pidHeartZoneErgModeWattStepTextField
-                            decimals: 0
-                            savedText: settings.pid_heart_zone_erg_mode_watt_step.toString()
-                            horizontalAlignment: Text.AlignRight
-                            Layout.fillHeight: false
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            inputMethodHints: Qt.ImhDigitsOnly
-                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                        }
-                        UiButton {
-                            id: okPidHeartZoneErgModeWattStep
-                            text: qsTr("OK")
-                            enabled: pidHeartZoneErgModeWattStepTextField.valid && pidHeartZoneErgModeWattStepTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.pid_heart_zone_erg_mode_watt_step = parseInt(pidHeartZoneErgModeWattStepTextField.value); toast.show(qsTr("Setting saved!")); }
-                        }
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     RowLayout {
+//                         spacing: 10
+//                         Label {
+//                             id: labelPidHeartZoneErgModeWattStep
+//                             text: qsTr("ERG Mode Watt Step:")
+//                             wrapMode: window.labelWrap
+//                             Layout.fillWidth: true
+//                         }
+//                         SettingsNumberField {
+//                             id: pidHeartZoneErgModeWattStepTextField
+//                             decimals: 0
+//                             savedText: settings.pid_heart_zone_erg_mode_watt_step.toString()
+//                             horizontalAlignment: Text.AlignRight
+//                             Layout.fillHeight: false
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             inputMethodHints: Qt.ImhDigitsOnly
+//                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                         }
+//                         UiButton {
+//                             id: okPidHeartZoneErgModeWattStep
+//                             text: qsTr("OK")
+//                             enabled: pidHeartZoneErgModeWattStepTextField.valid && pidHeartZoneErgModeWattStepTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.pid_heart_zone_erg_mode_watt_step = parseInt(pidHeartZoneErgModeWattStepTextField.value); toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }
 
-                    Label {
-                        text: qsTr("Set the wattage step increment for ERG mode heart rate zone training. Default: 5 watts.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Set the wattage step increment for ERG mode heart rate zone training. Default: 5 watts.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
                     IndicatorOnlySwitch {
                         id: trainprogramRandomDelegate
@@ -16205,105 +16216,106 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         onClicked: { settings.toorx_65s_evo = checked; }
                     }
 
-                    IndicatorOnlySwitch {
-                        id: bhSpadaDelegate
-                        text: qsTr("BH SPADA Compatibility")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.bh_spada_2
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.bh_spada_2 = checked; window.settings_restart_to_apply = true; }
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         id: bhSpadaDelegate
+//                         text: qsTr("BH SPADA Compatibility")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.bh_spada_2
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.bh_spada_2 = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("BH SPADA wattage")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.bh_spada_2_watt
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.bh_spada_2_watt = checked; }
-                    }                    
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("BH SPADA wattage")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.bh_spada_2_watt
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.bh_spada_2_watt = checked; }
+//                     }                    
 
-                    IndicatorOnlySwitch {
-                        text: "Toorx SRX 500"
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.toorx_bike_srx_500
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.toorx_bike_srx_500 = checked; window.settings_restart_to_apply = true; }
-                    }
+//                     IndicatorOnlySwitch {
+//                         text: "Toorx SRX 500"
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.toorx_bike_srx_500
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.toorx_bike_srx_500 = checked; window.settings_restart_to_apply = true; }
+//                     }
 
 
-                    IndicatorOnlySwitch {
-                        text: "Toorx SRX 3500"
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.toorx_srx_3500
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.toorx_srx_3500 = checked; window.settings_restart_to_apply = true; }
-                    } 
+//                     IndicatorOnlySwitch {
+//                         text: "Toorx SRX 3500"
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.toorx_srx_3500
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.toorx_srx_3500 = checked; window.settings_restart_to_apply = true; }
+//                     } 
 
-                    IndicatorOnlySwitch {
-                        text: "Enerfit SPX 9500 / Toorx SRX 500"
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.enerfit_SPX_9500
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.enerfit_SPX_9500 = checked; window.settings_restart_to_apply = true; }
-                    } 
+//                     IndicatorOnlySwitch {
+//                         text: "Enerfit SPX 9500 / Toorx SRX 500"
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.enerfit_SPX_9500
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.enerfit_SPX_9500 = checked; window.settings_restart_to_apply = true; }
+//                     } 
 
-                    IndicatorOnlySwitch {
-                        text: "HOP-Sport HS-090h"
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.hop_sport_hs_090h_bike
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.hop_sport_hs_090h_bike = checked; window.settings_restart_to_apply = true; }
-                    }
+//                     IndicatorOnlySwitch {
+//                         text: "HOP-Sport HS-090h"
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.hop_sport_hs_090h_bike
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.hop_sport_hs_090h_bike = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    IndicatorOnlySwitch {
-                        text: "Taurua IC90 Bike"
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.taurua_ic90
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.taurua_ic90 = checked; window.settings_restart_to_apply = true; }
-                    }
+//                     IndicatorOnlySwitch {
+//                         text: "Taurua IC90 Bike"
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.taurua_ic90
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.taurua_ic90 = checked; window.settings_restart_to_apply = true; }
+//                     }
 
                     IndicatorOnlySwitch {
                         id: jtxFitnessSprintTreadmillDelegate
@@ -16380,20 +16392,21 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         onClicked: { settings.toorx_3_0 = checked; window.settings_restart_to_apply = true; }
                     }
 
-                    IndicatorOnlySwitch {
-                        id: toorxBikeDelegate
-                        text: "Toorx/iConsole Bike"
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.toorx_bike
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.toorx_bike = checked; window.settings_restart_to_apply = true; }
-                    }                    
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         id: toorxBikeDelegate
+//                         text: "Toorx/iConsole Bike"
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.toorx_bike
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.toorx_bike = checked; window.settings_restart_to_apply = true; }
+//                     }                    
 
                     IndicatorOnlySwitch {
                         id: toorxFTMSTreadmillDelegate
@@ -16425,77 +16438,78 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         onClicked: { settings.iconcept_ftms_treadmill_inclination_table = checked; window.settings_restart_to_apply = true; }
                     }
 
-                    IndicatorOnlySwitch {
-                        id: toorxFTMSBikeDelegate
-                        text: qsTr("Toorx FTMS Bike")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.toorx_ftms
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.toorx_ftms = checked; window.settings_restart_to_apply = true; }
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         id: toorxFTMSBikeDelegate
+//                         text: qsTr("Toorx FTMS Bike")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.toorx_ftms
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.toorx_ftms = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    IndicatorOnlySwitch {
-                        id: toorxBikeJLLIC400Delegate
-                        text: "JLL IC400 Bike"
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.jll_IC400_bike
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.jll_IC400_bike = checked; window.settings_restart_to_apply = true; }
-                    }
-                    IndicatorOnlySwitch {
-                        id: toorxBikeFytterRI08Delegate
-                        text: qsTr("Fytter RI08 Bike")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.fytter_ri08_bike
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.fytter_ri08_bike = checked; window.settings_restart_to_apply = true; }
-                    }
-                    IndicatorOnlySwitch {
-                        id: toorxBikeASVIVADelegate
-                        text: qsTr("Asviva Bike")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.asviva_bike
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.asviva_bike = checked; window.settings_restart_to_apply = true; }
-                    }
-                    IndicatorOnlySwitch {
-                        id: toorxBikeHertzXR770Delegate
-                        text: "Hertz XR 770 Bike"
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.hertz_xr_770
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.hertz_xr_770 = checked; window.settings_restart_to_apply = true; }
-                    }
+//                     IndicatorOnlySwitch {
+//                         id: toorxBikeJLLIC400Delegate
+//                         text: "JLL IC400 Bike"
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.jll_IC400_bike
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.jll_IC400_bike = checked; window.settings_restart_to_apply = true; }
+//                     }
+//                     IndicatorOnlySwitch {
+//                         id: toorxBikeFytterRI08Delegate
+//                         text: qsTr("Fytter RI08 Bike")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.fytter_ri08_bike
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.fytter_ri08_bike = checked; window.settings_restart_to_apply = true; }
+//                     }
+//                     IndicatorOnlySwitch {
+//                         id: toorxBikeASVIVADelegate
+//                         text: qsTr("Asviva Bike")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.asviva_bike
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.asviva_bike = checked; window.settings_restart_to_apply = true; }
+//                     }
+//                     IndicatorOnlySwitch {
+//                         id: toorxBikeHertzXR770Delegate
+//                         text: "Hertz XR 770 Bike"
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.hertz_xr_770
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.hertz_xr_770 = checked; window.settings_restart_to_apply = true; }
+//                     }
                     IndicatorOnlySwitch {
                         text: qsTr("iConsole Elliptical")
                         spacing: 0
@@ -16509,19 +16523,20 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         Layout.fillWidth: true
                         onClicked: { settings.iconsole_elliptical = checked; window.settings_restart_to_apply = true; }
                     }
-                    IndicatorOnlySwitch {
-                        text: qsTr("iConsole Rower")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.iconsole_rower
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.iconsole_rower = checked; window.settings_restart_to_apply = true; }
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("iConsole Rower")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.iconsole_rower
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.iconsole_rower = checked; window.settings_restart_to_apply = true; }
+//                     }
                     IndicatorOnlySwitch {
                         text: qsTr("Toorx Treadmill Discovery Completed")
                         spacing: 0
@@ -16538,274 +16553,275 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                 }
             }
 
-            AccordionElement {
-                title: qsTr("Rower Options")
-                iconName: "rowing"
-                indicatRectColor: Material.color(Material.Grey)
-                textColor: Material.color(Material.Grey)
-                color: Material.backgroundColor
-                accordionContent: ColumnLayout {
-                    spacing: 0
-                    IndicatorOnlySwitch {
-                        text: qsTr("DKN H2O AR (TC174, experimental)")
-                        checked: settings.dkn_h2o_ar_tc174
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
-                        Accessible.onPressAction: { toggle(); settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
-                    }
-                    Label {
-                        text: qsTr("Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
-                    AccordionElement {
-                        title: qsTr("PM3, PM4 Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Serial Port:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsTextField {
-                                    id: csaferowerSerialPortTextField
-                                    savedText: settings.csafe_rower
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: { settings.csafe_rower = text; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: csaferowerSerialPortTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.csafe_rower = csaferowerSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                        }
-                    }
+            // Rowing and cycling options, commented out in this fork
+//             AccordionElement {
+//                 title: qsTr("Rower Options")
+//                 iconName: "rowing"
+//                 indicatRectColor: Material.color(Material.Grey)
+//                 textColor: Material.color(Material.Grey)
+//                 color: Material.backgroundColor
+//                 accordionContent: ColumnLayout {
+//                     spacing: 0
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("DKN H2O AR (TC174, experimental)")
+//                         checked: settings.dkn_h2o_ar_tc174
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+//                         Accessible.onPressAction: { toggle(); settings.dkn_h2o_ar_tc174 = checked; window.settings_restart_to_apply = true; }
+//                     }
+//                     Label {
+//                         text: qsTr("Only for the legacy DKN TC174 rower. Set FTMS Bike and FTMS Rower to Disabled and restart QZ. Diagnostic read-only support.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         wrapMode: Text.WordWrap
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
+//                     AccordionElement {
+//                         title: qsTr("PM3, PM4 Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Serial Port:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsTextField {
+//                                     id: csaferowerSerialPortTextField
+//                                     savedText: settings.csafe_rower
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: { settings.csafe_rower = text; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: csaferowerSerialPortTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.csafe_rower = csaferowerSerialPortTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                         }
+//                     }
 
-                    Label {
-                        text: qsTr("FTMS Rower:")
-                        // Modern look: apart from the description above it, the name of a picker below
-                        topPadding: window.ui.modern ? 16 : 0
-                        Layout.fillWidth: true
-                        wrapMode: window.labelWrap
-                    }
-                    RowLayout {
-                        spacing: 10
-                        DeviceComboBox {
-                            id: ftmsRowerTextField
-                            labels: ({ "Disabled": qsTr("Disabled") })
-                            savedText: settings.ftms_rower
-                            Layout.fillHeight: false
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onActivated: {
-                                console.log("combomodel activated" + ftmsRowerTextField.currentIndex)
-                             }
+//                     Label {
+//                         text: qsTr("FTMS Rower:")
+//                         // Modern look: apart from the description above it, the name of a picker below
+//                         topPadding: window.ui.modern ? 16 : 0
+//                         Layout.fillWidth: true
+//                         wrapMode: window.labelWrap
+//                     }
+//                     RowLayout {
+//                         spacing: 10
+//                         DeviceComboBox {
+//                             id: ftmsRowerTextField
+//                             labels: ({ "Disabled": qsTr("Disabled") })
+//                             savedText: settings.ftms_rower
+//                             Layout.fillHeight: false
+//                             Layout.fillWidth: true
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onActivated: {
+//                                 console.log("combomodel activated" + ftmsRowerTextField.currentIndex)
+//                              }
 
-                        }
-                        UiButton {
-                            applyOnSelect: false
-                            text: qsTr("OK")
-                            enabled: ftmsRowerTextField.dirty
-                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                            onClicked: { settings.ftms_rower = stripRssi(ftmsRowerTextField.value); ftmsRowerTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                        }
-                    }                   
+//                         }
+//                         UiButton {
+//                             applyOnSelect: false
+//                             text: qsTr("OK")
+//                             enabled: ftmsRowerTextField.dirty
+//                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                             onClicked: { settings.ftms_rower = stripRssi(ftmsRowerTextField.value); ftmsRowerTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                         }
+//                     }                   
 
-                    UiButton {
-                        wrapsText: true
-                        text: qsTr("Refresh Devices List")
-                        Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        onClicked: refresh_bluetooth_devices_clicked();
-                    }
+//                     UiButton {
+//                         wrapsText: true
+//                         text: qsTr("Refresh Devices List")
+//                         Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
+//                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                         onClicked: refresh_bluetooth_devices_clicked();
+//                     }
 
-                    Label {
-                        text: qsTr("Choose your rower here if QZ doesn't connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Choose your rower here if QZ doesn't connect to it or shows no data, but it works as an FTMS rower in other apps (for example, Kinomap). If QZ already shows your data, leave this Disabled. Default is “Disabled.”")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
-                    IndicatorOnlySwitch {
-                        id: fitshowRowerDelegate
-                        text: qsTr("FitShow Rower")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.fitshow_rower
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        Accessible.onPressAction: { toggle(); clicked(); }
-                        onClicked: { settings.fitshow_rower = checked; window.settings_restart_to_apply = true; }
-                    }
+//                     IndicatorOnlySwitch {
+//                         id: fitshowRowerDelegate
+//                         text: qsTr("FitShow Rower")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.fitshow_rower
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         Accessible.onPressAction: { toggle(); clicked(); }
+//                         onClicked: { settings.fitshow_rower = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    Label {
-                        text: qsTr("Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.")
-                        font.bold: true
-                        font.italic: true
-                        font.pixelSize: Qt.application.font.pixelSize - 2
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Use the proprietary FitShow rower protocol for devices whose name starts with FS-. This takes precedence over other FS- device options.")
+//                         font.bold: true
+//                         font.italic: true
+//                         font.pixelSize: Qt.application.font.pixelSize - 2
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
-                    IndicatorOnlySwitch {
-                        id: waterrowerUSBDelegate
-                        text: qsTr("WaterRower USB")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.waterrower_usb
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        // in Qt 5.15 the role of a SwitchDelegate has no action: a double tap of the
-                        // screen reader did nothing
-                        Accessible.onPressAction: { toggle(); clicked(); }
-                        onClicked: { settings.waterrower_usb = checked; window.settings_restart_to_apply = true; }
-                    }
+//                     IndicatorOnlySwitch {
+//                         id: waterrowerUSBDelegate
+//                         text: qsTr("WaterRower USB")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.waterrower_usb
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         // in Qt 5.15 the role of a SwitchDelegate has no action: a double tap of the
+//                         // screen reader did nothing
+//                         Accessible.onPressAction: { toggle(); clicked(); }
+//                         onClicked: { settings.waterrower_usb = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    IndicatorOnlySwitch {
-                        id: pafersRowerDelegate
-                        text: qsTr("Pafers Rower")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.pafers_rower
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.pafers_rower = checked; if (checked) { settings.pafers_treadmill = false; settings.pafers_treadmill_bh_iboxster_plus = false; } window.settings_restart_to_apply = true; }
-                    }
+//                     IndicatorOnlySwitch {
+//                         id: pafersRowerDelegate
+//                         text: qsTr("Pafers Rower")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.pafers_rower
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.pafers_rower = checked; if (checked) { settings.pafers_treadmill = false; settings.pafers_treadmill_bh_iboxster_plus = false; } window.settings_restart_to_apply = true; }
+//                     }
 
-                    AccordionElement {
-                        title: qsTr("Proform/Nordictrack Rower Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            IndicatorOnlySwitch {
-                                text: "Proform Sport RL"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.proform_rower_sport_rl
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: {
-                                    settings.proform_rower_sport_rl = checked;
-                                    if (checked) {
-                                        settings.proform_rower_sport_rl_pfrw48120 = false;
-                                    }
-                                    window.settings_restart_to_apply = true;
-                                }
-                            }
-                            IndicatorOnlySwitch {
-                                text: "ProForm Sport RL (PFRW48120-INT.0)"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.proform_rower_sport_rl_pfrw48120
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: {
-                                    settings.proform_rower_sport_rl_pfrw48120 = checked;
-                                    if (checked) {
-                                        settings.proform_rower_sport_rl = false;
-                                        settings.proform_rower_750r = false;
-                                    }
-                                    window.settings_restart_to_apply = true;
-                                }
-                            }
-                            IndicatorOnlySwitch {
-                                text: "Proform Rower 750R"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.proform_rower_750r
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: {
-                                    settings.proform_rower_750r = checked;
-                                    if (checked) {
-                                        settings.proform_rower_sport_rl = false;
-                                        settings.proform_rower_sport_rl_pfrw48120 = false;
-                                    }
-                                    window.settings_restart_to_apply = true;
-                                }
-                            }
-                            UiSettingsRow {
-                                spacing: 10
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("ProForm Rower IP:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsFormatField {
-                                    id: proformRowerIPTextField
-                                    format: "host"
-                                    savedText: settings.proform_rower_ip
-                                    horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onAccepted: { settings.proform_rower_ip = text; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: proformRowerIPTextField.valid && proformRowerIPTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.proform_rower_ip = proformRowerIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+//                     AccordionElement {
+//                         title: qsTr("Proform/Nordictrack Rower Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             IndicatorOnlySwitch {
+//                                 text: "Proform Sport RL"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.proform_rower_sport_rl
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: {
+//                                     settings.proform_rower_sport_rl = checked;
+//                                     if (checked) {
+//                                         settings.proform_rower_sport_rl_pfrw48120 = false;
+//                                     }
+//                                     window.settings_restart_to_apply = true;
+//                                 }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: "ProForm Sport RL (PFRW48120-INT.0)"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.proform_rower_sport_rl_pfrw48120
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: {
+//                                     settings.proform_rower_sport_rl_pfrw48120 = checked;
+//                                     if (checked) {
+//                                         settings.proform_rower_sport_rl = false;
+//                                         settings.proform_rower_750r = false;
+//                                     }
+//                                     window.settings_restart_to_apply = true;
+//                                 }
+//                             }
+//                             IndicatorOnlySwitch {
+//                                 text: "Proform Rower 750R"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.proform_rower_750r
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: {
+//                                     settings.proform_rower_750r = checked;
+//                                     if (checked) {
+//                                         settings.proform_rower_sport_rl = false;
+//                                         settings.proform_rower_sport_rl_pfrw48120 = false;
+//                                     }
+//                                     window.settings_restart_to_apply = true;
+//                                 }
+//                             }
+//                             UiSettingsRow {
+//                                 spacing: 10
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("ProForm Rower IP:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsFormatField {
+//                                     id: proformRowerIPTextField
+//                                     format: "host"
+//                                     savedText: settings.proform_rower_ip
+//                                     horizontalAlignment: parent.stackedRow ? Text.AlignLeft : Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onAccepted: { settings.proform_rower_ip = text; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: proformRowerIPTextField.valid && proformRowerIPTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.proform_rower_ip = proformRowerIPTextField.text; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                         }
+//                     }
+//                 }
+//             }
 
             AccordionElement {
                 id: ellipticalAccordion
@@ -18149,63 +18165,64 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("Use Resistance instead of Inclination")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.force_resistance_instead_inclination
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.force_resistance_instead_inclination = checked
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Use Resistance instead of Inclination")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.force_resistance_instead_inclination
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: settings.force_resistance_instead_inclination = checked
+//                     }
 
-                    Label {
-                        text: qsTr("For the smart trainers, use resistance instead of inclination. This should help if you don't want to have the Wahoo Climb or similar to change inclination when you change gears. Default: disabled")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }                    
+//                     Label {
+//                         text: qsTr("For the smart trainers, use resistance instead of inclination. This should help if you don't want to have the Wahoo Climb or similar to change inclination when you change gears. Default: disabled")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }                    
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("Resistance Compatibility")
-                        visible: settings.force_resistance_instead_inclination
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.resistance_compatibility
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: settings.resistance_compatibility = checked
-                    }
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Resistance Compatibility")
+//                         visible: settings.force_resistance_instead_inclination
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.resistance_compatibility
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: settings.resistance_compatibility = checked
+//                     }
 
-                    Label {
-                        text: qsTr("Enable this if changing resistance in QZ only sets the bike to level 1 or maximum. Sends FTMS resistance multiplied by 10. Default: disabled.")
-                        visible: settings.force_resistance_instead_inclination
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Enable this if changing resistance in QZ only sets the bike to level 1 or maximum. Sends FTMS resistance multiplied by 10. Default: disabled.")
+//                         visible: settings.force_resistance_instead_inclination
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
                     RowLayout {
                         spacing: 10
@@ -18320,27 +18337,28 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 Layout.fillWidth: true
                             }
 
-                            IndicatorOnlySwitch {
-                                id: cadenceSensorAsBikeDelegate
-                                text: qsTr("Cadence Sensor as a Bike")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.cadence_sensor_as_bike
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: {
-                                    settings.cadence_sensor_as_bike = checked;
-                                    if (checked) {
-                                        settings.cadence_sensor_as_treadmill = false;
-                                        settings.speed_sensor_as_bike = false;
-                                    }
-                                    window.settings_restart_to_apply = true;
-                                }
-                            }
+                            // Rowing and cycling options, commented out in this fork
+//                             IndicatorOnlySwitch {
+//                                 id: cadenceSensorAsBikeDelegate
+//                                 text: qsTr("Cadence Sensor as a Bike")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.cadence_sensor_as_bike
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: {
+//                                     settings.cadence_sensor_as_bike = checked;
+//                                     if (checked) {
+//                                         settings.cadence_sensor_as_treadmill = false;
+//                                         settings.speed_sensor_as_bike = false;
+//                                     }
+//                                     window.settings_restart_to_apply = true;
+//                                 }
+//                             }
 
                             IndicatorOnlySwitch {
                                 id: cadenceSensorAsTreadmillDelegate
@@ -18474,275 +18492,277 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                             }
 
-                            IndicatorOnlySwitch {
-                                text: "Rogue Echo Bike"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.rogue_echo_bike
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.rogue_echo_bike = checked; }
-                            }
+                            // Rowing and cycling options, commented out in this fork
+//                             IndicatorOnlySwitch {
+//                                 text: "Rogue Echo Bike"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.rogue_echo_bike
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.rogue_echo_bike = checked; }
+//                             }
 
-                            Label {
-                                text: qsTr("Enable special wattage calculation for Rogue Echo Bike: m_watt = 0.000602337 * pow(rpm, 3.11762) + 32.6404. Default is off.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Enable special wattage calculation for Rogue Echo Bike: m_watt = 0.000602337 * pow(rpm, 3.11762) + 32.6404. Default is off.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            IndicatorOnlySwitch {
-                                text: qsTr("Custom CSC Resistance/Watt Table")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.cscbike_custom_resistance_power_table
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.cscbike_custom_resistance_power_table = checked; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Custom CSC Resistance/Watt Table")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.cscbike_custom_resistance_power_table
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.cscbike_custom_resistance_power_table = checked; }
+//                             }
 
-                            Label {
-                                text: qsTr("Enable a custom linear resistance/watt table for CSC bikes. Joroto bikes keep using their dedicated resistance power profile. Resistance is clamped using the existing Min. Resistance and Max. Resistance settings.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Enable a custom linear resistance/watt table for CSC bikes. Joroto bikes keep using their dedicated resistance power profile. Resistance is clamped using the existing Min. Resistance and Max. Resistance settings.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("Resistance Level 1:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: cscBikeCustomResistanceLevel1TextField
-                                    savedText: settings.cscbike_custom_resistance_level_1
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.cscbike_custom_resistance_level_1 = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: cscBikeCustomResistanceLevel1TextField.valid && cscBikeCustomResistanceLevel1TextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.cscbike_custom_resistance_level_1 = cscBikeCustomResistanceLevel1TextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     text: qsTr("Resistance Level 1:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: cscBikeCustomResistanceLevel1TextField
+//                                     savedText: settings.cscbike_custom_resistance_level_1
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.cscbike_custom_resistance_level_1 = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: cscBikeCustomResistanceLevel1TextField.valid && cscBikeCustomResistanceLevel1TextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.cscbike_custom_resistance_level_1 = cscBikeCustomResistanceLevel1TextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
 
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("Watt 1:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: cscBikeCustomWatt1TextField
-                                    savedText: settings.cscbike_custom_watt_1
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.cscbike_custom_watt_1 = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: cscBikeCustomWatt1TextField.valid && cscBikeCustomWatt1TextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.cscbike_custom_watt_1 = cscBikeCustomWatt1TextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     text: qsTr("Watt 1:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: cscBikeCustomWatt1TextField
+//                                     savedText: settings.cscbike_custom_watt_1
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.cscbike_custom_watt_1 = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: cscBikeCustomWatt1TextField.valid && cscBikeCustomWatt1TextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.cscbike_custom_watt_1 = cscBikeCustomWatt1TextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
 
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("Resistance Level 2:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: cscBikeCustomResistanceLevel2TextField
-                                    savedText: settings.cscbike_custom_resistance_level_2
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.cscbike_custom_resistance_level_2 = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: cscBikeCustomResistanceLevel2TextField.valid && cscBikeCustomResistanceLevel2TextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.cscbike_custom_resistance_level_2 = cscBikeCustomResistanceLevel2TextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     text: qsTr("Resistance Level 2:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: cscBikeCustomResistanceLevel2TextField
+//                                     savedText: settings.cscbike_custom_resistance_level_2
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.cscbike_custom_resistance_level_2 = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: cscBikeCustomResistanceLevel2TextField.valid && cscBikeCustomResistanceLevel2TextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.cscbike_custom_resistance_level_2 = cscBikeCustomResistanceLevel2TextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
 
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("Watt 2:")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: cscBikeCustomWatt2TextField
-                                    savedText: settings.cscbike_custom_watt_2
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                    onAccepted: settings.cscbike_custom_watt_2 = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: cscBikeCustomWatt2TextField.valid && cscBikeCustomWatt2TextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.cscbike_custom_watt_2 = cscBikeCustomWatt2TextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     text: qsTr("Watt 2:")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: cscBikeCustomWatt2TextField
+//                                     savedText: settings.cscbike_custom_watt_2
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                     onAccepted: settings.cscbike_custom_watt_2 = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: cscBikeCustomWatt2TextField.valid && cscBikeCustomWatt2TextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.cscbike_custom_watt_2 = cscBikeCustomWatt2TextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
 
-                            Label {
-                                text: qsTr("QZ will build a linear equation from the two resistance/watt points and clamp the effective resistance using the existing Min. Resistance and Max. Resistance settings.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("QZ will build a linear equation from the two resistance/watt points and clamp the effective resistance using the existing Min. Resistance and Max. Resistance settings.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
                         }
                     }
 
-                    AccordionElement {
-                        id: speedSensorOptionsAccordion
-                        title: qsTr("Speed Sensor Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
+                    // Rowing and cycling options, commented out in this fork
+//                     AccordionElement {
+//                         id: speedSensorOptionsAccordion
+//                         title: qsTr("Speed Sensor Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
 
-                            IndicatorOnlySwitch {
-                                id: speedSensorAsBikeDelegate
-                                text: qsTr("Speed Sensor as a Bike")
-                                Accessible.onPressAction: { toggle(); clicked(); }
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.speed_sensor_as_bike
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: {
-                                    settings.speed_sensor_as_bike = checked;
-                                    if (checked) {
-                                        settings.cadence_sensor_as_bike = false;
-                                        settings.cadence_sensor_as_treadmill = false;
-                                        settings.power_sensor_as_bike = false;
-                                        settings.power_sensor_as_treadmill = false;
-                                    }
-                                    window.settings_restart_to_apply = true;
-                                }
-                            }
-                            Label {
-                                text: qsTr("Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                            Label {
-                                id: labelSpeedSensorName
-                                text: qsTr("Speed Sensor:")
-                                topPadding: window.ui.modern ? 16 : 0
-                                Layout.fillWidth: true
-                                wrapMode: window.labelWrap
-                            }
-                            RowLayout {
-                                spacing: 10
-                                DeviceComboBox {
-                                    id: speedSensorNameTextField
-                                    Accessible.name: labelSpeedSensorName.text + " " + displayText
-                                    labels: ({ "Disabled": qsTr("Disabled") })
-                                    savedText: settings.speed_sensor_name
-                                    Layout.fillHeight: false
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                }
-                                UiButton {
-                                    applyOnSelect: false
-                                    id: okSpeedSensorNameButton
-                                    text: qsTr("OK")
-                                    enabled: speedSensorNameTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: {
-                                        settings.speed_sensor_name = stripRssi(speedSensorNameTextField.value);
-                                        speedSensorNameTextField.showSaved();
-                                        window.settings_restart_to_apply = true;
-                                        toast.show(qsTr("Setting saved!"));
-                                    }
-                                }
-                            }
-                            UiButton {
-                                id: refreshSpeedSensorNameButton
-                                wrapsText: true
-                                text: qsTr("Refresh Devices List")
-                                Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                onClicked: refresh_bluetooth_devices_clicked();
-                            }
-                            Label {
-                                text: qsTr("Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
+//                             IndicatorOnlySwitch {
+//                                 id: speedSensorAsBikeDelegate
+//                                 text: qsTr("Speed Sensor as a Bike")
+//                                 Accessible.onPressAction: { toggle(); clicked(); }
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.speed_sensor_as_bike
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: {
+//                                     settings.speed_sensor_as_bike = checked;
+//                                     if (checked) {
+//                                         settings.cadence_sensor_as_bike = false;
+//                                         settings.cadence_sensor_as_treadmill = false;
+//                                         settings.power_sensor_as_bike = false;
+//                                         settings.power_sensor_as_treadmill = false;
+//                                     }
+//                                     window.settings_restart_to_apply = true;
+//                                 }
+//                             }
+//                             Label {
+//                                 text: qsTr("Use wheel speed as the primary bike speed and estimate watts from it. A separate cadence sensor can remain connected as an accessory. Default is off.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                             Label {
+//                                 id: labelSpeedSensorName
+//                                 text: qsTr("Speed Sensor:")
+//                                 topPadding: window.ui.modern ? 16 : 0
+//                                 Layout.fillWidth: true
+//                                 wrapMode: window.labelWrap
+//                             }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 DeviceComboBox {
+//                                     id: speedSensorNameTextField
+//                                     Accessible.name: labelSpeedSensorName.text + " " + displayText
+//                                     labels: ({ "Disabled": qsTr("Disabled") })
+//                                     savedText: settings.speed_sensor_name
+//                                     Layout.fillHeight: false
+//                                     Layout.fillWidth: true
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 }
+//                                 UiButton {
+//                                     applyOnSelect: false
+//                                     id: okSpeedSensorNameButton
+//                                     text: qsTr("OK")
+//                                     enabled: speedSensorNameTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: {
+//                                         settings.speed_sensor_name = stripRssi(speedSensorNameTextField.value);
+//                                         speedSensorNameTextField.showSaved();
+//                                         window.settings_restart_to_apply = true;
+//                                         toast.show(qsTr("Setting saved!"));
+//                                     }
+//                                 }
+//                             }
+//                             UiButton {
+//                                 id: refreshSpeedSensorNameButton
+//                                 wrapsText: true
+//                                 text: qsTr("Refresh Devices List")
+//                                 Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 onClicked: refresh_bluetooth_devices_clicked();
+//                             }
+//                             Label {
+//                                 text: qsTr("Select the Bluetooth CSC speed sensor mounted on the wheel. The wheel circumference is taken from the Gear settings. The watt value is an estimate and should be validated on the trainer.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
 
                     AccordionElement {
                         id: powerSensorOptionsAccordion
@@ -18752,34 +18772,35 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: Material.backgroundColor
                         accordionContent: ColumnLayout {
                             spacing: 0
-                            IndicatorOnlySwitch {
-                                id: powerSensorAsBikeDelegate
-                                text: qsTr("Power Sensor as a Bike")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.power_sensor_as_bike
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.power_sensor_as_bike = checked; if (checked) settings.speed_sensor_as_bike = false; window.settings_restart_to_apply = true; }
-                            }
+                            // Rowing and cycling options, commented out in this fork
+//                             IndicatorOnlySwitch {
+//                                 id: powerSensorAsBikeDelegate
+//                                 text: qsTr("Power Sensor as a Bike")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.power_sensor_as_bike
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.power_sensor_as_bike = checked; if (checked) settings.speed_sensor_as_bike = false; window.settings_restart_to_apply = true; }
+//                             }
 
-                            Label {
-                                text: qsTr("If your bike doesn’t have Bluetooth, this setting allows you to use a power meter pedal sensor so your bike will work with QZ. Default is off.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("If your bike doesn’t have Bluetooth, this setting allows you to use a power meter pedal sensor so your bike will work with QZ. Default is off.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
                             IndicatorOnlySwitch {
                                 id: powerSensorAsTreadmillDelegate
@@ -19166,497 +19187,498 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                     }
 
-                    AccordionElement {
-                        id: eliteAccesoriesAccordion
-                        title: qsTr("Elite™ Products")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            AccordionElement {
-                                id: eliteRizerOptionsAccordion
-                                title: qsTr("Elite Rizer Options")
-                                indicatRectColor: Material.color(Material.Grey)
-                                textColor: Material.color(Material.Blue)
-                                color: Material.backgroundColor
-                                accordionContent: ColumnLayout {
-                                    spacing: 0
-                                    Label {
-                                        Layout.topMargin: window.ui.modern ? 8 : 0
-                                        id: labelEliteRizerName
-                                        text: "Elite Rizer:"
-                                        Layout.fillWidth: true
-                                    }
-                                    RowLayout {
-                                        spacing: 10
-                                        DeviceComboBox {
-                                            id: eliteRizerNameTextField
-                                            labels: ({ "Disabled": qsTr("Disabled") })
-                                            savedText: settings.elite_rizer_name
-                                            Layout.fillHeight: false
-                                            Layout.fillWidth: true
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onActivated: {
-                                                console.log("combomodel activated" + eliteRizerNameTextField.currentIndex)
-                                            }
+                    // Rowing and cycling options, commented out in this fork
+//                     AccordionElement {
+//                         id: eliteAccesoriesAccordion
+//                         title: qsTr("Elite™ Products")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             AccordionElement {
+//                                 id: eliteRizerOptionsAccordion
+//                                 title: qsTr("Elite Rizer Options")
+//                                 indicatRectColor: Material.color(Material.Grey)
+//                                 textColor: Material.color(Material.Blue)
+//                                 color: Material.backgroundColor
+//                                 accordionContent: ColumnLayout {
+//                                     spacing: 0
+//                                     Label {
+//                                         Layout.topMargin: window.ui.modern ? 8 : 0
+//                                         id: labelEliteRizerName
+//                                         text: "Elite Rizer:"
+//                                         Layout.fillWidth: true
+//                                     }
+//                                     RowLayout {
+//                                         spacing: 10
+//                                         DeviceComboBox {
+//                                             id: eliteRizerNameTextField
+//                                             labels: ({ "Disabled": qsTr("Disabled") })
+//                                             savedText: settings.elite_rizer_name
+//                                             Layout.fillHeight: false
+//                                             Layout.fillWidth: true
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onActivated: {
+//                                                 console.log("combomodel activated" + eliteRizerNameTextField.currentIndex)
+//                                             }
 
-                                        }
-                                        UiButton {
-                                            applyOnSelect: false
-                                            id: okEliteRizerNameButton
-                                            text: qsTr("OK")
-                                            enabled: eliteRizerNameTextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.elite_rizer_name = stripRssi(eliteRizerNameTextField.value); eliteRizerNameTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
+//                                         }
+//                                         UiButton {
+//                                             applyOnSelect: false
+//                                             id: okEliteRizerNameButton
+//                                             text: qsTr("OK")
+//                                             enabled: eliteRizerNameTextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.elite_rizer_name = stripRssi(eliteRizerNameTextField.value); eliteRizerNameTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
 
-                                    UiButton {
-                                        id: refreshEliteRizerNameButton
-                                        wrapsText: true
-                                        text: qsTr("Refresh Devices List")
-                                        Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
-                                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                        onClicked: refresh_bluetooth_devices_clicked();
-                                    }
-                                    RowLayout {
-                                        spacing: 10
-                                        Label {
-                                            id: labelEliteRizerGain
-                                            text: qsTr("Difficulty/Gain:")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: eliteRizerGainTextField
-                                            savedText: settings.elite_rizer_gain
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            //inputMethodHints: Qt.ImhFormattedNumbersOnly
-                                            onAccepted: settings.elite_rizer_gain = value
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okEliteRizerGainButton
-                                            text: qsTr("OK")
-                                            enabled: eliteRizerGainTextField.valid && eliteRizerGainTextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.elite_rizer_gain = eliteRizerGainTextField.value; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }                                    
-                                }                                
-                            }
-                            AccordionElement {
-                                id: eliteSterzoSmartOptionsAccordion
-                                title: qsTr("Elite Sterzo Smart Options")
-                                indicatRectColor: Material.color(Material.Grey)
-                                textColor: Material.color(Material.Blue)
-                                color: Material.backgroundColor
-                                accordionContent: ColumnLayout {
-                                    spacing: 0
-                                    Label {
-                                        Layout.topMargin: window.ui.modern ? 8 : 0
-                                        id: labelEliteSterzoSmartName
-                                        text: "Elite Sterzo Smart:"
-                                        Layout.fillWidth: true
-                                    }
-                                    RowLayout {
-                                        spacing: 10
-                                        DeviceComboBox {
-                                            id: eliteSterzoSmartNameTextField
-                                            labels: ({ "Disabled": qsTr("Disabled") })
-                                            savedText: settings.elite_sterzo_smart_name
-                                            Layout.fillHeight: false
-                                            Layout.fillWidth: true
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onActivated: {
-                                                console.log("combomodel activated" + eliteSterzoSmartNameTextField.currentIndex)
-                                            }
+//                                     UiButton {
+//                                         id: refreshEliteRizerNameButton
+//                                         wrapsText: true
+//                                         text: qsTr("Refresh Devices List")
+//                                         Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
+//                                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                         onClicked: refresh_bluetooth_devices_clicked();
+//                                     }
+//                                     RowLayout {
+//                                         spacing: 10
+//                                         Label {
+//                                             id: labelEliteRizerGain
+//                                             text: qsTr("Difficulty/Gain:")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: eliteRizerGainTextField
+//                                             savedText: settings.elite_rizer_gain
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             //inputMethodHints: Qt.ImhFormattedNumbersOnly
+//                                             onAccepted: settings.elite_rizer_gain = value
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okEliteRizerGainButton
+//                                             text: qsTr("OK")
+//                                             enabled: eliteRizerGainTextField.valid && eliteRizerGainTextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.elite_rizer_gain = eliteRizerGainTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }                                    
+//                                 }                                
+//                             }
+//                             AccordionElement {
+//                                 id: eliteSterzoSmartOptionsAccordion
+//                                 title: qsTr("Elite Sterzo Smart Options")
+//                                 indicatRectColor: Material.color(Material.Grey)
+//                                 textColor: Material.color(Material.Blue)
+//                                 color: Material.backgroundColor
+//                                 accordionContent: ColumnLayout {
+//                                     spacing: 0
+//                                     Label {
+//                                         Layout.topMargin: window.ui.modern ? 8 : 0
+//                                         id: labelEliteSterzoSmartName
+//                                         text: "Elite Sterzo Smart:"
+//                                         Layout.fillWidth: true
+//                                     }
+//                                     RowLayout {
+//                                         spacing: 10
+//                                         DeviceComboBox {
+//                                             id: eliteSterzoSmartNameTextField
+//                                             labels: ({ "Disabled": qsTr("Disabled") })
+//                                             savedText: settings.elite_sterzo_smart_name
+//                                             Layout.fillHeight: false
+//                                             Layout.fillWidth: true
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onActivated: {
+//                                                 console.log("combomodel activated" + eliteSterzoSmartNameTextField.currentIndex)
+//                                             }
 
-                                        }
-                                        UiButton {
-                                            applyOnSelect: false
-                                            id: okEliteSterzoSmartNameButton
-                                            text: qsTr("OK")
-                                            enabled: eliteSterzoSmartNameTextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.elite_sterzo_smart_name = stripRssi(eliteSterzoSmartNameTextField.value); eliteSterzoSmartNameTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
+//                                         }
+//                                         UiButton {
+//                                             applyOnSelect: false
+//                                             id: okEliteSterzoSmartNameButton
+//                                             text: qsTr("OK")
+//                                             enabled: eliteSterzoSmartNameTextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.elite_sterzo_smart_name = stripRssi(eliteSterzoSmartNameTextField.value); eliteSterzoSmartNameTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
 
-                                    UiButton {
-                                        id: refreshEliteSterzoSmartNameButton
-                                        wrapsText: true
-                                        text: qsTr("Refresh Devices List")
-                                        Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
-                                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                        onClicked: refresh_bluetooth_devices_clicked();
-                                    }
-                                }
-                            }
-                        }
-                    }
+//                                     UiButton {
+//                                         id: refreshEliteSterzoSmartNameButton
+//                                         wrapsText: true
+//                                         text: qsTr("Refresh Devices List")
+//                                         Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
+//                                         Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                         onClicked: refresh_bluetooth_devices_clicked();
+//                                     }
+//                                 }
+//                             }
+//                         }
+//                     }
 
-                    AccordionElement {
-                        id: ftmsAccessoryOptionsAccordion
-                        title: qsTr("SmartSpin2k Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            Label {
-                                Layout.topMargin: window.ui.modern ? 8 : 0
-                                id: labelFTMSAccessoryName
-                                text: qsTr("SmartSpin2k device:")
-                                Layout.fillWidth: true
-                                wrapMode: window.labelWrap
-                            }
-                            RowLayout {
-                                spacing: 10
-                                DeviceComboBox {
-                                    id: ftmsAccessoryNameTextField
-                                    labels: ({ "Disabled": qsTr("Disabled") })
-                                    savedText: settings.ftms_accessory_name
-                                    Layout.fillHeight: false
-                                    Layout.fillWidth: true
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onActivated: {
-                                        console.log("combomodel activated" + ftmsAccessoryNameTextField.currentIndex)
-                                    }
+//                     AccordionElement {
+//                         id: ftmsAccessoryOptionsAccordion
+//                         title: qsTr("SmartSpin2k Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             Label {
+//                                 Layout.topMargin: window.ui.modern ? 8 : 0
+//                                 id: labelFTMSAccessoryName
+//                                 text: qsTr("SmartSpin2k device:")
+//                                 Layout.fillWidth: true
+//                                 wrapMode: window.labelWrap
+//                             }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 DeviceComboBox {
+//                                     id: ftmsAccessoryNameTextField
+//                                     labels: ({ "Disabled": qsTr("Disabled") })
+//                                     savedText: settings.ftms_accessory_name
+//                                     Layout.fillHeight: false
+//                                     Layout.fillWidth: true
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onActivated: {
+//                                         console.log("combomodel activated" + ftmsAccessoryNameTextField.currentIndex)
+//                                     }
 
-                                }
-                                UiButton {
-                                    applyOnSelect: false
-                                    id: okFTMSAccessoryNameButton
-                                    text: qsTr("OK")
-                                    enabled: ftmsAccessoryNameTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.ftms_accessory_name = stripRssi(ftmsAccessoryNameTextField.value); ftmsAccessoryNameTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
+//                                 }
+//                                 UiButton {
+//                                     applyOnSelect: false
+//                                     id: okFTMSAccessoryNameButton
+//                                     text: qsTr("OK")
+//                                     enabled: ftmsAccessoryNameTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.ftms_accessory_name = stripRssi(ftmsAccessoryNameTextField.value); ftmsAccessoryNameTextField.showSaved(); window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
 
-                            UiButton {
-                                id: refreshFTMSAccessoryNameButton
-                                wrapsText: true
-                                text: qsTr("Refresh Devices List")
-                                Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
-                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                onClicked: refresh_bluetooth_devices_clicked();
-                            }                                                        
+//                             UiButton {
+//                                 id: refreshFTMSAccessoryNameButton
+//                                 wrapsText: true
+//                                 text: qsTr("Refresh Devices List")
+//                                 Layout.maximumWidth: window.ui.modern ? parent.width : Number.POSITIVE_INFINITY
+//                                 Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                 onClicked: refresh_bluetooth_devices_clicked();
+//                             }                                                        
 
-                            IndicatorOnlySwitch {
-                                id: ss2kPelotonDelegate
-                                text: qsTr("Peloton Bike")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.ss2k_peloton
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.ss2k_peloton = checked; window.settings_restart_to_apply = true; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 id: ss2kPelotonDelegate
+//                                 text: qsTr("Peloton Bike")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.ss2k_peloton
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.ss2k_peloton = checked; window.settings_restart_to_apply = true; }
+//                             }
 
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelSS2KShiftStep
-                                    text: qsTr("Shift Step")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: ss2kShiftStepTextField
-                                    savedText: settings.ss2k_shift_step
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: settings.ss2k_shift_step = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okSS2kShiftStep
-                                    text: qsTr("OK")
-                                    enabled: ss2kShiftStepTextField.valid && ss2kShiftStepTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.ss2k_shift_step = ss2kShiftStepTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelSS2KMaxResistance
-                                    text: qsTr("Max Resistance")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: ss2kMaxResistanceTextField
-                                    savedText: settings.ss2k_max_resistance
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: settings.ss2k_max_resistance = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okSS2kMaxResistance
-                                    text: qsTr("OK")
-                                    enabled: ss2kMaxResistanceTextField.valid && ss2kMaxResistanceTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.ss2k_max_resistance = ss2kMaxResistanceTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    id: labelSS2KMinResistance
-                                    text: qsTr("Min Resistance")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-                                    id: ss2kMinResistanceTextField
-                                    savedText: settings.ss2k_min_resistance
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: settings.ss2k_min_resistance = value
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    id: okSS2kMinResistance
-                                    text: qsTr("OK")
-                                    enabled: ss2kMinResistanceTextField.valid && ss2kMinResistanceTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.ss2k_min_resistance = ss2kMinResistanceTextField.value; toast.show(qsTr("Setting saved!")); }
-                                }
-                            }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelSS2KShiftStep
+//                                     text: qsTr("Shift Step")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: ss2kShiftStepTextField
+//                                     savedText: settings.ss2k_shift_step
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: settings.ss2k_shift_step = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okSS2kShiftStep
+//                                     text: qsTr("OK")
+//                                     enabled: ss2kShiftStepTextField.valid && ss2kShiftStepTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.ss2k_shift_step = ss2kShiftStepTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelSS2KMaxResistance
+//                                     text: qsTr("Max Resistance")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: ss2kMaxResistanceTextField
+//                                     savedText: settings.ss2k_max_resistance
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: settings.ss2k_max_resistance = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okSS2kMaxResistance
+//                                     text: qsTr("OK")
+//                                     enabled: ss2kMaxResistanceTextField.valid && ss2kMaxResistanceTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.ss2k_max_resistance = ss2kMaxResistanceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     id: labelSS2KMinResistance
+//                                     text: qsTr("Min Resistance")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+//                                     id: ss2kMinResistanceTextField
+//                                     savedText: settings.ss2k_min_resistance
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: settings.ss2k_min_resistance = value
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     id: okSS2kMinResistance
+//                                     text: qsTr("OK")
+//                                     enabled: ss2kMinResistanceTextField.valid && ss2kMinResistanceTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.ss2k_min_resistance = ss2kMinResistanceTextField.value; toast.show(qsTr("Setting saved!")); }
+//                                 }
+//                             }
 
-                            AccordionElement {
-                                id: ftmsAccessoryAdvancedOptionsAccordion
-                                title: qsTr("Advanced SmartSpin2k Calibration")
-                                indicatRectColor: Material.color(Material.Grey)
-                                textColor: Material.color(Material.Blue)
-                                color: Material.backgroundColor
-                                accordionContent: ColumnLayout {
-                                    spacing: 10
-                                    RowLayout {
-                                        spacing: 10
-                                        Label {
-                                            id: labelSS2KResistanceSample1
-                                            text: qsTr("Resistance Sample 1")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: ss2kResistanceSample1TextField
-                                            savedText: settings.ss2k_resistance_sample_1
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            inputMethodHints: Qt.ImhDigitsOnly
-                                            onAccepted: { settings.ss2k_resistance_sample_1 = value; window.settings_restart_to_apply = true; }
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okSS2kResistanceSample1
-                                            text: qsTr("OK")
-                                            enabled: ss2kResistanceSample1TextField.valid && ss2kResistanceSample1TextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.ss2k_resistance_sample_1 = ss2kResistanceSample1TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
-                                    RowLayout {
-                                        Label {
-                                            id: labelSS2KShiftStepSample1
-                                            text: qsTr("Shift Step Sample 1")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: ss2kShiftStepSample1TextField
-                                            savedText: settings.ss2k_shift_step_sample_1
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            inputMethodHints: Qt.ImhDigitsOnly
-                                            onAccepted: { settings.ss2k_shift_step_sample_1 = value; window.settings_restart_to_apply = true; }
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okSS2kShiftStepSample1
-                                            text: qsTr("OK")
-                                            enabled: ss2kShiftStepSample1TextField.valid && ss2kShiftStepSample1TextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.ss2k_shift_step_sample_1 = ss2kShiftStepSample1TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
-                                    RowLayout {
-                                        spacing: 10
-                                        Label {
-                                            id: labelSS2KResistanceSample2
-                                            text: qsTr("Resistance Sample 2")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: ss2kResistanceSample2TextField
-                                            savedText: settings.ss2k_resistance_sample_2
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            inputMethodHints: Qt.ImhDigitsOnly
-                                            onAccepted: { settings.ss2k_resistance_sample_2 = value; window.settings_restart_to_apply = true; }
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okSS2kResistanceSample2
-                                            text: qsTr("OK")
-                                            enabled: ss2kResistanceSample2TextField.valid && ss2kResistanceSample2TextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.ss2k_resistance_sample_2 = ss2kResistanceSample2TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
-                                    RowLayout {
-                                        Label {
-                                            id: labelSS2KShiftStepSample2
-                                            text: qsTr("Shift Step Sample 2")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: ss2kShiftStepSample2TextField
-                                            savedText: settings.ss2k_shift_step_sample_2
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            inputMethodHints: Qt.ImhDigitsOnly
-                                            onAccepted: { settings.ss2k_shift_step_sample_2 = value; window.settings_restart_to_apply = true; }
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okSS2kShiftStepSample2
-                                            text: qsTr("OK")
-                                            enabled: ss2kShiftStepSample2TextField.valid && ss2kShiftStepSample2TextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.ss2k_shift_step_sample_2 = ss2kShiftStepSample2TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
-                                    RowLayout {
-                                        spacing: 10
-                                        Label {
-                                            id: labelSS2KResistanceSample3
-                                            text: qsTr("Resistance Sample 3")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: ss2kResistanceSample3TextField
-                                            savedText: settings.ss2k_resistance_sample_3
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            inputMethodHints: Qt.ImhDigitsOnly
-                                            onAccepted: { settings.ss2k_resistance_sample_3 = value; window.settings_restart_to_apply = true; }
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okSS2kResistanceSample3
-                                            text: qsTr("OK")
-                                            enabled: ss2kResistanceSample3TextField.valid && ss2kResistanceSample3TextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.ss2k_resistance_sample_3 = ss2kResistanceSample3TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
-                                    RowLayout {
-                                        Label {
-                                            id: labelSS2KShiftStepSample3
-                                            text: qsTr("Shift Step Sample 3")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: ss2kShiftStepSample3TextField
-                                            savedText: settings.ss2k_shift_step_sample_3
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            inputMethodHints: Qt.ImhDigitsOnly
-                                            onAccepted: { settings.ss2k_shift_step_sample_3 = value; window.settings_restart_to_apply = true; }
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okSS2kShiftStepSample3
-                                            text: qsTr("OK")
-                                            enabled: ss2kShiftStepSample3TextField.valid && ss2kShiftStepSample3TextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.ss2k_shift_step_sample_3 = ss2kShiftStepSample3TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
-                                    RowLayout {
-                                        spacing: 10
-                                        Label {
-                                            id: labelSS2KResistanceSample4
-                                            text: qsTr("Resistance Sample 4")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: ss2kResistanceSample4TextField
-                                            savedText: settings.ss2k_resistance_sample_4
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            inputMethodHints: Qt.ImhDigitsOnly
-                                            onAccepted: { settings.ss2k_resistance_sample_4 = value; window.settings_restart_to_apply = true; }
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okSS2kResistanceSample4
-                                            text: qsTr("OK")
-                                            enabled: ss2kResistanceSample4TextField.valid && ss2kResistanceSample4TextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.ss2k_resistance_sample_4 = ss2kResistanceSample4TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
-                                    RowLayout {
-                                        Label {
-                                            id: labelSS2KShiftStepSample4
-                                            text: qsTr("Shift Step Sample 4")
-                                            wrapMode: window.labelWrap
-                                            Layout.fillWidth: true
-                                        }
-                                        SettingsNumberField {
-                                            id: ss2kShiftStepSample4TextField
-                                            savedText: settings.ss2k_shift_step_sample_4
-                                            horizontalAlignment: Text.AlignRight
-                                            Layout.fillHeight: false
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            inputMethodHints: Qt.ImhDigitsOnly
-                                            onAccepted: { settings.ss2k_shift_step_sample_4 = value; window.settings_restart_to_apply = true; }
-                                            onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                        }
-                                        UiButton {
-                                            id: okSS2kShiftStepSample4
-                                            text: qsTr("OK")
-                                            enabled: ss2kShiftStepSample4TextField.valid && ss2kShiftStepSample4TextField.dirty
-                                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                            onClicked: { settings.ss2k_shift_step_sample_4 = ss2kShiftStepSample4TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+//                             AccordionElement {
+//                                 id: ftmsAccessoryAdvancedOptionsAccordion
+//                                 title: qsTr("Advanced SmartSpin2k Calibration")
+//                                 indicatRectColor: Material.color(Material.Grey)
+//                                 textColor: Material.color(Material.Blue)
+//                                 color: Material.backgroundColor
+//                                 accordionContent: ColumnLayout {
+//                                     spacing: 10
+//                                     RowLayout {
+//                                         spacing: 10
+//                                         Label {
+//                                             id: labelSS2KResistanceSample1
+//                                             text: qsTr("Resistance Sample 1")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: ss2kResistanceSample1TextField
+//                                             savedText: settings.ss2k_resistance_sample_1
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             inputMethodHints: Qt.ImhDigitsOnly
+//                                             onAccepted: { settings.ss2k_resistance_sample_1 = value; window.settings_restart_to_apply = true; }
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okSS2kResistanceSample1
+//                                             text: qsTr("OK")
+//                                             enabled: ss2kResistanceSample1TextField.valid && ss2kResistanceSample1TextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.ss2k_resistance_sample_1 = ss2kResistanceSample1TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
+//                                     RowLayout {
+//                                         Label {
+//                                             id: labelSS2KShiftStepSample1
+//                                             text: qsTr("Shift Step Sample 1")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: ss2kShiftStepSample1TextField
+//                                             savedText: settings.ss2k_shift_step_sample_1
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             inputMethodHints: Qt.ImhDigitsOnly
+//                                             onAccepted: { settings.ss2k_shift_step_sample_1 = value; window.settings_restart_to_apply = true; }
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okSS2kShiftStepSample1
+//                                             text: qsTr("OK")
+//                                             enabled: ss2kShiftStepSample1TextField.valid && ss2kShiftStepSample1TextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.ss2k_shift_step_sample_1 = ss2kShiftStepSample1TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
+//                                     RowLayout {
+//                                         spacing: 10
+//                                         Label {
+//                                             id: labelSS2KResistanceSample2
+//                                             text: qsTr("Resistance Sample 2")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: ss2kResistanceSample2TextField
+//                                             savedText: settings.ss2k_resistance_sample_2
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             inputMethodHints: Qt.ImhDigitsOnly
+//                                             onAccepted: { settings.ss2k_resistance_sample_2 = value; window.settings_restart_to_apply = true; }
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okSS2kResistanceSample2
+//                                             text: qsTr("OK")
+//                                             enabled: ss2kResistanceSample2TextField.valid && ss2kResistanceSample2TextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.ss2k_resistance_sample_2 = ss2kResistanceSample2TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
+//                                     RowLayout {
+//                                         Label {
+//                                             id: labelSS2KShiftStepSample2
+//                                             text: qsTr("Shift Step Sample 2")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: ss2kShiftStepSample2TextField
+//                                             savedText: settings.ss2k_shift_step_sample_2
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             inputMethodHints: Qt.ImhDigitsOnly
+//                                             onAccepted: { settings.ss2k_shift_step_sample_2 = value; window.settings_restart_to_apply = true; }
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okSS2kShiftStepSample2
+//                                             text: qsTr("OK")
+//                                             enabled: ss2kShiftStepSample2TextField.valid && ss2kShiftStepSample2TextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.ss2k_shift_step_sample_2 = ss2kShiftStepSample2TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
+//                                     RowLayout {
+//                                         spacing: 10
+//                                         Label {
+//                                             id: labelSS2KResistanceSample3
+//                                             text: qsTr("Resistance Sample 3")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: ss2kResistanceSample3TextField
+//                                             savedText: settings.ss2k_resistance_sample_3
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             inputMethodHints: Qt.ImhDigitsOnly
+//                                             onAccepted: { settings.ss2k_resistance_sample_3 = value; window.settings_restart_to_apply = true; }
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okSS2kResistanceSample3
+//                                             text: qsTr("OK")
+//                                             enabled: ss2kResistanceSample3TextField.valid && ss2kResistanceSample3TextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.ss2k_resistance_sample_3 = ss2kResistanceSample3TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
+//                                     RowLayout {
+//                                         Label {
+//                                             id: labelSS2KShiftStepSample3
+//                                             text: qsTr("Shift Step Sample 3")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: ss2kShiftStepSample3TextField
+//                                             savedText: settings.ss2k_shift_step_sample_3
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             inputMethodHints: Qt.ImhDigitsOnly
+//                                             onAccepted: { settings.ss2k_shift_step_sample_3 = value; window.settings_restart_to_apply = true; }
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okSS2kShiftStepSample3
+//                                             text: qsTr("OK")
+//                                             enabled: ss2kShiftStepSample3TextField.valid && ss2kShiftStepSample3TextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.ss2k_shift_step_sample_3 = ss2kShiftStepSample3TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
+//                                     RowLayout {
+//                                         spacing: 10
+//                                         Label {
+//                                             id: labelSS2KResistanceSample4
+//                                             text: qsTr("Resistance Sample 4")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: ss2kResistanceSample4TextField
+//                                             savedText: settings.ss2k_resistance_sample_4
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             inputMethodHints: Qt.ImhDigitsOnly
+//                                             onAccepted: { settings.ss2k_resistance_sample_4 = value; window.settings_restart_to_apply = true; }
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okSS2kResistanceSample4
+//                                             text: qsTr("OK")
+//                                             enabled: ss2kResistanceSample4TextField.valid && ss2kResistanceSample4TextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.ss2k_resistance_sample_4 = ss2kResistanceSample4TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
+//                                     RowLayout {
+//                                         Label {
+//                                             id: labelSS2KShiftStepSample4
+//                                             text: qsTr("Shift Step Sample 4")
+//                                             wrapMode: window.labelWrap
+//                                             Layout.fillWidth: true
+//                                         }
+//                                         SettingsNumberField {
+//                                             id: ss2kShiftStepSample4TextField
+//                                             savedText: settings.ss2k_shift_step_sample_4
+//                                             horizontalAlignment: Text.AlignRight
+//                                             Layout.fillHeight: false
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             inputMethodHints: Qt.ImhDigitsOnly
+//                                             onAccepted: { settings.ss2k_shift_step_sample_4 = value; window.settings_restart_to_apply = true; }
+//                                             onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                         }
+//                                         UiButton {
+//                                             id: okSS2kShiftStepSample4
+//                                             text: qsTr("OK")
+//                                             enabled: ss2kShiftStepSample4TextField.valid && ss2kShiftStepSample4TextField.dirty
+//                                             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                             onClicked: { settings.ss2k_shift_step_sample_4 = ss2kShiftStepSample4TextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                         }
+//                                     }
+//                                 }
+//                             }
+//                         }
+//                     }
 
                     AccordionElement {
                         id: fitmetriaFanFitOptionsAccordion
@@ -20014,535 +20036,536 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         }
                     }*/
 
-                AccordionElement {
-                        title: qsTr("Shimano Di2 Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
+                // Rowing and cycling options, commented out in this fork
+//                 AccordionElement {
+//                         title: qsTr("Shimano Di2 Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
 
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                text: qsTr("Shimano Di2 (D-FLY)")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.shimano_di2_controller
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
-                                Accessible.onPressAction: { toggle(); settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
-                                onClicked: { settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
-                            }
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Shimano Di2 (D-FLY)")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.shimano_di2_controller
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 // Qt 5.15: a double tap of the screen reader does not reach onClicked
+//                                 Accessible.onPressAction: { toggle(); settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
+//                                 onClicked: { settings.shimano_di2_controller = checked; window.settings_restart_to_apply = true; }
+//                             }
 
-                            Label {
-                                text: qsTr("Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Use your Di2 hood buttons to change gears on QZ. In E-TUBE Project, assign one button to D-FLY Ch1 (gear up) and one to D-FLY Ch2 (gear down), then close E-TUBE so the derailleur is free to connect.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            IndicatorOnlySwitch {
-                                text: qsTr("Swap Ch1 / Ch2")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.shimano_di2_swap
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                // Qt 5.15: a double tap of the screen reader does not reach onClicked
-                                Accessible.onPressAction: { toggle(); settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
-                                onClicked: { settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Swap Ch1 / Ch2")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.shimano_di2_swap
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 // Qt 5.15: a double tap of the screen reader does not reach onClicked
+//                                 Accessible.onPressAction: { toggle(); settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
+//                                 onClicked: { settings.shimano_di2_swap = checked; window.settings_restart_to_apply = true; }
+//                             }
 
-                            Label {
-                                text: qsTr("Ch1 becomes gear down and Ch2 gear up.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
+//                             Label {
+//                                 text: qsTr("Ch1 becomes gear down and Ch2 gear up.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
 
-                AccordionElement {
-                        title: qsTr("Thinkrider Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
+//                 AccordionElement {
+//                         title: qsTr("Thinkrider Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
 
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                text: qsTr("Thinkrider Controller")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.thinkrider_controller
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.thinkrider_controller = checked; window.settings_restart_to_apply = true; }
-                            }
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Thinkrider Controller")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.thinkrider_controller
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.thinkrider_controller = checked; window.settings_restart_to_apply = true; }
+//                             }
 
-                            Label {
-                                text: qsTr("Thinkrider VS200 remote controller. Use it to change gears on QZ!")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
+//                             Label {
+//                                 text: qsTr("Thinkrider VS200 remote controller. Use it to change gears on QZ!")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
 
-                AccordionElement {
-                        title: qsTr("CYCPLUS Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
+//                 AccordionElement {
+//                         title: qsTr("CYCPLUS Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
 
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                text: "CYCPLUS BC2 Controller"
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.cycplus_bc2_controller
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.cycplus_bc2_controller = checked; window.settings_restart_to_apply = true; }
-                            }
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 text: "CYCPLUS BC2 Controller"
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.cycplus_bc2_controller
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.cycplus_bc2_controller = checked; window.settings_restart_to_apply = true; }
+//                             }
 
-                            Label {
-                                text: qsTr("CYCPLUS BC2 virtual shifter. Use it to change gears on QZ!")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }
+//                             Label {
+//                                 text: qsTr("CYCPLUS BC2 virtual shifter. Use it to change gears on QZ!")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }
 
-                AccordionElement {
-                        title: qsTr("Zwift Devices Options")
-                        indicatRectColor: Material.color(Material.Grey)
-                        textColor: Material.color(Material.Yellow)
-                        color: Material.backgroundColor
+//                 AccordionElement {
+//                         title: qsTr("Zwift Devices Options")
+//                         indicatRectColor: Material.color(Material.Grey)
+//                         textColor: Material.color(Material.Yellow)
+//                         color: Material.backgroundColor
 
-                        accordionContent: ColumnLayout {
-                            spacing: 0
-                            IndicatorOnlySwitch {
-                                text: qsTr("Zwift Click")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.zwift_click
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.zwift_click = checked; window.settings_restart_to_apply = true; }
-                            }
+//                         accordionContent: ColumnLayout {
+//                             spacing: 0
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Zwift Click")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.zwift_click
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.zwift_click = checked; window.settings_restart_to_apply = true; }
+//                             }
 
-                            Label {
-                                text: qsTr("Use it to change the gears on QZ!")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Use it to change the gears on QZ!")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            IndicatorOnlySwitch {
-                                text: qsTr("Use Zwift Right Controller Only")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.zwift_right_controller_only
-                                enabled: settings.zwift_click
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.zwift_right_controller_only = checked; window.settings_restart_to_apply = true; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Use Zwift Right Controller Only")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.zwift_right_controller_only
+//                                 enabled: settings.zwift_click
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.zwift_right_controller_only = checked; window.settings_restart_to_apply = true; }
+//                             }
 
-                            Label {
-                                text: qsTr("Doesn't require a Zwift unlock.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Doesn't require a Zwift unlock.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            IndicatorOnlySwitch {
-                                text: qsTr("Zwift Play")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.zwift_play
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.zwift_play = checked; window.settings_restart_to_apply = true; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Zwift Play")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.zwift_play
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.zwift_play = checked; window.settings_restart_to_apply = true; }
+//                             }
 
-                            Label {
-                                text: qsTr("Also for Elite Square. Use it to change the gears on QZ!")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Also for Elite Square. Use it to change the gears on QZ!")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            IndicatorOnlySwitch {
-                                text: qsTr("Zwift Play Vibration")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.zwift_play_vibration
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.zwift_play_vibration = checked; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Zwift Play Vibration")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.zwift_play_vibration
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.zwift_play_vibration = checked; }
+//                             }
 
-                            Label {
-                                text: qsTr("Enable vibration feedback on Zwift Play controllers when changing gears. Default: enabled.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }                            
+//                             Label {
+//                                 text: qsTr("Enable vibration feedback on Zwift Play controllers when changing gears. Default: enabled.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }                            
 
-                            IndicatorOnlySwitch {
-                                text: qsTr("Buttons debouncing")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.gears_volume_debouncing
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.gears_volume_debouncing = checked; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Buttons debouncing")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.gears_volume_debouncing
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.gears_volume_debouncing = checked; }
+//                             }
 
-                            Label {
-                                text: qsTr("Debounce the buttons, so you will only see 1 gear step even if you are keep pressing the buttons.  Default is off.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Debounce the buttons, so you will only see 1 gear step even if you are keep pressing the buttons.  Default is off.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            IndicatorOnlySwitch {
-                                text: qsTr("Swap sides")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.zwiftplay_swap
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.zwiftplay_swap = checked; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Swap sides")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.zwiftplay_swap
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.zwiftplay_swap = checked; }
+//                             }
 
-                            Label {
-                                text: qsTr("You can swap the left to the right controller and viceversa.  Default is off.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("You can swap the left to the right controller and viceversa.  Default is off.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            IndicatorOnlySwitch {
-                                text: qsTr("Use Zwift app ratio for gears (Experimental)")
-                                spacing: 0
-                                bottomPadding: 0
-                                topPadding: 0
-                                rightPadding: 0
-                                leftPadding: 0
-                                clip: false
-                                checked: settings.gears_zwift_ratio
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                onClicked: { settings.gears_zwift_ratio = checked; }
-                            }
+//                             IndicatorOnlySwitch {
+//                                 text: qsTr("Use Zwift app ratio for gears (Experimental)")
+//                                 spacing: 0
+//                                 bottomPadding: 0
+//                                 topPadding: 0
+//                                 rightPadding: 0
+//                                 leftPadding: 0
+//                                 clip: false
+//                                 checked: settings.gears_zwift_ratio
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 onClicked: { settings.gears_zwift_ratio = checked; }
+//                             }
 
-                            Label {
-                                text: qsTr("Use the zwift gears table instead of the QZ classic gears algorithm.  Default is off.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Use the zwift gears table instead of the QZ classic gears algorithm.  Default is off.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            Label {
-                                text: qsTr("Gear Controls")
-                                // Modern look: a subheader of the section, Title Small 14 Medium in the accent
-                                font.weight: window.ui.modern ? Font.Medium : Font.Bold
-                                font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 2)
-                                color: window.ui.modern ? window.ui.accent : enabled ? Material.foreground : Material.hintTextColor // classic: as Label of the Material style
-                                Layout.fillWidth: true
-                                Layout.topMargin: 20
-                                wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
-                            }
+//                             Label {
+//                                 text: qsTr("Gear Controls")
+//                                 // Modern look: a subheader of the section, Title Small 14 Medium in the accent
+//                                 font.weight: window.ui.modern ? Font.Medium : Font.Bold
+//                                 font.pixelSize: window.ui.modern ? window.ui.fontLabelLarge : window.fontPx(Qt.application.font.pixelSize + 2)
+//                                 color: window.ui.modern ? window.ui.accent : enabled ? Material.foreground : Material.hintTextColor // classic: as Label of the Material style
+//                                 Layout.fillWidth: true
+//                                 Layout.topMargin: 20
+//                                 wrapMode: window.ui.modern ? Text.WordWrap : window.labelWrap
+//                             }
 
-                            Label {
-                                text: qsTr("Assign each physical button to Gear Up, Gear Down or Disabled. Applies before the Swap sides option above.")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
+//                             Label {
+//                                 text: qsTr("Assign each physical button to Gear Up, Gear Down or Disabled. Applies before the Swap sides option above.")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
 
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Shifter Up (LS1):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
-                                    currentIndex: settings.zwiftplay_gear_ls1
-                                    onActivated: settings.zwiftplay_gear_ls1 = currentIndex
-                                }
-                            }
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Shifter Up (LS1):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
+//                                     currentIndex: settings.zwiftplay_gear_ls1
+//                                     onActivated: settings.zwiftplay_gear_ls1 = currentIndex
+//                                 }
+//                             }
 
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Shifter Down (LS2):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
-                                    currentIndex: settings.zwiftplay_gear_ls2
-                                    onActivated: settings.zwiftplay_gear_ls2 = currentIndex
-                                }
-                            }
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Shifter Down (LS2):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
+//                                     currentIndex: settings.zwiftplay_gear_ls2
+//                                     onActivated: settings.zwiftplay_gear_ls2 = currentIndex
+//                                 }
+//                             }
 
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right Shifter Up (RS1):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
-                                    currentIndex: settings.zwiftplay_gear_rs1
-                                    onActivated: settings.zwiftplay_gear_rs1 = currentIndex
-                                }
-                            }
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right Shifter Up (RS1):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
+//                                     currentIndex: settings.zwiftplay_gear_rs1
+//                                     onActivated: settings.zwiftplay_gear_rs1 = currentIndex
+//                                 }
+//                             }
 
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right Shifter Down (RS2):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
-                                    currentIndex: settings.zwiftplay_gear_rs2
-                                    onActivated: settings.zwiftplay_gear_rs2 = currentIndex
-                                }
-                            }
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right Shifter Down (RS2):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
+//                                     currentIndex: settings.zwiftplay_gear_rs2
+//                                     onActivated: settings.zwiftplay_gear_rs2 = currentIndex
+//                                 }
+//                             }
 
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Left Paddle (ZL):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
-                                    currentIndex: settings.zwiftplay_gear_paddle_left
-                                    onActivated: settings.zwiftplay_gear_paddle_left = currentIndex
-                                }
-                            }
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Left Paddle (ZL):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
+//                                     currentIndex: settings.zwiftplay_gear_paddle_left
+//                                     onActivated: settings.zwiftplay_gear_paddle_left = currentIndex
+//                                 }
+//                             }
 
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Right Paddle (ZR):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
-                                    currentIndex: settings.zwiftplay_gear_paddle_right
-                                    onActivated: settings.zwiftplay_gear_paddle_right = currentIndex
-                                }
-                            }
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Right Paddle (ZR):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
+//                                     currentIndex: settings.zwiftplay_gear_paddle_right
+//                                     onActivated: settings.zwiftplay_gear_paddle_right = currentIndex
+//                                 }
+//                             }
 
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Power Up (LB):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
-                                    currentIndex: settings.zwiftplay_gear_lb
-                                    onActivated: settings.zwiftplay_gear_lb = currentIndex
-                                }
-                            }
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Power Up (LB):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
+//                                     currentIndex: settings.zwiftplay_gear_lb
+//                                     onActivated: settings.zwiftplay_gear_lb = currentIndex
+//                                 }
+//                             }
 
-                            UiSettingsRow {
-                                Label {
-                                    Layout.columnSpan: parent.stackedRow ? parent.columns : 1
-                                    text: qsTr("Ride On (RB):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                UiComboBox {
-                                    model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
-                                    currentIndex: settings.zwiftplay_gear_rb
-                                    onActivated: settings.zwiftplay_gear_rb = currentIndex
-                                }
-                            }
+//                             UiSettingsRow {
+//                                 Label {
+//                                     Layout.columnSpan: parent.stackedRow ? parent.columns : 1
+//                                     text: qsTr("Ride On (RB):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 UiComboBox {
+//                                     model: [qsTr("Disabled"), qsTr("Gear Up"), qsTr("Gear Down")]
+//                                     currentIndex: settings.zwiftplay_gear_rb
+//                                     onActivated: settings.zwiftplay_gear_rb = currentIndex
+//                                 }
+//                             }
 
-                            RowLayout {
-                                spacing: 10
-                                Label {
-                                    text: qsTr("Pool time (ms):")
-                                    wrapMode: window.labelWrap
-                                    Layout.fillWidth: true
-                                }
-                                SettingsNumberField {
-																		id: zwiftDevPollTimeTextField
-																		minimum: 1
-																		decimals: 0
-                                    savedText: settings.poll_device_time
-                                    horizontalAlignment: Text.AlignRight
-                                    Layout.fillHeight: false
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    inputMethodHints: Qt.ImhDigitsOnly
-                                    onAccepted: if (valid) { settings.poll_device_time = value; window.settings_restart_to_apply = true; }
-                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                }
-                                UiButton {
-                                    text: qsTr("OK")
-                                    enabled: zwiftDevPollTimeTextField.valid && zwiftDevPollTimeTextField.dirty
-                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                    onClicked: { settings.poll_device_time = zwiftDevPollTimeTextField.value; toast.show(qsTr("Setting saved!")); window.settings_restart_to_apply = true;}
-                                }
-                            }
-                            Label {
-                                text: qsTr("Default: 200ms. Lower it if you want to improve the gear reactivity. Warning: lowering this value will cause more power used on the QZ device")
-                                font.bold: !window.ui.modern
-                                font.italic: !window.ui.modern
-                                font.pixelSize: window.fontHint
-                                bottomPadding: window.hintGap
-                                textFormat: Text.PlainText
-                                wrapMode: Text.WordWrap
-                                verticalAlignment: Text.AlignVCenter
-                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                Layout.fillWidth: true
-                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                            }
-                        }
-                    }                    
+//                             RowLayout {
+//                                 spacing: 10
+//                                 Label {
+//                                     text: qsTr("Pool time (ms):")
+//                                     wrapMode: window.labelWrap
+//                                     Layout.fillWidth: true
+//                                 }
+//                                 SettingsNumberField {
+// 																		id: zwiftDevPollTimeTextField
+// 																		minimum: 1
+// 																		decimals: 0
+//                                     savedText: settings.poll_device_time
+//                                     horizontalAlignment: Text.AlignRight
+//                                     Layout.fillHeight: false
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     inputMethodHints: Qt.ImhDigitsOnly
+//                                     onAccepted: if (valid) { settings.poll_device_time = value; window.settings_restart_to_apply = true; }
+//                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                 }
+//                                 UiButton {
+//                                     text: qsTr("OK")
+//                                     enabled: zwiftDevPollTimeTextField.valid && zwiftDevPollTimeTextField.dirty
+//                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                     onClicked: { settings.poll_device_time = zwiftDevPollTimeTextField.value; toast.show(qsTr("Setting saved!")); window.settings_restart_to_apply = true;}
+//                                 }
+//                             }
+//                             Label {
+//                                 text: qsTr("Default: 200ms. Lower it if you want to improve the gear reactivity. Warning: lowering this value will cause more power used on the QZ device")
+//                                 font.bold: !window.ui.modern
+//                                 font.italic: !window.ui.modern
+//                                 font.pixelSize: window.fontHint
+//                                 bottomPadding: window.hintGap
+//                                 textFormat: Text.PlainText
+//                                 wrapMode: Text.WordWrap
+//                                 verticalAlignment: Text.AlignVCenter
+//                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                 Layout.fillWidth: true
+//                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                             }
+//                         }
+//                     }                    
                 }
             }
 
@@ -20842,199 +20865,200 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                                     }
 
-                                    IndicatorOnlySwitch {
-                                        id: virtualDeviceEchelonDelegate
-                                        text: qsTr("Virtual Echelon")
-                                        spacing: 0
-                                        bottomPadding: 0
-                                        topPadding: 0
-                                        rightPadding: 0
-                                        leftPadding: 0
-                                        clip: false
-                                        checked: settings.virtual_device_echelon
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        onClicked: { settings.virtual_device_echelon = checked; window.settings_restart_to_apply = true; }
-                                    }
+                                    // Rowing and cycling options, commented out in this fork
+//                                     IndicatorOnlySwitch {
+//                                         id: virtualDeviceEchelonDelegate
+//                                         text: qsTr("Virtual Echelon")
+//                                         spacing: 0
+//                                         bottomPadding: 0
+//                                         topPadding: 0
+//                                         rightPadding: 0
+//                                         leftPadding: 0
+//                                         clip: false
+//                                         checked: settings.virtual_device_echelon
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         onClicked: { settings.virtual_device_echelon = checked; window.settings_restart_to_apply = true; }
+//                                     }
 
-                                    Label {
-                                        text: qsTr("Enables QZ to communicate with the Echelon app. This setting can only be used with iOS running QZ and iOS running the Echelon app. Default is off.")
-                                        font.bold: !window.ui.modern
-                                        font.italic: !window.ui.modern
-                                        font.pixelSize: window.fontHint
-                                        bottomPadding: window.hintGap
-                                        textFormat: Text.PlainText
-                                        wrapMode: Text.WordWrap
-                                        verticalAlignment: Text.AlignVCenter
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                                    }
+//                                     Label {
+//                                         text: qsTr("Enables QZ to communicate with the Echelon app. This setting can only be used with iOS running QZ and iOS running the Echelon app. Default is off.")
+//                                         font.bold: !window.ui.modern
+//                                         font.italic: !window.ui.modern
+//                                         font.pixelSize: window.fontHint
+//                                         bottomPadding: window.hintGap
+//                                         textFormat: Text.PlainText
+//                                         wrapMode: Text.WordWrap
+//                                         verticalAlignment: Text.AlignVCenter
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                                     }
 
-                                    IndicatorOnlySwitch {
-                                        id: virtualDeviceRowerDelegate
-                                        text: qsTr("Virtual Rower")
-                                        spacing: 0
-                                        bottomPadding: 0
-                                        topPadding: 0
-                                        rightPadding: 0
-                                        leftPadding: 0
-                                        clip: false
-                                        checked: settings.virtual_device_rower
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        onClicked: { settings.virtual_device_rower = checked; window.settings_restart_to_apply = true; }
-                                    }
+//                                     IndicatorOnlySwitch {
+//                                         id: virtualDeviceRowerDelegate
+//                                         text: qsTr("Virtual Rower")
+//                                         spacing: 0
+//                                         bottomPadding: 0
+//                                         topPadding: 0
+//                                         rightPadding: 0
+//                                         leftPadding: 0
+//                                         clip: false
+//                                         checked: settings.virtual_device_rower
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         onClicked: { settings.virtual_device_rower = checked; window.settings_restart_to_apply = true; }
+//                                     }
 
-                                    Label {
-                                        text: qsTr("Enables QZ to send a rower Bluetooth profile instead of a bike profile to third party apps that support rowing (examples: Kinomap and BitGym). This should be off for Zwift. Default is off.")
-                                        font.bold: !window.ui.modern
-                                        font.italic: !window.ui.modern
-                                        font.pixelSize: window.fontHint
-                                        bottomPadding: window.hintGap
-                                        textFormat: Text.PlainText
-                                        wrapMode: Text.WordWrap
-                                        verticalAlignment: Text.AlignVCenter
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                                    }
+//                                     Label {
+//                                         text: qsTr("Enables QZ to send a rower Bluetooth profile instead of a bike profile to third party apps that support rowing (examples: Kinomap and BitGym). This should be off for Zwift. Default is off.")
+//                                         font.bold: !window.ui.modern
+//                                         font.italic: !window.ui.modern
+//                                         font.pixelSize: window.fontHint
+//                                         bottomPadding: window.hintGap
+//                                         textFormat: Text.PlainText
+//                                         wrapMode: Text.WordWrap
+//                                         verticalAlignment: Text.AlignVCenter
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                                     }
 
-                                    IndicatorOnlySwitch {
-                                        id: virtualDeviceRowerPm5Delegate
-                                        text: qsTr("Virtual Rower as PM5")
-                                        spacing: 0
-                                        bottomPadding: 0
-                                        topPadding: 0
-                                        rightPadding: 0
-                                        leftPadding: 0
-                                        clip: false
-                                        checked: settings.virtual_device_rower_pm5
-                                        enabled: !settings.virtual_device_onlyheart
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        visible: settings.virtual_device_rower
-                                        onClicked: { settings.virtual_device_rower_pm5 = checked; window.settings_restart_to_apply = true; }
-                                    }
+//                                     IndicatorOnlySwitch {
+//                                         id: virtualDeviceRowerPm5Delegate
+//                                         text: qsTr("Virtual Rower as PM5")
+//                                         spacing: 0
+//                                         bottomPadding: 0
+//                                         topPadding: 0
+//                                         rightPadding: 0
+//                                         leftPadding: 0
+//                                         clip: false
+//                                         checked: settings.virtual_device_rower_pm5
+//                                         enabled: !settings.virtual_device_onlyheart
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         visible: settings.virtual_device_rower
+//                                         onClicked: { settings.virtual_device_rower_pm5 = checked; window.settings_restart_to_apply = true; }
+//                                     }
 
-                                    Label {
-                                        text: qsTr("When enabled, the virtual rower will use the Concept2 PM5 protocol instead of FTMS. This provides compatibility with apps like Mywhoosh that only support PM5 rowers. Default is off.")
-                                        font.bold: !window.ui.modern
-                                        font.italic: !window.ui.modern
-                                        font.pixelSize: window.fontHint
-                                        bottomPadding: window.hintGap
-                                        textFormat: Text.PlainText
-                                        wrapMode: Text.WordWrap
-                                        verticalAlignment: Text.AlignVCenter
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        visible: settings.virtual_device_rower
-                                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                                    }
+//                                     Label {
+//                                         text: qsTr("When enabled, the virtual rower will use the Concept2 PM5 protocol instead of FTMS. This provides compatibility with apps like Mywhoosh that only support PM5 rowers. Default is off.")
+//                                         font.bold: !window.ui.modern
+//                                         font.italic: !window.ui.modern
+//                                         font.pixelSize: window.fontHint
+//                                         bottomPadding: window.hintGap
+//                                         textFormat: Text.PlainText
+//                                         wrapMode: Text.WordWrap
+//                                         verticalAlignment: Text.AlignVCenter
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         visible: settings.virtual_device_rower
+//                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                                     }
 
-                                    Label {
-                                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Virtual Heart Only"))
-                                        font.bold: true
-                                        font.italic: true
-                                        font.pixelSize: window.fontHint
-                                        bottomPadding: window.hintGap
-                                        textFormat: Text.PlainText
-                                        wrapMode: Text.WordWrap
-                                        verticalAlignment: Text.AlignVCenter
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        visible: settings.virtual_device_rower && settings.virtual_device_onlyheart
-                                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
-                                    }
+//                                     Label {
+//                                         text: qsTr("Not active while “%1” is on.").arg(qsTr("Virtual Heart Only"))
+//                                         font.bold: true
+//                                         font.italic: true
+//                                         font.pixelSize: window.fontHint
+//                                         bottomPadding: window.hintGap
+//                                         textFormat: Text.PlainText
+//                                         wrapMode: Text.WordWrap
+//                                         verticalAlignment: Text.AlignVCenter
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         visible: settings.virtual_device_rower && settings.virtual_device_onlyheart
+//                                         color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
+//                                     }
 
-                                    AccordionElement {
-                                        id: virtualRowerOptionsAccordion
-                                        title: qsTr("Rower Options")
-                                        indicatRectColor: Material.color(Material.Grey)
-                                        textColor: Material.color(Material.Yellow)
-                                        color: Material.backgroundColor
-                                        visible: settings.virtual_device_rower
-                                        accordionContent: ColumnLayout {
-                                            spacing: 0
+//                                     AccordionElement {
+//                                         id: virtualRowerOptionsAccordion
+//                                         title: qsTr("Rower Options")
+//                                         indicatRectColor: Material.color(Material.Grey)
+//                                         textColor: Material.color(Material.Yellow)
+//                                         color: Material.backgroundColor
+//                                         visible: settings.virtual_device_rower
+//                                         accordionContent: ColumnLayout {
+//                                             spacing: 0
 
-                                            RowLayout {
-                                                spacing: 10
-                                                Label {
-                                                    text: qsTr("Cadence Gain")
-                                                    Layout.fillWidth: true
-                                                }
-                                                SettingsNumberField {
-                                                    id: virtualRowerCadenceGainTextField
-                                                    savedText: settings.virtual_device_rower_cadence_gain
-                                                    Accessible.name: qsTr("Cadence Gain") + ": " + text
-                                                    horizontalAlignment: Text.AlignRight
-                                                    Layout.fillHeight: false
-                                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                                    onAccepted: if (valid) { settings.virtual_device_rower_cadence_gain = value; window.settings_restart_to_apply = true; }
-                                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                                }
-                                                UiButton {
-                                                    text: qsTr("OK")
-                                                    enabled: virtualRowerCadenceGainTextField.valid && virtualRowerCadenceGainTextField.dirty
-                                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                                    onClicked: { settings.virtual_device_rower_cadence_gain = virtualRowerCadenceGainTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                                }
-                                            }
+//                                             RowLayout {
+//                                                 spacing: 10
+//                                                 Label {
+//                                                     text: qsTr("Cadence Gain")
+//                                                     Layout.fillWidth: true
+//                                                 }
+//                                                 SettingsNumberField {
+//                                                     id: virtualRowerCadenceGainTextField
+//                                                     savedText: settings.virtual_device_rower_cadence_gain
+//                                                     Accessible.name: qsTr("Cadence Gain") + ": " + text
+//                                                     horizontalAlignment: Text.AlignRight
+//                                                     Layout.fillHeight: false
+//                                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                                     onAccepted: if (valid) { settings.virtual_device_rower_cadence_gain = value; window.settings_restart_to_apply = true; }
+//                                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                                 }
+//                                                 UiButton {
+//                                                     text: qsTr("OK")
+//                                                     enabled: virtualRowerCadenceGainTextField.valid && virtualRowerCadenceGainTextField.dirty
+//                                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                                     onClicked: { settings.virtual_device_rower_cadence_gain = virtualRowerCadenceGainTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                                 }
+//                                             }
 
-                                            Label {
-                                                text: qsTr("Multiplier applied only to the stroke rate sent by the Virtual Rower. Default is 1.0; use 0.25 to convert BikeERG RPM to the requested EXR stroke rate.")
-                                                font.bold: !window.ui.modern
-                                                font.italic: !window.ui.modern
-                                                font.pixelSize: window.fontHint
-                                                bottomPadding: window.hintGap
-                                                textFormat: Text.PlainText
-                                                wrapMode: Text.WordWrap
-                                                verticalAlignment: Text.AlignVCenter
-                                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                                Layout.fillWidth: true
-                                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                                            }
+//                                             Label {
+//                                                 text: qsTr("Multiplier applied only to the stroke rate sent by the Virtual Rower. Default is 1.0; use 0.25 to convert BikeERG RPM to the requested EXR stroke rate.")
+//                                                 font.bold: !window.ui.modern
+//                                                 font.italic: !window.ui.modern
+//                                                 font.pixelSize: window.fontHint
+//                                                 bottomPadding: window.hintGap
+//                                                 textFormat: Text.PlainText
+//                                                 wrapMode: Text.WordWrap
+//                                                 verticalAlignment: Text.AlignVCenter
+//                                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                                 Layout.fillWidth: true
+//                                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                                             }
 
-                                            RowLayout {
-                                                spacing: 10
-                                                Label {
-                                                    text: qsTr("Cadence Offset")
-                                                    Layout.fillWidth: true
-                                                }
-                                                SettingsNumberField {
-                                                    id: virtualRowerCadenceOffsetTextField
-                                                    signed: true
-                                                    savedText: settings.virtual_device_rower_cadence_offset
-                                                    Accessible.name: qsTr("Cadence Offset") + ": " + text
-                                                    horizontalAlignment: Text.AlignRight
-                                                    Layout.fillHeight: false
-                                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                                    onAccepted: if (valid) { settings.virtual_device_rower_cadence_offset = value; window.settings_restart_to_apply = true; }
-                                                    onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
-                                                }
-                                                UiButton {
-                                                    text: qsTr("OK")
-                                                    enabled: virtualRowerCadenceOffsetTextField.valid && virtualRowerCadenceOffsetTextField.dirty
-                                                    Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                                                    onClicked: { settings.virtual_device_rower_cadence_offset = virtualRowerCadenceOffsetTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
-                                                }
-                                            }
+//                                             RowLayout {
+//                                                 spacing: 10
+//                                                 Label {
+//                                                     text: qsTr("Cadence Offset")
+//                                                     Layout.fillWidth: true
+//                                                 }
+//                                                 SettingsNumberField {
+//                                                     id: virtualRowerCadenceOffsetTextField
+//                                                     signed: true
+//                                                     savedText: settings.virtual_device_rower_cadence_offset
+//                                                     Accessible.name: qsTr("Cadence Offset") + ": " + text
+//                                                     horizontalAlignment: Text.AlignRight
+//                                                     Layout.fillHeight: false
+//                                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                                     onAccepted: if (valid) { settings.virtual_device_rower_cadence_offset = value; window.settings_restart_to_apply = true; }
+//                                                     onActiveFocusChanged: if(this.focus) this.cursorPosition = this.text.length
+//                                                 }
+//                                                 UiButton {
+//                                                     text: qsTr("OK")
+//                                                     enabled: virtualRowerCadenceOffsetTextField.valid && virtualRowerCadenceOffsetTextField.dirty
+//                                                     Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+//                                                     onClicked: { settings.virtual_device_rower_cadence_offset = virtualRowerCadenceOffsetTextField.value; window.settings_restart_to_apply = true; toast.show(qsTr("Setting saved!")); }
+//                                                 }
+//                                             }
 
-                                            Label {
-                                                text: qsTr("Offset added after the gain. Default is 0.0. QZ's internal cadence display and workout metrics remain unchanged.")
-                                                font.bold: !window.ui.modern
-                                                font.italic: !window.ui.modern
-                                                font.pixelSize: window.fontHint
-                                                bottomPadding: window.hintGap
-                                                textFormat: Text.PlainText
-                                                wrapMode: Text.WordWrap
-                                                verticalAlignment: Text.AlignVCenter
-                                                Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                                Layout.fillWidth: true
-                                                color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                                            }
-                                        }
-                                    }
+//                                             Label {
+//                                                 text: qsTr("Offset added after the gain. Default is 0.0. QZ's internal cadence display and workout metrics remain unchanged.")
+//                                                 font.bold: !window.ui.modern
+//                                                 font.italic: !window.ui.modern
+//                                                 font.pixelSize: window.fontHint
+//                                                 bottomPadding: window.hintGap
+//                                                 textFormat: Text.PlainText
+//                                                 wrapMode: Text.WordWrap
+//                                                 verticalAlignment: Text.AlignVCenter
+//                                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                                 Layout.fillWidth: true
+//                                                 color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                                             }
+//                                         }
+//                                     }
 
 
                                     IndicatorOnlySwitch {
@@ -21096,34 +21120,35 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                     }
 
 
-                                    IndicatorOnlySwitch {
-                                        id: bikePowerSensorDelegate
-                                        text: qsTr("Bike Power Sensor")
-                                        spacing: 0
-                                        bottomPadding: 0
-                                        topPadding: 0
-                                        rightPadding: 0
-                                        leftPadding: 0
-                                        clip: false
-                                        checked: settings.bike_power_sensor
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        onClicked: { settings.bike_power_sensor = checked; window.settings_restart_to_apply = true; }
-                                    }
+                                    // Rowing and cycling options, commented out in this fork
+//                                     IndicatorOnlySwitch {
+//                                         id: bikePowerSensorDelegate
+//                                         text: qsTr("Bike Power Sensor")
+//                                         spacing: 0
+//                                         bottomPadding: 0
+//                                         topPadding: 0
+//                                         rightPadding: 0
+//                                         leftPadding: 0
+//                                         clip: false
+//                                         checked: settings.bike_power_sensor
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         onClicked: { settings.bike_power_sensor = checked; window.settings_restart_to_apply = true; }
+//                                     }
 
-                                    Label {
-                                        text: qsTr("This changes the virtual Bluetooth bridge from the standard FTMS to the Power Sensor interface. Default is off.")
-                                        font.bold: !window.ui.modern
-                                        font.italic: !window.ui.modern
-                                        font.pixelSize: window.fontHint
-                                        bottomPadding: window.hintGap
-                                        textFormat: Text.PlainText
-                                        wrapMode: Text.WordWrap
-                                        verticalAlignment: Text.AlignVCenter
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                                    }
+//                                     Label {
+//                                         text: qsTr("This changes the virtual Bluetooth bridge from the standard FTMS to the Power Sensor interface. Default is off.")
+//                                         font.bold: !window.ui.modern
+//                                         font.italic: !window.ui.modern
+//                                         font.pixelSize: window.fontHint
+//                                         bottomPadding: window.hintGap
+//                                         textFormat: Text.PlainText
+//                                         wrapMode: Text.WordWrap
+//                                         verticalAlignment: Text.AlignVCenter
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                                     }
 
                                     IndicatorOnlySwitch {
                                         id: virtualDeviceIfitDelegate
@@ -21154,36 +21179,37 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                                     }
 
-                                    UiSwitchDelegate {
-                                        // on iOS the title of a switch kept the size of the style while the text around it grew: with a size other than 100 % it takes the one of the window font
-                                        // (in the modern look the Body Large of the rows, as the rows of Tiles Options)
-                                        Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.rowScaledPx; restoreMode: Binding.RestoreBindingOrValue }
-                                        text: qsTr("Virtual Tacx")
-                                        spacing: 0
-                                        bottomPadding: 0
-                                        topPadding: 0
-                                        rightPadding: 0
-                                        leftPadding: 0
-                                        clip: false
-                                        checked: settings.virtual_device_tacx
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        onClicked: { settings.virtual_device_tacx = checked; window.settings_restart_to_apply = true; }
-                                    }
+                                    // Rowing and cycling options, commented out in this fork
+//                                     UiSwitchDelegate {
+//                                         // on iOS the title of a switch kept the size of the style while the text around it grew: with a size other than 100 % it takes the one of the window font
+//                                         // (in the modern look the Body Large of the rows, as the rows of Tiles Options)
+//                                         Binding on font.pixelSize { when: window.scaledFontPx > 0; value: window.rowScaledPx; restoreMode: Binding.RestoreBindingOrValue }
+//                                         text: qsTr("Virtual Tacx")
+//                                         spacing: 0
+//                                         bottomPadding: 0
+//                                         topPadding: 0
+//                                         rightPadding: 0
+//                                         leftPadding: 0
+//                                         clip: false
+//                                         checked: settings.virtual_device_tacx
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         onClicked: { settings.virtual_device_tacx = checked; window.settings_restart_to_apply = true; }
+//                                     }
 
-                                    Label {
-                                        text: qsTr("Enables a virtual bluetooth bridge to the Tacx App.")
-                                        font.bold: !window.ui.modern
-                                        font.italic: !window.ui.modern
-                                        font.pixelSize: window.ui.modern ? window.fontHint : window.fontPx(9)
-                                        bottomPadding: window.hintGap
-                                        textFormat: Text.PlainText
-                                        wrapMode: Text.WordWrap
-                                        verticalAlignment: Text.AlignVCenter
-                                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                                        Layout.fillWidth: true
-                                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                                    }
+//                                     Label {
+//                                         text: qsTr("Enables a virtual bluetooth bridge to the Tacx App.")
+//                                         font.bold: !window.ui.modern
+//                                         font.italic: !window.ui.modern
+//                                         font.pixelSize: window.ui.modern ? window.fontHint : window.fontPx(9)
+//                                         bottomPadding: window.hintGap
+//                                         textFormat: Text.PlainText
+//                                         wrapMode: Text.WordWrap
+//                                         verticalAlignment: Text.AlignVCenter
+//                                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                                         Layout.fillWidth: true
+//                                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                                     }
                                 }
                             }
                             AccordionCheckElement {
@@ -21827,34 +21853,35 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    IndicatorOnlySwitch {
-                        id: appleWatchFakeDeviceDelegate
-                        text: qsTr("Fake Device (Bike)")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.applewatch_fakedevice
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.applewatch_fakedevice = checked; window.settings_restart_to_apply = true; }
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         id: appleWatchFakeDeviceDelegate
+//                         text: qsTr("Fake Device (Bike)")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.applewatch_fakedevice
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.applewatch_fakedevice = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    Label {
-                        text: qsTr("Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.") + " " + qsTr("To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Simulates QZ being connected to a bike. When this is turned on QZ will calculate KCal based on your heart rate. Examples of when to use this setting: ○ To capture Peloton class data for classes without connected equipment (e.g., a strength or yoga workout).. ○ To arrange tiles on the QZ dashboard without connecting to your equipment. ○ To use the QZ Apple Watch app without connecting to your equipment.") + " " + qsTr("To ride, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
                     IndicatorOnlySwitch {
                         id: fakeTreadmillDelegate
@@ -21867,7 +21894,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         clip: false
                         checked: settings.fakedevice_treadmill
                         // one fake device runs at a time: bike, elliptical, rower, treadmill (bluetooth.cpp)
-                        enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical && !settings.fakedevice_rower
+//                         enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical && !settings.fakedevice_rower
+                        enabled: !settings.fakedevice_elliptical
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_treadmill = checked; window.settings_restart_to_apply = true; }
@@ -21888,7 +21916,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                     }
 
                     Label {
-                        text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : settings.fakedevice_elliptical ? qsTr("Fake Elliptical") : qsTr("Fake Rower"))
+//                         text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : settings.fakedevice_elliptical ? qsTr("Fake Elliptical") : qsTr("Fake Rower"))
+                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Fake Elliptical"))
                         font.bold: true
                         font.italic: true
                         font.pixelSize: window.fontHint
@@ -21898,7 +21927,8 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         verticalAlignment: Text.AlignVCenter
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
-                        visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical || settings.fakedevice_rower
+//                         visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical || settings.fakedevice_rower
+                        visible: settings.fakedevice_elliptical
                         color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
                     }
 
@@ -21941,7 +21971,7 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         leftPadding: 0
                         clip: false
                         checked: settings.fakedevice_elliptical
-                        enabled: !settings.applewatch_fakedevice
+//                         enabled: !settings.applewatch_fakedevice
                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                         Layout.fillWidth: true
                         onClicked: { settings.fakedevice_elliptical = checked; window.settings_restart_to_apply = true; }
@@ -21961,80 +21991,82 @@ import "VirtualDeviceRules.js" as VirtualDeviceRules
                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
                     }
 
-                    Label {
-                        text: qsTr("Not active while “%1” is on.").arg(qsTr("Fake Device (Bike)"))
-                        font.bold: true
-                        font.italic: true
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        visible: settings.applewatch_fakedevice
-                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     Label {
+//                         text: qsTr("Not active while “%1” is on.").arg(qsTr("Fake Device (Bike)"))
+//                         font.bold: true
+//                         font.italic: true
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         visible: settings.applewatch_fakedevice
+//                         color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
+//                     }
 
-                    IndicatorOnlySwitch {
-                        text: qsTr("Fake Rower")
-                        spacing: 0
-                        bottomPadding: 0
-                        topPadding: 0
-                        rightPadding: 0
-                        leftPadding: 0
-                        clip: false
-                        checked: settings.fakedevice_rower
-                        enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        onClicked: { settings.fakedevice_rower = checked; window.settings_restart_to_apply = true; }
-                    }
+                    // Rowing and cycling options, commented out in this fork
+//                     IndicatorOnlySwitch {
+//                         text: qsTr("Fake Rower")
+//                         spacing: 0
+//                         bottomPadding: 0
+//                         topPadding: 0
+//                         rightPadding: 0
+//                         leftPadding: 0
+//                         clip: false
+//                         checked: settings.fakedevice_rower
+//                         enabled: !settings.applewatch_fakedevice && !settings.fakedevice_elliptical
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         onClicked: { settings.fakedevice_rower = checked; window.settings_restart_to_apply = true; }
+//                     }
 
-                    Label {
-                        text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a rower.") + " " + qsTr("To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
-                        font.bold: !window.ui.modern
-                        font.italic: !window.ui.modern
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
-                    }
+//                     Label {
+//                         text: qsTr("Same as Fake Device but instead of simulating a bike it simulates a rower.") + " " + qsTr("To row, turn on the Target Power tile in Tiles Options and press + on the T.Power(W) tile on the main screen.") + " " + qsTr("If the workout is paused or stopped, press Start first.")
+//                         font.bold: !window.ui.modern
+//                         font.italic: !window.ui.modern
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         color: window.ui.modern ? window.ui.textMuted : Material.color(Material.Lime)
+//                     }
 
-                    Label {
-                        text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : qsTr("Fake Elliptical"))
-                        font.bold: true
-                        font.italic: true
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical
-                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
-                    }
+//                     Label {
+//                         text: qsTr("Not active while “%1” is on.").arg(settings.applewatch_fakedevice ? qsTr("Fake Device (Bike)") : qsTr("Fake Elliptical"))
+//                         font.bold: true
+//                         font.italic: true
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         visible: settings.applewatch_fakedevice || settings.fakedevice_elliptical
+//                         color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
+//                     }
 
-                    Label {
-                        text: qsTr("Other apps see a bike while “%1” is off.").arg(qsTr("Virtual Rower"))
-                        font.bold: true
-                        font.italic: true
-                        font.pixelSize: window.fontHint
-                        bottomPadding: window.hintGap
-                        textFormat: Text.PlainText
-                        wrapMode: Text.WordWrap
-                        verticalAlignment: Text.AlignVCenter
-                        Layout.alignment: Qt.AlignLeft | Qt.AlignTop
-                        Layout.fillWidth: true
-                        visible: settings.fakedevice_rower && !settings.applewatch_fakedevice && !settings.fakedevice_elliptical &&
-                                 VirtualDeviceRules.fakeRowerShownAsBike(settings, Qt.platform.os)
-                        color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
-                    }
+//                     Label {
+//                         text: qsTr("Other apps see a bike while “%1” is off.").arg(qsTr("Virtual Rower"))
+//                         font.bold: true
+//                         font.italic: true
+//                         font.pixelSize: window.fontHint
+//                         bottomPadding: window.hintGap
+//                         textFormat: Text.PlainText
+//                         wrapMode: Text.WordWrap
+//                         verticalAlignment: Text.AlignVCenter
+//                         Layout.alignment: Qt.AlignLeft | Qt.AlignTop
+//                         Layout.fillWidth: true
+//                         visible: settings.fakedevice_rower && !settings.applewatch_fakedevice && !settings.fakedevice_elliptical &&
+//                                  VirtualDeviceRules.fakeRowerShownAsBike(settings, Qt.platform.os)
+//                         color: window.ui.modern ? window.ui.warning : Material.color(Material.Orange)
+//                     }
 
                     IndicatorOnlySwitch {
                         id: appleHeartCacheDelegate
