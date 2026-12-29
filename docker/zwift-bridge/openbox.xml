@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<openbox_config xmlns="http://openbox.org/3.4/rc">
-  <focus><focusNew>yes</focusNew></focus>
-  <desktops><number>1</number><popupTime>0</popupTime></desktops>
-  <!-- the app fills the browser window, and follows its size; its dialogs keep theirs -->
-  <applications>
-    <application type="normal"><decor>no</decor><maximized>yes</maximized></application>
-  </applications>
-</openbox_config>

@@ -1,7 +1,7 @@
 # Zwift Bridge on Unraid
 
-The full desktop app, opened in a browser. It runs on a virtual screen in the container, so the page has the same
-tiles, menus, settings and + / - buttons as the Windows and macOS apps.
+The app without a screen, used through its own web page on a computer, tablet or phone. The page has the tiles, + / -
+buttons, workouts, history and settings of the Windows and macOS apps.
 
 ## Install
 
@@ -13,8 +13,15 @@ tiles, menus, settings and + / - buttons as the Windows and macOS apps.
 To update to the newest code, use **Update Stack** with a rebuild, or run `docker compose build --pull` and then
 `docker compose up -d` in the folder of the stack.
 
-The page has no password unless you set `VNC_PASSWORD` (8 characters at most count). Anyone who can open it can move
-the belt, so keep it on your home network or Tailscale.
+The page has no password unless you set `WEB_PASSWORD` (`VNC_PASSWORD` of older setups still works). Anyone who can open
+it can move the belt, so keep it on your home network or Tailscale. The charts and the map load their drawing code from
+the internet.
+
+## Not on the page
+
+Video that plays along with a workout, the spoken and sound cues (the server has no speaker), the Strava and
+Intervals.icu sign-ins (this build has no keys for them), and the wizard: its choices are in Settings. The page is in
+English, the tiles and messages of the app follow **App Language**.
 
 ## Files
 
@@ -22,6 +29,7 @@ Everything is in `/mnt/user/appdata/zwift-bridge`:
 
 - `training/`: your workouts. Drop `.zwo` files here, they appear in the app without a restart.
 - `fit/`: the recorded runs.
+- `gpx/`, `profiles/`, `settings/`: routes, profiles and saved settings.
 - `.config/`: the settings.
 
 ## Run a workout

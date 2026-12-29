@@ -103,6 +103,11 @@
         <file>inner_templates/previewchart/dochart.js</file>
         <file>inner_templates/previewchart/main_ws_manager.js</file>
         <file>videoPlayback.qml</file>
+        <file>inner_templates/webui/index.html</file>
+        <file>inner_templates/webui/app.js</file>
+        <file>inner_templates/webui/pages.js</file>
+        <file>inner_templates/webui/style.css</file>
+        <file alias="inner_templates/webui/settings-catalog.json">settings-catalog.json</file>
         <file>settings-tiles.qml</file>
         <file>inner_templates/floating/floating.htm</file>
         <file>inner_templates/floating/globals.js</file>

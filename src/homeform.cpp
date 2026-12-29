@@ -1,4 +1,5 @@
 #include "homeform.h"
+#include "webui.h"
 #include "mywhooshlink.h"
 #include "devices/bike.h"
 #include "requiredspeedgoal.h"
@@ -611,7 +612,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
 
     settings.setValue(sKey + QStringLiteral("enabled"), true);
     settings.setValue(sKey + QStringLiteral("type"), TEMPLATE_TYPE_WEBSERVER);
-    settings.setValue(sKey + QStringLiteral("port"), 0);
+    settings.setValue(sKey + QStringLiteral("port"), WebUi::port());
     this->innerTemplateManager =
         TemplateInfoSenderBuilder::getInstance(innerId, QStringList({QStringLiteral(":/inner_templates/")}), this);
 
@@ -1163,6 +1164,10 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     QObject::connect(stack, SIGNAL(intervalsicu_connect_clicked()), this, SLOT(intervalsicu_connect_clicked()));
     QObject::connect(stack, SIGNAL(intervalsicu_upload_file_prepare()), this, SLOT(intervalsicu_upload_file_prepare()));
     QObject::connect(stack, SIGNAL(intervalsicu_download_todays_workout_clicked()), this, SLOT(intervalsicu_download_todays_workout_clicked()));
+
+    if (WebUi::port() > 0)
+        connect(innerTemplateManager, &TemplateInfoSenderBuilder::webUiRequest, new WebUi(this, rootObject),
+                &WebUi::request);
 
     qDebug() << "homeform constructor events linked";
 
@@ -3424,6 +3429,7 @@ void homeform::setToastRequested(const QString &value, const QString &series) {
     m_pendingToasts.append(
         QVariantMap{{QStringLiteral("text"), value}, {QStringLiteral("series"), series}});
     emit toastAdded();
+    emit toastShown(value);
 }
 
 void homeform::setToastUntilTapped(const QString &value, const QString &series) {
@@ -3431,6 +3437,7 @@ void homeform::setToastUntilTapped(const QString &value, const QString &series) 
                                        {QStringLiteral("series"), series},
                                        {QStringLiteral("untilTapped"), true}});
     emit toastAdded();
+    emit toastShown(value);
 }
 
 // in the same queue as the messages: a message sent before it is cleared, one sent after it stays

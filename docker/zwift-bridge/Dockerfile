@@ -1,4 +1,4 @@
-# Zwift Bridge: the desktop app on a virtual screen, shown in the browser by noVNC.
+# Zwift Bridge: the app without a screen, used through its own web page.
 # Build from the root of the repository, with the submodules: see README.md here.
 FROM ubuntu:24.04 AS build
 ARG DEBIAN_FRONTEND=noninteractive
@@ -29,8 +29,7 @@ FROM ubuntu:24.04
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates tzdata dbus bluez procps \
-        tigervnc-standalone-server tigervnc-tools openbox novnc websockify \
-        fonts-dejavu-core fonts-inter fonts-noto-core libgl1-mesa-dri \
+        fonts-dejavu-core \
         libqt5bluetooth5 libqt5charts5 libqt5concurrent5t64 libqt5location5 libqt5location5-plugins \
         libqt5multimedia5 libqt5multimedia5-plugins libqt5multimediaquick5 libqt5multimediawidgets5 \
         libqt5networkauth5 libqt5positioning5 libqt5positioning5-plugins libqt5quickcontrols2-5 \
@@ -45,8 +44,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=build /out/lib/ /usr/lib/x86_64-linux-gnu/
 COPY --from=build /out/qdomyos-zwift /usr/local/bin/qdomyos-zwift
 COPY docker/zwift-bridge/entrypoint.sh /entrypoint.sh
-COPY docker/zwift-bridge/index.html /usr/share/novnc/index.html
-COPY docker/zwift-bridge/openbox.xml /etc/zwift-bridge/openbox.xml
 RUN chmod +x /entrypoint.sh && ldconfig
 # Advertise every 100 to 150 ms (in steps of 0.625 ms), so that Zwift finds the treadmill quickly: Linux waits 1.28 s
 RUN sed -i -e 's/^#MinAdvertisementInterval=.*/MinAdvertisementInterval=160/' \

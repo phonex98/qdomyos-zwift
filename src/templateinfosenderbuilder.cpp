@@ -1692,7 +1692,10 @@ void TemplateInfoSenderBuilder::onDataReceived(const QByteArray &data) {
             QJsonValue msgType = jsonObject[QStringLiteral("msg")];
             if (msgType.isString()) {
                 QString msg = msgType.toString();
-                if (msg == QStringLiteral("getsettings")) {
+                if (msg == QStringLiteral("ui")) {
+                    emit webUiRequest(jsonObject, sender);
+                    return;
+                } else if (msg == QStringLiteral("getsettings")) {
                     onGetSettings(jsonObject[QStringLiteral("content")], sender);
                     return;
                 } else if (msg == QStringLiteral("getlatlon")) {

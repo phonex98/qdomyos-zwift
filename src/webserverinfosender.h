@@ -1,6 +1,7 @@
 #ifndef WEBSERVERINFOSENDER_H
 #define WEBSERVERINFOSENDER_H
 #include "templateinfosender.h"
+#include <QElapsedTimer>
 #include <QHttpServer>
 #include <QNetworkAccessManager>
 #include <QNetworkCookie>
@@ -37,6 +38,11 @@ class WebServerInfoSender : public TemplateInfoSender {
     QHttpServer *httpServer = 0;
     QStringList folders;
     bool listen();
+    bool webInterface() const;
+    void initWebInterface();
+    bool signedIn(const QByteArray &cookies) const;
+    bool allowed(const QWebSocket *socket) const;
+    QElapsedTimer lastWrongPassword;
     void startMdnsAdvertising();
     void stopMdnsAdvertising();
     QMdnsEngine::Server *mdnsServer = nullptr;
