@@ -27,11 +27,7 @@
 
 #include "virtualdevices/virtualdevice.h"
 
-#if defined(Q_OS_IOS)
-#define SAME_BLUETOOTH_DEVICE(d1, d2) (d1.deviceUuid() == d2.deviceUuid())
-#else
 #define SAME_BLUETOOTH_DEVICE(d1, d2) (d1.address() == d2.address())
-#endif
 
 /**
  * @brief The MetersByInclination class represents a section of track at a specific inclination.

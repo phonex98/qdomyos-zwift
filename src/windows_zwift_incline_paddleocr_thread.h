@@ -2,11 +2,7 @@
 #define WINDOWS_ZWIFT_INCLINE_PADDLEOCR_THREAD_H
 #include <QtCore/qbytearray.h>
 
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
 #include "devices/bluetoothdevice.h"
 #include <QDateTime>
 #include <QObject>

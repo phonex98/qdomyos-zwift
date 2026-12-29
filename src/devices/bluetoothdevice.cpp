@@ -5,13 +5,6 @@
 #include <QTime>
 #include <cmath>
 
-#ifdef Q_OS_ANDROID
-#include <QAndroidJniObject>
-#endif
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
-
 bluetoothdevice::bluetoothdevice() {}
 
 bluetoothdevice::~bluetoothdevice() {
@@ -189,14 +182,6 @@ metric bluetoothdevice::negativeElevationGain() { return negativeElevationAcc; }
 void bluetoothdevice::heartRate(uint8_t heart) {
     Heart.setValue(heart);
     heartRateFromHealthKit = false;
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    // Write heart rate from Bluetooth to Apple Health during workout
-    lockscreen h;
-    if(heart > 0)
-        h.setHeartRate(heart);
-#endif
-#endif
 }
 void bluetoothdevice::coreBodyTemperature(double coreBodyTemperature) { CoreBodyTemperature.setValue(coreBodyTemperature); }
 void bluetoothdevice::skinTemperature(double skinTemperature) { SkinTemperature.setValue(skinTemperature); }
@@ -354,57 +339,8 @@ void bluetoothdevice::update_hr_from_external(bool updateHeart) {
         if (!updateHeart) {
             return;
         }
-#ifdef Q_OS_ANDROID
-        Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I");
-        heartRateFromHealthKit = false;
-#endif
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        lockscreen h;
-        Heart = h.getHR();
-        heartRateFromHealthKit = false;
-#endif
-#endif
         qDebug() << "Garmin Companion Heart:" << Heart.value();
     } else {
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-            lockscreen h;
-            long appleWatchHeartRate = h.heartRate();
-            QSettings settings;
-            bool activeOnly = settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool();
-            
-            // Without the interrupted workout a continued one goes on from: Apple Health and the watch app record
-            // a workout of their own, from this run of QZ on
-            if (activeOnly) {
-                // When active calories setting is enabled, send both total and active calories
-                h.setKcal(calories().valueWithoutResumed()); // This will be active calories
-                h.setTotalKcal(totalCalories().valueWithoutResumed()); // This will be total calories
-            } else {
-                // When disabled, send total calories as before
-                h.setKcal(calories().valueWithoutResumed()); // This will be total calories
-            }
-            h.setDistance(Distance.valueWithoutResumed());
-            h.setSpeed(Speed.value());
-            h.setPower(m_watt.value());
-            h.setCadence(Cadence.value());
-            h.setSteps(StepCount.valueWithoutResumed());
-            h.setElevationGain(elevationGain().valueWithoutResumed());
-            if (updateHeart) {
-                Heart = appleWatchHeartRate;
-                heartRateFromHealthKit = appleWatchHeartRate > 0;
-                healthKitHeartUpdateSequence = Heart.updateSequence();
-                qDebug() << "Current Heart from Apple Watch: " << QString::number(appleWatchHeartRate);
-            }
-#endif
-#endif
-#ifdef Q_OS_ANDROID
-    if (updateHeart && !settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
-        Heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController", "getHeart", "()I");
-        heartRateFromHealthKit = false;
-        qDebug() << "WearOS Companion Heart:" << Heart.value();
-    }
-#endif
     }
     // Note: workoutTrackingUpdate is now called from update_ios_live_activity() with throttling
 }
@@ -455,45 +391,6 @@ bool bluetoothdevice::heartRateIsFromHealthKit() {
 }
 
 void bluetoothdevice::update_ios_live_activity() {
-    #ifdef Q_OS_IOS
-    #ifndef IO_UNDER_QT
-    static QDateTime lastUpdate;
-    QDateTime current = QDateTime::currentDateTime();
-
-    // Throttle updates: only update if at least 1 second has passed since last update
-    if (!lastUpdate.isValid() || lastUpdate.msecsTo(current) >= 1000) {
-        QSettings settings;
-        lockscreen h;
-        double kcal = calories().valueWithoutResumed();
-        if(kcal < 0)
-            kcal = 0;
-        bool useMiles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-        QString compactLeadingMetric =
-            settings.value(QZSettings::ios_live_activity_compact_leading_metric,
-                           QZSettings::default_ios_live_activity_compact_leading_metric)
-                .toString();
-        QString compactTrailingMetric =
-            settings.value(QZSettings::ios_live_activity_compact_trailing_metric,
-                           QZSettings::default_ios_live_activity_compact_trailing_metric)
-                .toString();
-        QByteArray compactLeadingMetricUtf8 = compactLeadingMetric.toUtf8();
-        QByteArray compactTrailingMetricUtf8 = compactTrailingMetric.toUtf8();
-        const uint8_t liveActivityHeartRate = (uint8_t)Heart.value();
-        const uint8_t workoutHeartRate = heartRateIsFromHealthKit() ? 0 : liveActivityHeartRate;
-        const double currentElevationGain = elevationGain().valueWithoutResumed();
-        qDebug() << "Apple Health workout elevation gain:" << currentElevationGain;
-        h.workoutTrackingUpdate(Speed.value(), Cadence.value(), (uint16_t)m_watt.value(), kcal,
-                                StepCount.valueWithoutResumed(), deviceType(), Distance.valueWithoutResumed() * 1000.0,
-                                totalCalories().valueWithoutResumed(), currentElevationGain, useMiles,
-                                workoutHeartRate, liveActivityHeartRate, compactLeadingMetricUtf8.constData(),
-                                metricValueForSetting(compactLeadingMetric), compactTrailingMetricUtf8.constData(),
-                                metricValueForSetting(compactTrailingMetric),
-                                Distance.interrupted() * 1000.0,
-                                calories().interrupted());
-        lastUpdate = current;
-    }
-    #endif
-    #endif
 }
 
 void bluetoothdevice::clearStats() {

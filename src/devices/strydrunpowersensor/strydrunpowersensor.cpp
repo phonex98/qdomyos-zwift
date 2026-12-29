@@ -10,10 +10,6 @@
 #include <QSettings>
 #include <QThread>
 #include <math.h>
-#ifdef Q_OS_ANDROID
-#include "keepawakehelper.h"
-#include <QLowEnergyConnectionParameters>
-#endif
 
 #include <chrono>
 #include "homeform.h"
@@ -26,14 +22,7 @@ const QBluetoothUuid corosNotifyUuid(QStringLiteral("75f50002-e97c-43f9-9a1d-bd8
 const QBluetoothUuid corosCommandUuid(QStringLiteral("75f50003-e97c-43f9-9a1d-bd83438f6b99"));
 }
 
-#ifdef Q_OS_IOS
-extern quint8 QZ_EnableDiscoveryCharsAndDescripttors;
-#endif
-
 strydrunpowersensor::strydrunpowersensor(bool noWriteResistance, bool noHeartService, bool noVirtualDevice) {
-#ifdef Q_OS_IOS
-    QZ_EnableDiscoveryCharsAndDescripttors = true;
-#endif
     m_watt.setType(metric::METRIC_WATT, deviceType());
     Speed.setType(metric::METRIC_SPEED);
     batteryToastClock.start();
@@ -621,30 +610,12 @@ void strydrunpowersensor::characteristicChanged(const QLowEnergyCharacteristic &
     }
 
     if (!noVirtualDevice) {
-#ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
-            Heart = (uint8_t)KeepAwakeHelper::heart();
-            debug("Current Heart: " + QString::number(Heart.value()));
-        }
-#endif
         if (heartRateBeltName.startsWith(QStringLiteral("Disabled")) && Heart.value() == 0) {
             update_hr_from_external();
         }
     }
 
     if (!noVirtualDevice) {
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        bool cadence =
-            settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
-        bool ios_peloton_workaround =
-            settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
-        if (ios_peloton_workaround && cadence && h && firstStateChanged) {
-            h->virtualbike_setCadence(currentCrankRevolutions(), lastCrankEventTime());
-            h->virtualbike_setHeartRate((uint8_t)metrics_override_heartrate());
-        }
-#endif
-#endif
     }
 
     _ergTable.collectTreadmillData(Speed.value(), watts(), Inclination.value());
@@ -775,11 +746,6 @@ void strydrunpowersensor::stateChanged(QLowEnergyService::ServiceState state) {
 
     // ******************************************* virtual treadmill/bike init *************************************
     if (!firstStateChanged && !this->hasVirtualDevice() && !noVirtualDevice
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        && !h
-#endif
-#endif
     ) {
         QSettings settings;
         bool virtual_device_enabled =

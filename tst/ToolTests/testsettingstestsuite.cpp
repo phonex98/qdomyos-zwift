@@ -125,10 +125,10 @@ void TestSettingsTestSuite::test_longTranslatedSwitchLabelsWrap(){
     ASSERT_TRUE(settingsQml.open(QIODevice::ReadOnly | QIODevice::Text));
     const QString settingsSource = QString::fromUtf8(settingsQml.readAll());
 
-    // Regression case: the German translation of this setting previously appeared
+    // A long label, as the German one that previously appeared
     // as "Nutze Apple Watch Cadence für gefälschte Laufbandges..." on narrow screens.
     const QString regressionTitle =
-        "text: qsTr(\"Use Apple Watch Cadence for Fake Treadmill Speed\")";
+        "text: qsTr(\"Runn/Stryd closed-loop treadmill speed correction\")";
     const int titlePosition = settingsSource.indexOf(regressionTitle);
     ASSERT_NE(titlePosition, -1);
 

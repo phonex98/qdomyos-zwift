@@ -9,7 +9,6 @@ TEMPLATE = app
 CONFIG += console c++17
 CONFIG -= app_bundle
 CONFIG += thread
-CONFIG += androidextras
 
 SOURCES += \
 #         Devices/TrixterXDreamBike/TrixterXDreamPacketInterpreterTests.cpp \

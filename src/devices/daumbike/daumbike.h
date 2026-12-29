@@ -18,10 +18,6 @@
 #include "devices/ftmsbike/ftmsbike.h"
 #include "virtualdevices/virtualbike.h"
 
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
-
 // Native Daum classic ergometer implementation. Keep the Daum binary protocol
 // and its serial lifecycle independent from the Kettler USB bike driver.
 class daumbike : public bike {
@@ -69,10 +65,6 @@ class daumbike : public bike {
     DaumUSB *myDaum = nullptr;
     DaumPremiumTCP *premium = nullptr;
     FtmsControlPointCommand m_lastFtmsCommand = FTMS_REQUEST_CONTROL;
-
-#ifdef Q_OS_IOS
-    lockscreen *h = nullptr;
-#endif
 
   signals:
     void disconnected();

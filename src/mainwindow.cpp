@@ -18,19 +18,6 @@ void MainWindow::load(bluetooth *b) {
     connect(timer, &QTimer::timeout, this, &MainWindow::update);
     timer->start(1s);
 
-#ifdef Q_OS_ANDROID
-    ui->groupTrain->setVisible(false);
-    ui->fanBar->setVisible(false);
-    ui->fanSpeedMinus->setVisible(false);
-    ui->fanSpeedPlus->setVisible(false);
-    ui->weight->setVisible(false);
-    ui->weightDescription->setVisible(false);
-    ui->weightIcon->setVisible(false);
-    ui->load->setVisible(false);
-    ui->reset->setVisible(false);
-    ui->save->setVisible(false);
-#endif
-
     update();
 }
 

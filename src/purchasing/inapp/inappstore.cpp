@@ -52,14 +52,6 @@
 #include "inapppurchasebackend.h"
 #include "inapptransaction.h"
 
-#ifdef Q_OS_ANDROID
-#include "../android/androidinapppurchasebackend.h"
-#endif
-
-#ifdef Q_OS_IOS
-#include "../ios/iosinapppurchasebackend.h"
-#endif
-
 class IAPRegisterMetaTypes {
   public:
 #ifndef WIN32
@@ -75,17 +67,9 @@ InAppStore::InAppStore(QObject *parent) : QObject(parent) {
 InAppStore::~InAppStore() {}
 
 void InAppStore::setupBackend() {
-#if !defined(Q_OS_IOS) && !defined(Q_OS_ANDROID)
     qDebug() << "no store available";
     return;
-#endif
 
-#ifdef Q_OS_ANDROID
-    d->backend = new AndroidInAppPurchaseBackend;
-#endif
-#ifdef Q_OS_IOS
-    d->backend = new IosInAppPurchaseBackend;
-#endif
     d->backend->setStore(this);
 
     connect(d->backend, &InAppPurchaseBackend::ready, this, &InAppStore::registerPendingProducts);

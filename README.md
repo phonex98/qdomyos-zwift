@@ -1,5 +1,8 @@
 # QZ (qdomyos-zwift)
 
+> This fork ("Zwift Bridge") is cut down for one setup: a Bowflex T6 treadmill, bridged to Zwift from Linux. The other
+> machines and the iPhone and Android versions are removed or switched off here. The text below describes the original QZ.
+
 ## QZ is not affiliated with or endorsed by any subscription service or maker of exercise equipment.
 
 QZ connects your treadmill, bike, elliptical or rower to Zwift and other training apps. It reads the machine over Bluetooth, shows your numbers, and passes them on to the app as if you had a supported smart trainer. Where the machine allows it, the app can also change the resistance, the incline and the speed.

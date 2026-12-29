@@ -12,11 +12,7 @@
 #include <QtBluetooth/qlowenergyservicedata.h>
 #include <QtCore/qbytearray.h>
 
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
 #include <QtCore/qlist.h>
 #include <QtCore/qmutex.h>
 #include <QtCore/qscopedpointer.h>
@@ -29,10 +25,6 @@
 #include "rower.h"
 #include "virtualdevices/virtualbike.h"
 #include "virtualdevices/virtualrower.h"
-
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 
 class ftmsrower : public rower {
     Q_OBJECT
@@ -97,10 +89,6 @@ class ftmsrower : public rower {
     PM5StrokeSource pm5StrokeSource = PM5StrokeSource::None;
     uint8_t pm5RowState = 0;
     bool pm5RowStateReceived = false;
-
-#ifdef Q_OS_IOS
-    lockscreen *h = 0;
-#endif
 
   Q_SIGNALS:
     void disconnected();

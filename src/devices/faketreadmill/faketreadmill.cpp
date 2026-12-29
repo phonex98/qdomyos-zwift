@@ -9,10 +9,6 @@
 #include <QSettings>
 #include <QThread>
 #include <math.h>
-#ifdef Q_OS_ANDROID
-#include "keepawakehelper.h"
-#include <QLowEnergyConnectionParameters>
-#endif
 
 #include <chrono>
 
@@ -127,30 +123,10 @@ void faketreadmill::update() {
     // ********************************************************************************************************
 
     if (!noVirtualDevice) {
-#ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool()) {
-            Heart = (uint8_t)KeepAwakeHelper::heart();
-            debug("Current Heart: " + QString::number(Heart.value()));
-        }
-#endif
         if (heartRateBeltName.startsWith(QStringLiteral("Disabled"))) {
             update_hr_from_external();
         }
 
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        bool cadence =
-            settings.value(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor).toBool();
-        bool ios_peloton_workaround =
-            settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
-        bool virtual_device_echelon =
-            settings.value(QZSettings::virtual_device_echelon, QZSettings::default_virtual_device_echelon).toBool();
-        if (ios_peloton_workaround && cadence && h && firstStateChanged && !virtual_device_echelon) {
-            h->virtualbike_setCadence(currentCrankRevolutions(), lastCrankEventTime());
-            h->virtualbike_setHeartRate((uint8_t)metrics_override_heartrate());
-        }
-#endif
-#endif
     }
 
     if (Heart.value()) {

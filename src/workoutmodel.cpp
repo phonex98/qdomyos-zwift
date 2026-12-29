@@ -610,13 +610,8 @@ QString WorkoutModel::getStreakMessage(int streak) const {
 }
 
 QString WorkoutModel::resolveTrainingProgramPath(const QString& savedPath) const {
-#if defined(Q_OS_IOS)
-    // Only iOS can rebase an obsolete Application Container UUID.
-    return TrainingProgramPath::resolve(savedPath, homeform::getWritableAppDir(), true);
-#else
     // Preserve the exact stored-path behaviour on Android, Windows, macOS and Linux.
     return TrainingProgramPath::resolve(savedPath, QString(), false);
-#endif
 }
 
 QString WorkoutModel::makeAbsolutePath(const QString& relativePath) const {

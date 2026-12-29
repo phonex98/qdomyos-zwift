@@ -12,11 +12,7 @@
 #include <QtBluetooth/qlowenergyservicedata.h>
 #include <QtCore/qbytearray.h>
 
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
 #include <QtCore/qlist.h>
 #include <QtCore/qmutex.h>
 #include <QtCore/qscopedpointer.h>
@@ -32,10 +28,6 @@
 #include "virtualdevices/virtualbike.h"
 #include "virtualdevices/virtualrower.h"
 #include "virtualdevices/virtualtreadmill.h"
-
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 
 // Experimental DKN protocol based on the TC174 identity and 2209 valid
 // telemetry notifications captured while using Kinomap (2026-12-13).
@@ -247,10 +239,6 @@ class trxappgateusbrower : public rower {
     uint8_t counterPoll = 0;
     bool searchStopped = false;
 
-
-#ifdef Q_OS_IOS
-    lockscreen *h = 0;
-#endif
 
   Q_SIGNALS:
     void disconnected();

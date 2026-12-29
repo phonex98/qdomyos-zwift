@@ -12,11 +12,7 @@
 #include <QtBluetooth/qlowenergyservicedata.h>
 #include <QtCore/qbytearray.h>
 
-#ifndef Q_OS_ANDROID
 #include <QtCore/qcoreapplication.h>
-#else
-#include <QtGui/qguiapplication.h>
-#endif
 #include <QtCore/qlist.h>
 #include <QtCore/qmutex.h>
 #include <QtCore/qscopedpointer.h>
@@ -28,10 +24,6 @@
 
 #include "devices/bike.h"
 #include "virtualdevices/virtualbike.h"
-
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 
 class fitplusbike : public bike {
     Q_OBJECT
@@ -85,10 +77,6 @@ class fitplusbike : public bike {
     bool virtufitEtappe = false;
     bool virtufitLayoutDetected = false;
     bool validFrameSeen = false;
-
-#ifdef Q_OS_IOS
-    lockscreen *h = 0;
-#endif
 
   Q_SIGNALS:
     void disconnected();

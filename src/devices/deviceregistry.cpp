@@ -421,8 +421,6 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
                     !c.upperName.startsWith(QStringLiteral("MRK-T12-")) &&
                     !c.upperName.startsWith(QStringLiteral("KS-HT-"));
          }},
-#ifndef Q_OS_IOS
-#endif
 #if 0 // rowing and cycling
         {QStringLiteral("tacxneo2"), BIKE, [](const Context &c) {
              return (c.upperName.startsWith("TACX ") || c.upperName == QStringLiteral("NEO 2T") ||
@@ -601,7 +599,6 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
              return (c.upperName.startsWith(QStringLiteral("ERGO C12")) ||
                      c.upperName.startsWith(QStringLiteral("KETTLER C12")));
          }},
-#ifndef Q_OS_IOS
         {QStringLiteral("kettlercoachrower"), ROWING, [](const Context &c) {
              return c.bh_spada_2 &&
                     (c.upperName == QStringLiteral("COACH S") || c.upperName.startsWith(QStringLiteral("COACH S ")));
@@ -609,7 +606,6 @@ const std::vector<DeviceRegistry::Entry> &DeviceRegistry::entries() {
         {QStringLiteral("kettlerclassicbike"), BIKE, [](const Context &c) {
              return c.bh_spada_2 && c.upperName.startsWith(QStringLiteral("RACER S"));
          }},
-#endif
         {QStringLiteral("stagesbike"), BIKE, [](const Context &c) {
              return (c.upperName.startsWith(QStringLiteral("STAGES ")) || (c.upperName.startsWith("TACX SATORI")) ||
                      (c.upperName.startsWith("RACER S") && !c.bh_spada_2) ||

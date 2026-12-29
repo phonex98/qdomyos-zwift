@@ -1,12 +1,6 @@
 #include "treadmill.h"
 #include <algorithm>
 #include <cmath>
-#ifdef Q_OS_ANDROID
-#include <QAndroidJniObject>
-#endif
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 #include <QSettings>
 #include <cmath>
 
@@ -826,75 +820,6 @@ void treadmill::evaluateStepCount(bool cadenceAlreadyInStepsPerMinute) {
 
 bool treadmill::cadenceFromAppleWatch() {
     QSettings settings;
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    lockscreen h;
-    if (settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool()) {
-        long garminCadence = h.getFootCad();
-        qDebug() << QStringLiteral("Current Garmin Cadence: ") << QString::number(garminCadence);
-        // Ignore transient Garmin cadence spikes while the treadmill is not moving yet.
-        if (garminCadence > 0 && Speed.value() > 0.0) {
-            evaluateStepCount();
-            Cadence = garminCadence;
-            return true;
-        }
-        return false;
-    } else if (h.appleWatchAppInstalled() && 
-                settings.value(QZSettings::power_sensor_name, QZSettings::default_power_sensor_name)
-                   .toString()
-                   .startsWith(QStringLiteral("Disabled"))) {
-        long appleWatchCadence = h.stepCadence();
-        qDebug() << QStringLiteral("Current Cadence: ") << QString::number(appleWatchCadence);
-        // Slow-jogging mode: derive Speed from Apple Watch cadence when running on Fake
-        // Treadmill. Gated on both toggles so this only runs in the explicit Fake Treadmill
-        // use case and does not affect normal treadmill users by default.
-        const bool appleWatchTreadmillSpeed =
-            settings.value(QZSettings::applewatch_as_treadmill_speed,
-                           QZSettings::default_applewatch_as_treadmill_speed).toBool() &&
-            settings.value(QZSettings::fakedevice_treadmill,
-                           QZSettings::default_fakedevice_treadmill).toBool();
-        if (appleWatchCadence > 0) {
-            evaluateStepCount();
-            const double cadence_gain =
-                settings.value(QZSettings::cadence_gain,
-                               QZSettings::default_cadence_gain).toDouble();
-            const double cadence_offset =
-                settings.value(QZSettings::cadence_offset,
-                               QZSettings::default_cadence_offset).toDouble();
-            Cadence = (appleWatchCadence * cadence_gain) + cadence_offset;
-            if (appleWatchTreadmillSpeed) {
-                const double ratio =
-                    settings.value(QZSettings::cadence_sensor_speed_ratio,
-                                   QZSettings::default_cadence_sensor_speed_ratio).toDouble();
-                Speed = appleWatchCadence * (ratio > 0.0 ? ratio : 0.0);
-            }
-            return true;
-        }
-        if (appleWatchCadence == 0 && appleWatchTreadmillSpeed) {
-            // Cadence reported as exactly zero (user stopped); zero Speed too so the virtual
-            // treadmill broadcast doesn't ghost the previous value. Negative values are
-            // treated as "no fresh sample" and leave Speed unchanged.
-            Speed = 0;
-        }
-        return false;
-    }
-#endif
-#endif
-
-#ifdef Q_OS_ANDROID
-    if (settings.value(QZSettings::garmin_companion, QZSettings::default_garmin_companion).toBool()) {
-        jint garminCadence =
-            QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getFootCad", "()I");
-        qDebug() << QStringLiteral("Current Garmin Cadence: ") << QString::number(garminCadence);
-        // Ignore transient Garmin cadence spikes while the treadmill is not moving yet.
-        if (garminCadence > 0 && Speed.value() > 0.0) {
-            evaluateStepCount();
-            Cadence = garminCadence;
-            return true;
-        }
-        return false;
-    }
-#endif    
 
     return false;
 }

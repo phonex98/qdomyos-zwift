@@ -19,9 +19,7 @@ using namespace std::chrono_literals;
 
 const bool log_request = true;
 static const QString kPelotonRedirectUri = QStringLiteral("https://www.qzfitness.com/peloton/callback");
-#if !defined(Q_OS_ANDROID)
 static constexpr quint16 kPelotonDesktopRelayPort = 18080;
-#endif
 
 QStringList peloton::spotifyTracksFromRide(const QJsonObject &ride) {
     QStringList tracks;
@@ -2604,21 +2602,19 @@ void peloton::onPelotonAuthorizeWithBrowser(const QUrl &url) {
     bool strava_auth_external_webbrowser =
         settings.value(QZSettings::strava_auth_external_webbrowser, QZSettings::default_strava_auth_external_webbrowser)
             .toBool();
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS))
+#if defined(Q_OS_WIN) || defined(Q_OS_MAC)
     strava_auth_external_webbrowser = true;
 #endif
     pelotonAuthUrl = url.toString();
     emit pelotonAuthUrlChanged(pelotonAuthUrl);
 
     if (strava_auth_external_webbrowser) {
-#if !defined(Q_OS_ANDROID)
         if (!ensureDesktopRelayServer()) {
             if (homeform::singleton()) {
                 homeform::singleton()->setToastRequested(QObject::tr("Peloton desktop relay failed!"));
             }
             return;
         }
-#endif
         QDesktopServices::openUrl(url);
     } else {
         pelotonAuthWebVisible = true;
@@ -2824,9 +2820,7 @@ void peloton::peloton_logout() {
     if (manager) {
         manager->setCookieJar(new QNetworkCookieJar(manager));
     }
-#if !defined(Q_OS_ANDROID)
     stopDesktopRelayServer();
-#endif
     qDebug() << "Peloton: tokens cleared";
 }
 
@@ -2926,17 +2920,11 @@ bool peloton::isAcceptedCallbackUrl(const QUrl &url) const {
         return true;
     }
 
-#if !defined(Q_OS_ANDROID)
     return url.host() == QStringLiteral("127.0.0.1") || url.host() == QStringLiteral("localhost");
-#else
-    return false;
-#endif
 }
 
 void peloton::completeOAuthLogin() {
-#if !defined(Q_OS_ANDROID)
     stopDesktopRelayServer();
-#endif
     if(homeform::singleton()) {
         homeform::singleton()->setPelotonPopupVisible(true);
         homeform::singleton()->setToastRequested(QObject::tr("Peloton Login OK!"));
@@ -2948,7 +2936,6 @@ void peloton::completeOAuthLogin() {
     }
 }
 
-#if !defined(Q_OS_ANDROID)
 bool peloton::ensureDesktopRelayServer() {
     if (!pelotonDesktopRelayServer) {
         pelotonDesktopRelayServer = new QTcpServer(this);
@@ -3069,7 +3056,6 @@ void peloton::handleDesktopRelaySocketReadyRead() {
     socket->write(response);
     socket->disconnectFromHost();
 }
-#endif
 
 void peloton::peloton_refreshtoken() {
 

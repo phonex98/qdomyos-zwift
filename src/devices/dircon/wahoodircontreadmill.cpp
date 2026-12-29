@@ -39,21 +39,12 @@ wahoodircontreadmill::wahoodircontreadmill(const DirconDeviceInfo &deviceInfo, b
     // Start connection
     connectToDevice();
 
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    h = new lockscreen();
-    h->request();
-#endif
 }
 
 wahoodircontreadmill::~wahoodircontreadmill() {
     qDebug() << "WahooDirconTreadmill: destroying instance";
     disconnectFromDevice();
 
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    if (h) {
-        delete h;
-    }
-#endif
 }
 
 bool wahoodircontreadmill::connected() {

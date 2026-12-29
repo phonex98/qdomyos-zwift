@@ -6,7 +6,6 @@
 #include <QFile>
 
 #ifdef Q_OS_LINUX
-#ifndef Q_OS_ANDROID
 #include <linux/input.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -112,6 +111,5 @@ class BluetoothHandler : public QObject
     bluetooth* m_bluetooth;
 };
 
-#endif // EVENTHANDLER_H
 #endif // EVENTHANDLER_H
 #endif // EVENTHANDLER_H

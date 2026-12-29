@@ -11,13 +11,6 @@
 #include <QtMath>
 #include <chrono>
 
-#ifdef Q_OS_ANDROID
-#include "androidactivityresultreceiver.h"
-#include "keepawakehelper.h"
-#include <QAndroidJniObject>
-#include <QtAndroid>
-#endif
-
 using namespace std::chrono_literals;
 
 // Elite steering GATT layout and handshake: see FortiusANT's public
@@ -108,32 +101,6 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
     connect(writeP2AD9, SIGNAL(changeInclination(double, double)), this, SIGNAL(changeInclination(double, double)));
     Q_UNUSED(noWriteResistance)
 
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    bool ios_peloton_workaround =
-        settings.value(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround).toBool();
-    if ((ios_peloton_workaround && !cadence && !echelon && !ifit && !heart_only && !virtual_device_tacx) || garmin_bluetooth_compatibility || virtual_device_tacx) {
-
-        qDebug() << "ios_zwift_workaround activated!";
-        h = new lockscreen();
-        h->virtualbike_zwift_ios(
-                                 settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool(), garmin_bluetooth_compatibility, zwift_play_emulator, watt_bike_emulator, virtual_device_tacx, steeringEnabled);
-        // the same order and names as in virtualbike_zwift.swift
-        m_protocol = garmin_bluetooth_compatibility ? QStringLiteral("Cycling Power")
-                     : virtual_device_tacx          ? QStringLiteral("Tacx")
-                                                    : QStringLiteral("FTMS");
-        m_advertisedName = virtual_device_tacx && !garmin_bluetooth_compatibility ? QStringLiteral("Tacx Neo 17867")
-                                                                                 : QStringLiteral("QZ");
-        m_heartRoute.inData = m_heartRoute.service = !garmin_bluetooth_compatibility;
-        m_heartRoute.advertised =
-            !virtual_device_tacx &&
-            !settings.value(QZSettings::bike_heartrate_service, QZSettings::default_bike_heartrate_service).toBool();
-        if (garmin_bluetooth_compatibility)
-            m_garminUse = CurrentSetup::GarminPowerMeter;
-    } else
-
-#endif
-#endif
     {
         //! [Advertising Data]
         advertisingData.setDiscoverability(QLowEnergyAdvertisingData::DiscoverabilityGeneral);
@@ -142,7 +109,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         if(virtual_device_tacx) {
           advertisingData.setLocalName(QStringLiteral("QZ SMART TRAINER"));
         } else if (!echelon && !ifit) {
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if defined(Q_OS_LINUX)
         advertisingData.setLocalName(QStringLiteral("QZPI"));
 #else            
         advertisingData.setLocalName(QStringLiteral("QZ"));
@@ -740,22 +707,9 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
         m_heartRoute.inData = !ifit && (echelon || (!heart_only && (virtual_device_tacx || (!power && !cadence)) &&
                                                     ftmsDataSent(Bike->deviceType())));
         m_heartRoute.service = !this->noHeartService || heart_only;
-#ifdef Q_OS_ANDROID
-        // these modes are advertised by BleAdvertiser.java, without the heart rate service
-        m_heartRoute.advertised = !virtual_device_tacx && !echelon && !garminPowerMeter();
-#endif
         if (garmin_bluetooth_compatibility) {
             m_garminUse = garminPowerMeter() ? CurrentSetup::GarminPowerMeter : CurrentSetup::GarminNotUsed;
-#ifdef Q_OS_ANDROID
-            if (Bike->deviceType() == BIKE && !power && !echelon && !ifit && !heart_only)
-                m_garminUse = CurrentSetup::GarminNeedsPowerSensor;
-#endif
         }
-#ifdef Q_OS_ANDROID
-        // BleAdvertiser.java renames the phone for Echelon
-        if (echelon && !virtual_device_tacx)
-            m_advertisedName = echelonAdvertisingName;
-#endif
 
         //! [Start Advertising]
         leController = QLowEnergyController::createPeripheral();
@@ -851,35 +805,7 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
             pars.setInterval(100, 100);
         }
 
-#ifdef Q_OS_ANDROID
-        // BleAdvertiser refuses a second advertising, whoever has left the first one
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
-                                                  "(Landroid/content/Context;)V",
-                                                  QtAndroid::androidContext().object());
-        if (virtual_device_tacx) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                      "startAdvertisingTacxNeo2T",
-                                                      "(Landroid/content/Context;)V",
-                                                      QtAndroid::androidContext().object());
-        } else if (echelon) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                      "startAdvertisingEchelon",
-                                                      "(Landroid/content/Context;Ljava/lang/String;)V",
-                                                      QtAndroid::androidContext().object(),
-                                                      QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
-        } else if (garminPowerMeter()) {
-            QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                      "startAdvertisingCyclingPower",
-                                                      "(Landroid/content/Context;)V",
-                                                      QtAndroid::androidContext().object());
-        } else if (!bluetooth_relaxed) {
-            startAndroidAdvertising();
-        } else {
-            leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
-        }
-#else
         leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
-#endif
 
         //! [Start Advertising]
     }
@@ -904,12 +830,6 @@ virtualbike::virtualbike(bluetoothdevice *t, bool noWriteResistance, bool noHear
 
 virtualbike::~virtualbike() {
     bikeTimer.stop();
-
-#ifdef Q_OS_ANDROID
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser", "stopAdvertising",
-                                              "(Landroid/content/Context;)V",
-                                              QtAndroid::androidContext().object());
-#endif
 
     if (leController) {
         leController->disconnect(this);
@@ -1236,12 +1156,6 @@ void virtualbike::publishSteeringAngle() {
     if (!steeringEnabled || Bike->deviceType() != BIKE)
         return;
     const float angle = float(static_cast<bike *>(Bike)->currentSteeringAngle().value());
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    if (h) {
-        h->virtualbike_setSteeringAngle(angle);
-        return;
-    }
-#endif
     if (!serviceSteering || !leController || leController->state() != QLowEnergyController::ConnectedState)
         return;
     const auto characteristic = serviceSteering->characteristic(steeringUuid(QStringLiteral("0030")));
@@ -2036,7 +1950,6 @@ void virtualbike::reconnect() {
     if (waitForClose(leController, [this]() { reconnect(); }))
         return;
 
-#ifndef Q_OS_IOS
     // the commands of an app come to the new services only
     const auto listen = [this](QLowEnergyService *added) {
         if (added)
@@ -2102,33 +2015,10 @@ void virtualbike::reconnect() {
         serviceHR = leController->addService(serviceDataHR);
     followApps({serviceFIT, service, serviceCSC, serviceTacxCustom, serviceWattAtomBike,
                 serviceZwiftPlayBike, serviceBattery, serviceHR, serviceSteering});
-#endif
 
     QLowEnergyAdvertisingParameters pars;
     pars.setInterval(100, 100);
-#ifdef Q_OS_ANDROID
-    if (virtual_device_tacx) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                  "startAdvertisingTacxNeo2T",
-                                                  "(Landroid/content/Context;)V",
-                                                  QtAndroid::androidContext().object());
-    } else if (echelon) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                  "startAdvertisingEchelon",
-                                                  "(Landroid/content/Context;Ljava/lang/String;)V",
-                                                  QtAndroid::androidContext().object(),
-                                                  QAndroidJniObject::fromString(echelonAdvertisingName).object<jstring>());
-    } else if (garminPowerMeter()) {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/BleAdvertiser",
-                                                  "startAdvertisingCyclingPower",
-                                                  "(Landroid/content/Context;)V",
-                                                  QtAndroid::androidContext().object());
-    } else {
-        startAndroidAdvertising();
-    }
-#else
     leController->startAdvertising(pars, advertisingData, steeringEnabled ? steeringScanResponse : advertisingData);
-#endif
 }
 
 bool virtualbike::resendLastTargetPower(qint64 lastFrame, qint64 now, bool ergMode) {
@@ -2150,39 +2040,10 @@ void virtualbike::applyIosAppCommands(CharacteristicWriteProcessor2AD9 *writeP, 
     }
 }
 
-#ifdef Q_OS_ANDROID
-// Qt 5.15 ignores the interval of QLowEnergyAdvertisingParameters on Android and advertises once a second
-// (QTBUG-144275, fixed in Qt 6.12), so a short scan often misses the bike. The packets have the same fields as from
-// Qt. The destructor stops this advertising.
-void virtualbike::startAndroidAdvertising() {
-    const auto serviceUuids = [](const QLowEnergyAdvertisingData &data) {
-        QStringList uuids;
-        for (const QBluetoothUuid &uuid : data.services())
-            uuids << uuid.toString(QUuid::WithoutBraces);
-        return QAndroidJniObject::fromString(uuids.join(QLatin1Char(' ')));
-    };
-    QAndroidJniObject::callStaticMethod<void>(
-        "org/cagnulen/qdomyoszwift/BleAdvertiser", "startAdvertisingServices",
-        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V", QtAndroid::androidContext().object(),
-        serviceUuids(advertisingData).object<jstring>(), serviceUuids(steeringScanResponse).object<jstring>());
-}
-#endif
-
 // A Garmin watch takes a power meter, not FTMS; on Android it needs an advertising of its own.
 // Bikes only: CharacteristicNotifier2A63 sends no power for ellipticals and rowers, so they keep the ordinary one.
 bool virtualbike::garminPowerMeter() const {
-#ifdef Q_OS_ANDROID
-    QSettings settings;
-    return Bike->deviceType() == BIKE &&
-           settings.value(QZSettings::garmin_bluetooth_compatibility, QZSettings::default_garmin_bluetooth_compatibility).toBool() &&
-           settings.value(QZSettings::bike_power_sensor, QZSettings::default_bike_power_sensor).toBool() &&
-           !settings.value(QZSettings::virtual_device_tacx, QZSettings::default_virtual_device_tacx).toBool() &&
-           !settings.value(QZSettings::virtual_device_ifit, QZSettings::default_virtual_device_ifit).toBool() &&
-           !settings.value(QZSettings::virtual_device_onlyheart, QZSettings::default_virtual_device_onlyheart).toBool() &&
-           !isEchelonVirtualEnabled();
-#else
     return false;
-#endif
 }
 
 void virtualbike::receiveIosFtmsFrame(const QByteArray &frame, bool &ergMode) {
@@ -2225,54 +2086,7 @@ void virtualbike::bikeProvider() {
 
     uint16_t normalizeSpeed = (uint16_t)qRound(Bike->currentSpeed().value() * 100);
 
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    if (h) {
-        // really connected to a device
-        const bool iosConnected = h->virtualbike_updateFTMS(normalizeSpeed, (char)Bike->currentResistance().value(),
-                                      (uint16_t)Bike->currentCadence().value() * 2, (uint16_t)normalizeWattage,
-                                      Bike->currentCrankRevolutions(), Bike->lastCrankEventTime(), ((bike*)Bike)->gears(), Bike->calories().value(), Bike->odometer() * 1000.0, static_cast<uint8_t>(Bike->deviceType()));
-        if (iosAppConnected && !iosConnected) {
-            appClientDisconnected();
-            if (Bike->deviceType() == BIKE && ((bike *)Bike)->targetPowerReleaseSupported()) {
-                // a command the leaving app wrote before this tick must not reach the next app
-                uint8_t stale[255];
-                h->virtualbike_getLastFTMSMessage(stale);
-                h->virtualbike_getLatestFTMSMessage(stale);
-            }
-        }
-        iosAppConnected = iosConnected;
-        if (iosConnected) {
-            h->virtualbike_setHeartRate(Bike->currentHeart().value());
-
-            uint8_t ftms_message[255];
-            int ret = h->virtualbike_getLastFTMSMessage(ftms_message);
-            if (ret > 0)
-                receiveIosFtmsFrame(QByteArray::fromRawData(reinterpret_cast<const char *>(ftms_message), ret), erg_mode);
-            qDebug() << "last FTMS rcv" << lastFTMSFrameReceived;
-            if (lastFTMSFrameReceived > 0 && Bike->deviceType() == BIKE &&
-                ((bike *)Bike)->targetPowerReleaseSupported()) {
-                uint8_t latest_message[255];
-                int latest = h->virtualbike_getLatestFTMSMessage(latest_message);
-                applyIosAppCommands(writeP2AD9, (bike *)Bike,
-                                    latest > 0 ? QByteArray((const char *)latest_message, latest) : QByteArray(),
-                                    lastFTMSFrameReceived, QDateTime::currentMSecsSinceEpoch());
-            } else if (lastFTMSFrameReceived > 0) {
-                if (!erg_mode)
-                    writeP2AD9->changeSlope(h->virtualbike_getCurrentSlope(), h->virtualbike_getCurrentCRR(),
-                                            h->virtualbike_getCurrentCW());
-                else {
-                    qDebug() << "ios workaround power changed request" << h->virtualbike_getPowerRequested();
-                    writeP2AD9->changePower(h->virtualbike_getPowerRequested());
-                }
-            }
-        }
-        return;
-    }
-#endif
-#else
     Q_UNUSED(erg_mode);
-#endif
 
     qDebug() << QStringLiteral("bikeProvider") << whenLastFTMSFrameReceived()
              << (qint64)(whenLastFTMSFrameReceived() + ((qint64)2000)) << erg_mode;

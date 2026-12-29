@@ -31,14 +31,12 @@
 // #include "devices/freebeatboombike/freebeatboombike.h"
 // #include "devices/chronobike/chronobike.h"
 #include "devices/coresensor/coresensor.h"
-#ifndef Q_OS_IOS
 // #include "devices/computrainerbike/computrainerbike.h"
 // #include "devices/kettlerusbbike/kettlerusbbike.h"
 // #include "devices/volavausbbike/volavausbbike.h"
 // #include "devices/daumbike/daumbike.h"
 // #include "devices/freebeatbike/freebeatbike.h"
 // #include "devices/csaferower/csaferower.h"
-#endif
 // #include "devices/concept2skierg/concept2skierg.h"
 #include "devices/cscbike/cscbike.h"
 // #include "devices/cycleopsphantombike/cycleopsphantombike.h"
@@ -121,9 +119,7 @@
 #include "devices/jumprope.h"
 #include "devices/stairclimber.h"
 #include "devices/treadmill.h"
-#ifndef Q_OS_IOS
 // #include "devices/trixterxdreambike/trixterxdreambike.h"
-#endif
 // #include "devices/trxappgateusbbike/trxappgateusbbike.h"
 // #include "devices/trxappgateusbrower/trxappgateusbrower.h"
 // #include "devices/waterrowerusb/waterrowerusb.h"
@@ -140,10 +136,6 @@
 // #include "zwift_play/zwiftclickremote.h"
 // #include "devices/cycplusbc2controller/cycplusbc2controller.h"
 // #include "devices/thinkridercontroller/thinkridercontroller.h"
-
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#endif
 
 // Rowing and cycling is commented out. The chain in bluetooth.cpp still checks these pointers, which stay null.
 class android_antbike;
@@ -347,15 +339,6 @@ class bluetooth : public QObject, public SignalHandler {
 
   private:
     bool useDiscovery = false;
-#ifdef Q_OS_ANDROID
-    // Only the already-bonded Coach S direct SPP path is deferred.
-    // Do not delay normal Bluetooth discovery, fake equipment, or DirCon.
-    bool coachSDirectPendingHomeform = false;
-    // Try the selected, previously bonded Coach S directly once before
-    // falling back to the existing Bluetooth discovery/reconnect loop.
-    bool coachSDirectAttempted = false;
-    bool coachSDirectInProgress = false;
-#endif
     QFile *debugCommsLog = nullptr;
     QBluetoothDeviceDiscoveryAgent *discoveryAgent = nullptr;
     QBluetoothDeviceDiscoveryAgent *hrmDiscoveryAgent = nullptr;
@@ -368,14 +351,12 @@ class bluetooth : public QObject, public SignalHandler {
     bkoolbike *bkoolBike = nullptr;
     coresensor* coreSensor = nullptr;
     freebeatboombike *freebeatBoomBike = nullptr;
-#ifndef Q_OS_IOS
     computrainerbike *computrainerBike = nullptr;
     kettlerusbbike *kettlerUsbBike = nullptr;
     volavausbbike *volavaUsbBike = nullptr;
     daumbike *daumBike = nullptr;
     freebeatbike *freebeatBike = nullptr;
     csaferower *csafeRower = nullptr;
-#endif
     concept2skierg *concept2Skierg = nullptr;
     cycleopsphantombike *cycleopsphantomBike = nullptr;
     domyosbike *domyosBike = nullptr;
@@ -399,8 +380,6 @@ class bluetooth : public QObject, public SignalHandler {
     proformtelnetbike *proformTelnetBike = nullptr;
     proformwifibike *proformWifiBike = nullptr;
     horizontreadmill *horizonTreadmill = nullptr;
-#ifndef Q_OS_IOS
-#endif
     horizongr7bike *horizonGr7Bike = nullptr;
     schwinnic4bike *schwinnIC4Bike = nullptr;
     technogymbike* technogymBike = nullptr;
@@ -468,9 +447,7 @@ class bluetooth : public QObject, public SignalHandler {
     elitesquarecontroller* eliteSquareController = nullptr;
     QString filterDevice = QLatin1String("");
     QString gymModeSessionDevice = QLatin1String("");
-#ifndef Q_OS_IOS
     trixterxdreambike * trixterXDreambike = nullptr;
-#endif
 
     bool testResistance = false;
     bool noWriteResistance = false;
@@ -486,9 +463,6 @@ class bluetooth : public QObject, public SignalHandler {
      * @brief Start the Bluetooth discovery agent.
      */
     void startDiscovery();
-#ifdef Q_OS_ANDROID
-    bool tryConnectBondedCoachS();
-#endif
 
     /**
      * @brief Stop the Bluetooth discovery agent.
@@ -565,10 +539,6 @@ class bluetooth : public QObject, public SignalHandler {
     bool searchBesideFakeDevice = false;
     // These two are connected by name, with no setting. Needs a device(). False: b is neither, or one is there already
     bool connectMoxyOrCoreSensor(const QBluetoothDeviceInfo &b);
-
-#ifdef Q_OS_IOS
-    lockscreen *h = nullptr;
-#endif
 
     /**
      * @brief Store the name and other info in the settings.

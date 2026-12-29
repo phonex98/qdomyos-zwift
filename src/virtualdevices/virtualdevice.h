@@ -36,13 +36,6 @@ public:
     virtual bool appConnected() { return connected(); }
     // The Wi-Fi side (Wahoo direct connect), nullptr when it is off
     virtual const DirconManager *dircon() const { return nullptr; }
-#ifdef Q_OS_ANDROID
-    // The Bluetooth LE links of the phone when an app last subscribed: connected() says there only that the GATT
-    // server was opened (qt-patches/android/5.15.0/0002)
-    QStringList appLinks() const { return m_appLinks; }
-    static QStringList linkedDevices();
-    static bool bluetoothOff();
-#endif
 
 protected:
     // Android advertises the Bluetooth name of the phone, whatever name is asked for
@@ -61,10 +54,6 @@ protected:
     bool m_appConnectionKnown = true;
 
 private:
-#ifdef Q_OS_ANDROID
-    QStringList m_appLinks;
-    bool m_waitsForClose = false;
-#endif
 
 signals:
 

@@ -7,11 +7,7 @@
 #include <QtXml/QtXml>
 #include <algorithm>
 #include <chrono>
-#ifdef Q_OS_ANDROID
-#include "androidactivityresultreceiver.h"
-#include "keepawakehelper.h"
-#include <QAndroidJniObject>
-#elif defined(Q_OS_WINDOWS)
+#if   defined(Q_OS_WINDOWS)
 #include "windows_zwift_incline_paddleocr_thread.h"
 #include "windows_zwift_workout_paddleocr_thread.h"
 #endif
@@ -717,12 +713,6 @@ void trainprogram::scheduler() {
                 qDebug() << "creating zwift api world";
             }
             else {
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-                if(!h)
-                    h = new lockscreen();
-#endif
-#endif
                 if(zwift_player_id == -1) {
                     QString id = zwift_world->player_id();
                     QJsonParseError parseError;
@@ -744,30 +734,7 @@ void trainprogram::scheduler() {
                         QByteArray bb = zwift_world->playerStatus(zwift_player_id);
                         if (!bb.isEmpty()) { // Skip decoding while authentication is being renewed.
                         qDebug() << " ZWIFT API PROTOBUF << " + bb.toHex(' ');
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-                        h->zwift_api_decodemessage_player(bb.data(), bb.length());
-                        float alt = h->zwift_api_getaltitude();
-                        float distance = h->zwift_api_getdistance();
-#else
-                        float alt = 0;
-                        float distance = 0;
-#endif
-#elif defined(Q_OS_ANDROID)
-                        QAndroidJniEnvironment env;
-                        jbyteArray d = env->NewByteArray(bb.length());
-                        jbyte *b = env->GetByteArrayElements(d, 0);
-                        for (int i = 0; i < bb.length(); i++)
-                            b[i] = bb[i];
-                        env->SetByteArrayRegion(d, 0, bb.length(), b);
-
-                        QAndroidJniObject::callStaticMethod<void>(
-                            "org/cagnulen/qdomyoszwift/ZwiftAPI", "zwift_api_decodemessage_player", "([B)V", d);
-                        env->DeleteLocalRef(d);
-
-                        float alt = QAndroidJniObject::callStaticMethod<float>("org/cagnulen/qdomyoszwift/ZwiftAPI", "getAltitude", "()F");
-                        float distance = QAndroidJniObject::callStaticMethod<float>("org/cagnulen/qdomyoszwift/ZwiftAPI", "getDistance", "()F");
-#elif defined Q_CC_MSVC
+#if   defined Q_CC_MSVC
                         PlayerState state;
                         float alt = 0;
                         float distance = 0;
@@ -841,59 +808,7 @@ void trainprogram::scheduler() {
             (bluetoothManager->device()->deviceType() == TREADMILL ||
              bluetoothManager->device()->deviceType() == ELLIPTICAL)) {
 
-#ifdef Q_OS_ANDROID
-            {
-                QAndroidJniObject text = QAndroidJniObject::callStaticObjectMethod<jstring>(
-                    "org/cagnulen/qdomyoszwift/ScreenCaptureService", "getLastText");
-                QString t = text.toString();
-                QAndroidJniObject textExtended = QAndroidJniObject::callStaticObjectMethod<jstring>(
-                    "org/cagnulen/qdomyoszwift/ScreenCaptureService", "getLastTextExtended");
-                // 2272 1027
-                jint w = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/ScreenCaptureService",
-                                                                   "getImageWidth", "()I");
-                jint h = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/ScreenCaptureService",
-                                                                   "getImageHeight", "()I");
-                QString tExtended = textExtended.toString();
-                QAndroidJniObject packageNameJava = QAndroidJniObject::callStaticObjectMethod<jstring>(
-                    "org/cagnulen/qdomyoszwift/MediaProjection", "getPackageName");
-                QString packageName = packageNameJava.toString();
-                if (packageName.contains("com.zwift.zwiftgame")) {
-                    qDebug() << QStringLiteral("ZWIFT OCR ACCEPTED") << packageName << w << h << t << tExtended;
-                    foreach (QString s, tExtended.split("§§")) {
-                        // qDebug() << s;
-                        QStringList ss = s.split("$$");
-                        if (ss.length() > 1) {
-                            // (2195, 75 - 2254, 106)"
-                            qDebug() << ss[0] << ss[1];
-                            QString inc = ss[1].replace("Rect(", "").replace(")", "");
-                            if (inc.split(",").length() > 2) {
-                                int w_minbound = w * 0.93;
-                                int h_minbound = h * 0.08;
-                                int h_maxbound = h * 0.15;
-                                int x = inc.split(",").at(0).toInt();
-                                int y = inc.split(",").at(2).toInt();
-                                qDebug() << x << w_minbound << h_maxbound << y << h_minbound;
-                                if (x > w_minbound && y < h_maxbound && y > h_minbound) {
-                                    ss[0] = ss[0].replace("%", "");
-                                    ss[0] = ss[0].replace("O", "0");
-                                    ss[0] = ss[0].replace("l", "1");
-                                    ss[0] = ss[0].replace(" ", "");
-                                    if (ss[0].toInt() < 15 && ss[0].toInt() > -15) {
-                                        setErgMode(false);
-                                        bluetoothManager->device()->changeInclination(ss[0].toInt(), ss[0].toInt());
-                                    } else {
-                                        qDebug() << "filtering" << ss[0].toInt();
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                } else {
-                    qDebug() << QStringLiteral("ZWIFT OCR IGNORING") << packageName << t;
-                }
-            }
-#elif defined(Q_OS_WINDOWS)
+#if   defined(Q_OS_WINDOWS)
             static windows_zwift_incline_paddleocr_thread *windows_zwift_ocr_thread = nullptr;
             if (!windows_zwift_ocr_thread) {
                 windows_zwift_ocr_thread = new windows_zwift_incline_paddleocr_thread(bluetoothManager->device());
@@ -927,23 +842,6 @@ void trainprogram::scheduler() {
         currentTimerJitter = 0;
         return;
     }
-
-#ifdef Q_OS_ANDROID
-    if (settings.value(QZSettings::peloton_workout_ocr, QZSettings::default_peloton_workout_ocr).toBool()) {
-        QAndroidJniObject text = QAndroidJniObject::callStaticObjectMethod<jstring>(
-            "org/cagnulen/qdomyoszwift/ScreenCaptureService", "getLastText");
-        QString t = text.toString();
-        QAndroidJniObject packageNameJava = QAndroidJniObject::callStaticObjectMethod<jstring>(
-            "org/cagnulen/qdomyoszwift/MediaProjection", "getPackageName");
-        QString packageName = packageNameJava.toString();
-        if (packageName.contains("com.onepeloton.callisto")) {
-            qDebug() << QStringLiteral("PELOTON OCR ACCEPTED") << packageName << t;
-            pelotonOCRcomputeTime(t);
-        } else {
-            qDebug() << QStringLiteral("PELOTON OCR IGNORING") << packageName << t;
-        }
-    }
-#endif
 
     ticks++;
     qDebug() << QStringLiteral("trainprogram ticks") << ticks << QStringLiteral("currentTimerJitter") << currentTimerJitter;
@@ -2055,9 +1953,6 @@ trainprogram *trainprogram::load(const QString &filename, bluetooth *b, QString 
         }
         return program;
     } else if (zwiftworkout::isZwiftWorkoutFile(filename, Extension)
-#ifdef Q_OS_ANDROID
-            || filename.toUpper().contains(".ZWO")
-#endif
             ) {
 
         QString description = "";

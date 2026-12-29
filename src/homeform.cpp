@@ -7,24 +7,12 @@
 // #include "devices/fakebike/fakebike.h"
 // #include "devices/fitshowrower/fitshowrower.h"
 #include "wheelcircumference.h"
-#ifdef Q_OS_IOS
-#include "ios/lockscreen.h"
-#include "ios/ios_liveactivity.h"
-#include "ios/ios_background_keepalive.h"
-#include "ios/ios_floating_metrics.h"
-#endif
 #include "localipaddress.h"
 #include "devices/dircon/dirconmanager.h"
 #include "mqttpublisher.h"
 #include "virtualdevices/virtualbike.h"
 // #include "virtualdevices/virtualrower.h"
 #include "virtualdevices/virtualtreadmill.h"
-#ifdef Q_OS_ANDROID
-#include "keepawakehelper.h"
-#include <jni.h>
-#include <QAccessible>
-#include <QAndroidJniObject>
-#endif
 #include "fitdatabaseprocessor.h"
 #include <QSqlDatabase>
 #include <QSqlQuery>
@@ -68,9 +56,6 @@
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QtEndian>
-#ifdef Q_OS_ANDROID
-#include <QtAndroid>
-#endif
 #include <QThread>
 #include <QTime>
 #include <QTimer>
@@ -86,12 +71,6 @@
 #include "datafolder.h"
 #include <QTemporaryFile>
 #include <windows.h>
-#endif
-
-#ifdef Q_OS_IOS
-// Implemented by ios/support_email.mm; always built for Qt iOS including IO_UNDER_QT.
-extern "C" void qzComposeSupportEmail(const char *recipient, const char *subject,
-                                       const char *body, const char *attachmentPath);
 #endif
 
 homeform *homeform::m_singleton = 0;
@@ -283,43 +262,6 @@ QString uploadActivityLabelFromFitFile(const QString &fitFilePath) {
     return uploadActivityLabelFromSport(sport);
 }
 
-#ifdef Q_OS_ANDROID
-bool clearAndroidJniException(const char *context) {
-    QAndroidJniEnvironment env;
-    if (!env->ExceptionCheck()) {
-        return false;
-    }
-
-    env->ExceptionDescribe();
-    env->ExceptionClear();
-    qWarning() << "Android JNI exception cleared during" << context;
-    return true;
-}
-
-QString fallbackFileNameFromUri(const QString &uriString) {
-    QUrl url(uriString);
-    QString fileName = url.fileName();
-    if (!fileName.isEmpty()) {
-        return fileName;
-    }
-
-    const QString lastSegment = url.path().section('/', -1);
-    if (!lastSegment.isEmpty()) {
-        return lastSegment;
-    }
-
-    return QStringLiteral("imported_file");
-}
-
-constexpr int AndroidDocumentPickerProfileRequestCode = 4101;
-constexpr int AndroidDocumentPickerTrainingRequestCode = 4102;
-constexpr int AndroidDocumentPickerGpxRequestCode = 4103;
-constexpr int AndroidDocumentPickerSettingsRequestCode = 4104;
-constexpr int AndroidDocumentPickerFitRequestCode = 4105;
-constexpr int AndroidDocumentPickerFitFolderRequestCode = 4106;
-constexpr int AndroidDocumentPickerRestoreFolderRequestCode = 4107;
-constexpr jint AndroidActivityResultOk = -1;
-#endif
 double interpolatedHeartZone(double percentHeartRate, double zone1, double zone2, double zone3, double zone4) {
     const double z1 = std::max(1.0, zone1);
     const double z2 = zone2 > z1 ? zone2 : z1 + 10.0;
@@ -651,26 +593,9 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                                          QZSettings::default_required_speed_3_target_duration_minutes).toInt();
     if (m_requiredSpeedTargetDurationMinutes3 < 1 || m_requiredSpeedTargetDurationMinutes3 > 1439)
         m_requiredSpeedTargetDurationMinutes3 = QZSettings::default_required_speed_3_target_duration_minutes;
-#ifdef Q_OS_ANDROID
-    m_locationServices = QAndroidJniObject::callStaticMethod<jboolean>("org/cagnulen/qdomyoszwift/LocationHelper", "start",
-                                              "(Landroid/content/Context;)Z", QtAndroid::androidContext().object());
-    if(m_locationServices) {
-        QSettings settings;
-        // so if someone pressed the skip message but now he forgot to enable GPS it will prompt out
-        settings.setValue(QZSettings::skipLocationServicesDialog, QZSettings::default_skipLocationServicesDialog);
-    }
-#endif
 
-#ifdef Q_OS_IOS
-    const int labelFontSize = 14;
-    const int valueElapsedFontSize = 36;
-#elif defined Q_OS_ANDROID
-    const int labelFontSize = 16;
-    const int valueElapsedFontSize = 36;
-#else
     const int labelFontSize = 10;
     const int valueElapsedFontSize = 30;
-#endif
 
     stravaAuthWebVisible = false;
     stravaWebVisibleChanged(stravaAuthWebVisible);
@@ -1083,7 +1008,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     stravaWorkoutName = QLatin1String("");
     movieFileName = QUrl("");
 
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))
+#if defined(Q_OS_WIN) || defined(Q_OS_MAC)
 #ifndef STEAM_STORE
     connect(engine, &QQmlApplicationEngine::quit, &QGuiApplication::quit);
     connect(&tLicense, &QTimer::timeout, this, &homeform::licenseTimeout);
@@ -1241,9 +1166,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
 
     qDebug() << "homeform constructor events linked";
 
-#if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
     QObject::connect(engine, &QQmlApplicationEngine::quit, &QGuiApplication::quit);
-#endif
 
     if (settings.value(QZSettings::top_bar_enabled, QZSettings::default_top_bar_enabled).toBool()) {
         emit stopIconChanged(stopIcon());     // NOTE: clazy-incorrecrt-emit
@@ -1315,33 +1238,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     }
 
 
-#ifdef Q_OS_ANDROID
-
-    QString bluetoothName = getBluetoothName();
-    qDebug() << "getBluetoothName()" << bluetoothName;
-
-    QRegularExpression regex("^[A-Za-z0-9 ]+$");
-    // empty: no adapter or no Nearby devices permission, there is no name to change
-    if(!bluetoothName.isEmpty() && (bluetoothName.length() > 9 || !regex.match(bluetoothName).hasMatch())) {
-        setToastRequested(QObject::tr("Bluetooth name too long, change it to a 4 letters one in the android settings and use only A-Z or 0-9 characters"));
-    }
-    
-    // Android 14 restrics access to /Android/data folder
-    bool android_documents_folder = settings.value(QZSettings::android_documents_folder, QZSettings::default_android_documents_folder).toBool();
-    if (android_documents_folder || QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::Android, 14)) {
-        QDirIterator itAndroid(getAndroidDataAppDir(), QDirIterator::Subdirectories);
-        QDir().mkdir(getWritableAppDir());
-        QDir().mkdir(getProfileDir());
-        while (itAndroid.hasNext()) {
-            qDebug() << itAndroid.filePath() << itAndroid.fileName() << itAndroid.filePath().replace(itAndroid.path(), "");
-            if (!QFile(getWritableAppDir() + itAndroid.next().replace(itAndroid.path(), "")).exists()) {
-                if(QFile::copy(itAndroid.filePath(), getWritableAppDir() + itAndroid.filePath().replace(itAndroid.path(), "")))
-                       QFile::remove(itAndroid.filePath());
-            }
-        }
-    }
-#endif
-
     m_historyDatabasePath = historyDatabasePath();
     fitProcessor = new FitDatabaseProcessor(m_historyDatabasePath);
     connect(fitProcessor, &FitDatabaseProcessor::fileProcessed,
@@ -1408,7 +1304,7 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     checkUnfinishedWorkout();
     fitProcessor->processDirectory(getWritableAppDir() + "fit");
 
-#if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
+#if defined(Q_OS_LINUX)
     QBluetoothDeviceInfo b;
     deviceConnected(b);
 #endif
@@ -1418,7 +1314,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         deviceConnected(b);
     }
 
-#ifndef Q_OS_IOS
     iphone_browser = new QMdnsEngine::Browser(&iphone_server, "_qz_iphone._tcp.local.", &iphone_cache);
 
     QObject::connect(iphone_browser, &QMdnsEngine::Browser::serviceAdded, [](const QMdnsEngine::Service &service) {
@@ -1450,10 +1345,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                              if (values.length() > 1) {
                                                  double hr = values[1].toDouble();
                                                  emit homeform::singleton()->heartRate(hr);
-#ifndef IO_UNDER_QT
-                                                 lockscreen ls;
-                                                 ls.setHeartRate((unsigned char)hr);
-#endif
                                              }
                                          }
                                      }
@@ -1495,10 +1386,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                                              if (values.length() > 1) {
                                                  double hr = values[1].toDouble();
                                                  emit homeform::singleton()->heartRate(hr);
-#ifndef IO_UNDER_QT
-                                                 lockscreen ls;
-                                                 ls.setHeartRate((unsigned char)hr);
-#endif
                                              }
                                          }
                                      }
@@ -1509,12 +1396,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
                              }
                          });
     });
-#else
-#ifndef IO_UNDER_QT
-    h = new lockscreen();
-    h->appleWatchAppInstalled();
-#endif
-#endif
 
     if (QSslSocket::supportsSsl()) {
         qDebug() << "SSL supported";
@@ -1522,21 +1403,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
         qDebug() << "SSL non supported";
     }
     
-#ifdef Q_OS_ANDROID
-    QAndroidJniObject javaPath = QAndroidJniObject::fromString(getWritableAppDir());
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/Shortcuts", "createShortcutsForFiles",
-                                                "(Ljava/lang/String;Landroid/content/Context;)V", javaPath.object<jstring>(), QtAndroid::androidContext().object());
-
-    // Only register MediaButtonReceiver if volume_change_gears is enabled
-    if (settings.value(QZSettings::volume_change_gears, QZSettings::default_volume_change_gears).toBool()) {
-        qDebug() << "Registering MediaButtonReceiver for volume gear control";
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/MediaButtonReceiver",
-                                                  "registerReceiver",
-                                                  "(Landroid/content/Context;)V",
-                                                  QtAndroid::androidContext().object());
-    }
-#endif
-
     // Auto-download today's workout from Intervals.icu on startup (after 10 seconds delay)
     QTimer::singleShot(10000, this, [this]() {
         QSettings settings;
@@ -1595,140 +1461,6 @@ homeform::homeform(QQmlApplicationEngine *engine, bluetooth *bl) {
     // discovery/direct SPP connection only now that UI slots are connected.
     bluetoothManager->onHomeformReady();
 }
-
-#ifdef Q_OS_ANDROID
-extern "C" {
-JNIEXPORT void JNICALL
-Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnOAuthCallback(JNIEnv *env, jclass clazz, jstring callbackUrl) {
-    Q_UNUSED(clazz)
-    if (!callbackUrl) {
-        return;
-    }
-
-    const char *callbackChars = env->GetStringUTFChars(callbackUrl, nullptr);
-    const QString url = QString::fromUtf8(callbackChars ? callbackChars : "");
-    if (callbackChars) {
-        env->ReleaseStringUTFChars(callbackUrl, callbackChars);
-    }
-
-    if (homeform::singleton()) {
-        QMetaObject::invokeMethod(homeform::singleton(), "handleOAuthCallbackUrl", Qt::QueuedConnection,
-                                  Q_ARG(QString, url));
-    }
-}
-
-// a restore of the QZ folder is copying file done of total: the list pages show how far it is
-JNIEXPORT void JNICALL
-Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFolderRestoreProgress(JNIEnv *env, jclass clazz, jint done,
-                                                                              jint total) {
-    Q_UNUSED(env)
-    Q_UNUSED(clazz)
-    if (homeform::singleton()) {
-        QMetaObject::invokeMethod(homeform::singleton(), "setFolderRestoreProgress", Qt::QueuedConnection,
-                                  Q_ARG(int, done), Q_ARG(int, total));
-    }
-}
-
-// a workout import from a folder is copying file done of total out of it; 0, 0 when the copy is over
-JNIEXPORT void JNICALL
-Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFitImportProgress(JNIEnv *env, jclass clazz, jint done,
-                                                                          jint total) {
-    Q_UNUSED(env)
-    Q_UNUSED(clazz)
-    if (homeform::singleton()) {
-        QMetaObject::invokeMethod(homeform::singleton(), "setFitImportProgress", Qt::QueuedConnection,
-                                  Q_ARG(bool, false), Q_ARG(int, done), Q_ARG(int, total));
-    }
-}
-
-// the floating window was resized by its corner handle (FloatingWindowGFG): its new size in dp
-JNIEXPORT void JNICALL
-Java_org_cagnulen_qdomyoszwift_FloatingWindowGFG_nativeOnFloatingResized(JNIEnv *env, jclass clazz, jint widthDp,
-                                                                         jint heightDp) {
-    Q_UNUSED(env)
-    Q_UNUSED(clazz)
-    if (homeform::singleton()) {
-        QMetaObject::invokeMethod(homeform::singleton(), "saveFloatingSize", Qt::QueuedConnection,
-                                  Q_ARG(int, widthDp), Q_ARG(int, heightDp));
-    }
-}
-
-// the floating window was closed from its bubble (FloatingBubble): closed here, as with the Close of its page
-JNIEXPORT void JNICALL
-Java_org_cagnulen_qdomyoszwift_FloatingWindowGFG_nativeOnFloatingClosed(JNIEnv *env, jclass clazz) {
-    Q_UNUSED(env)
-    Q_UNUSED(clazz)
-    if (homeform::singleton()) {
-        QMetaObject::invokeMethod(homeform::singleton(), "floatingOpen", Qt::QueuedConnection);
-    }
-}
-
-// a workout import was picked: the copy is about to start, show it is running
-JNIEXPORT void JNICALL
-Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnFitImportStarted(JNIEnv *env, jclass clazz) {
-    Q_UNUSED(env)
-    Q_UNUSED(clazz)
-    if (homeform::singleton()) {
-        QMetaObject::invokeMethod(homeform::singleton(), "setFitImportRunning", Qt::QueuedConnection,
-                                  Q_ARG(bool, true));
-    }
-}
-
-JNIEXPORT void JNICALL
-Java_org_cagnulen_qdomyoszwift_CustomQtActivity_nativeOnDocumentPicked(JNIEnv *env, jclass clazz, jint requestCode,
-                                                                       jint resultCode, jstring localPathString) {
-    Q_UNUSED(clazz)
-    if (resultCode != AndroidActivityResultOk || !homeform::singleton()) {
-        // a cancelled picker ends a workout import that may already show as running
-        if (homeform::singleton() && (requestCode == AndroidDocumentPickerFitRequestCode ||
-                                      requestCode == AndroidDocumentPickerFitFolderRequestCode)) {
-            QMetaObject::invokeMethod(homeform::singleton(), "setFitImportRunning", Qt::QueuedConnection,
-                                      Q_ARG(bool, false));
-        }
-        return;
-    }
-
-    QString localPath;
-    if (localPathString) {
-        const char *pathChars = env->GetStringUTFChars(localPathString, nullptr);
-        localPath = QString::fromUtf8(pathChars ? pathChars : "");
-        if (pathChars) {
-            env->ReleaseStringUTFChars(localPathString, pathChars);
-        }
-    }
-
-    // an empty path goes through as well: a folder import without any workout and a picked file
-    // that could not be copied both have to tell the user so
-    QMetaObject::invokeMethod(homeform::singleton(), "handleAndroidDocumentPicked", Qt::QueuedConnection,
-                              Q_ARG(int, static_cast<int>(requestCode)), Q_ARG(QString, localPath));
-}
-
-JNIEXPORT void JNICALL
-  Java_org_cagnulen_qdomyoszwift_MediaButtonReceiver_nativeOnMediaButtonEvent(JNIEnv *env, jobject obj, jint prev, jint current, jint max) {
-    qDebug() << "Media button event: current =" << current << "max =" << max << "prev =" << prev;
-    static QDateTime volumeLastChange = QDateTime::currentDateTime();
-    QSettings settings;
-    bool gears_volume_debouncing = settings.value(QZSettings::gears_volume_debouncing, QZSettings::default_gears_volume_debouncing).toBool();
-
-    if (!settings.value(QZSettings::volume_change_gears, QZSettings::default_volume_change_gears).toBool()) {
-      qDebug() << "volume_change_gears disabled!"; 
-      return;
-    }
-  
-    if(gears_volume_debouncing && volumeLastChange.msecsTo(QDateTime::currentDateTime()) < 500) {
-      qDebug() << "volume debouncing"; 
-      return;
-    }
-  
-    if(prev > current)
-      homeform::singleton()->Minus(QStringLiteral("gears"));
-    else
-      homeform::singleton()->Plus(QStringLiteral("gears"));      
-
-    volumeLastChange = QDateTime::currentDateTime();
-  }
-}
-#endif
 
 void homeform::setActivityDescription(QString desc) { activityDescription = desc; }
 
@@ -1856,79 +1588,9 @@ void homeform::volumeDown() {
 }
 
 void homeform::floatingOpen() {
-#ifdef Q_OS_ANDROID
-    if (!floating_open) {
-
-        QSettings settings;
-        // Get the floating window type setting (0 = classic, 1 = horizontal)
-        int floatingWindowType = settings.value(QZSettings::floatingwindow_type, QZSettings::default_floatingwindow_type).toInt();
-        
-        // Determine which HTML file to use based on the setting
-        QString htmlFile = (floatingWindowType == 0) ? "floating.htm" : "hfloating.htm";
-
-        // Modern look: its dark palette as the URL fragment of the page (qz-theme-bridge.js reads it, as on
-        // the chart pages); empty in the classic look, so the window stays as it was
-        if (engine && !engine->rootObjects().isEmpty()) {
-            QObject *ui = engine->rootObjects().constFirst()->property("ui").value<QObject *>();
-            QVariant fragment;
-            if (ui && QMetaObject::invokeMethod(ui, "floatingThemeFragment", Q_RETURN_ARG(QVariant, fragment)))
-                htmlFile += fragment.toString();
-        }
-
-        // TalkBack labels of the resize handle of the window
-        QAndroidJniObject::callStaticMethod<void>(
-            "org/cagnulen/qdomyoszwift/FloatingHandler", "setResizeLabels",
-            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
-            QAndroidJniObject::fromString(tr("Resize window")).object<jstring>(),
-            QAndroidJniObject::fromString(tr("Larger window")).object<jstring>(),
-            QAndroidJniObject::fromString(tr("Smaller window")).object<jstring>());
-        // and of the button that minimizes it and of its bubble
-        QAndroidJniObject::callStaticMethod<void>(
-            "org/cagnulen/qdomyoszwift/FloatingHandler", "setBubbleLabels",
-            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
-            QAndroidJniObject::fromString(tr("Minimize window")).object<jstring>(),
-            QAndroidJniObject::fromString(tr("QZ workout window, minimized")).object<jstring>(),
-            QAndroidJniObject::fromString(tr("Peloton question waiting for an answer")).object<jstring>(),
-            QAndroidJniObject::fromString(tr("Move to the other side")).object<jstring>(),
-            QAndroidJniObject::fromString(tr("Close window")).object<jstring>());
-
-        QAndroidJniObject javaHtmlFile = QAndroidJniObject::fromString(htmlFile);
-        
-        // false without the overlay permission: no window opened, so the next tap has to open it
-        floating_open = QAndroidJniObject::callStaticMethod<jboolean>(
-            "org/cagnulen/qdomyoszwift/FloatingHandler", "show", "(Landroid/content/Context;IIIILjava/lang/String;)Z",
-            QtAndroid::androidContext().object(), 
-            settings.value("template_inner_QZWS_port", 6666).toInt(),
-            // in dp (migrateFloatingSize())
-            settings.value(QZSettings::floating_width_v2, QZSettings::default_floating_width_v2).toInt(),
-            settings.value(QZSettings::floating_height_v2, QZSettings::default_floating_height_v2).toInt(),
-            settings.value(QZSettings::floating_transparency, QZSettings::default_floating_transparency).toInt(),
-            javaHtmlFile.object<jstring>());
-    } else {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/FloatingHandler", "hide", "()V");
-        floating_open = false;
-    }
-    emit floatingWindowOpenChanged(floating_open);
-#endif
 }
 
 void homeform::floatingRestyle() {
-#ifdef Q_OS_ANDROID
-    // the page of the floating window reads its theme only when it opens (floatingOpen() puts it in the
-    // address): a change of theme, accent or look while the window is open closes it and opens it again
-    if (floating_open) {
-        // a minimized window stays minimized, also one open only for its question: closing it clears the flags. In
-        // this order: an answer that minimizes the window meanwhile sets _minimized before it clears the other
-        const jboolean minimized =
-            QAndroidJniObject::getStaticField<jboolean>("org/cagnulen/qdomyoszwift/FloatingHandler",
-                                                        "_minimizeAfterAnswer") ||
-            QAndroidJniObject::getStaticField<jboolean>("org/cagnulen/qdomyoszwift/FloatingHandler", "_minimized");
-        floatingOpen();
-        QAndroidJniObject::setStaticField<jboolean>("org/cagnulen/qdomyoszwift/FloatingHandler", "_minimized",
-                                                    minimized);
-        floatingOpen();
-    }
-#endif
 }
 
 void homeform::openFloatingWindowBrowser() {
@@ -2181,25 +1843,8 @@ QString windowsDataDir() {
 
 QString homeform::getWritableAppDir() {
     QString path = QLatin1String("");
-#if defined(Q_OS_ANDROID)
-    QSettings settings;
-    bool android_documents_folder = settings.value(QZSettings::android_documents_folder, QZSettings::default_android_documents_folder).toBool();
-    if (android_documents_folder || QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::Android, 14)) {
-        path = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/QZ/";
-        QDir().mkdir(path);
-        // Create .nomedia file to prevent gallery indexing
-        QFile nomediaFile(path + ".nomedia");
-        if (!nomediaFile.exists()) {
-            nomediaFile.open(QIODevice::WriteOnly);
-            nomediaFile.close();
-        }
-    } else {
-        path = getAndroidDataAppDir() + "/";
-    }
-#elif defined(Q_OS_MACOS) || defined(Q_OS_OSX)
+#if   defined(Q_OS_MACOS) || defined(Q_OS_OSX)
     path = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + "/";
-#elif defined(Q_OS_IOS)
-    path = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/";
 #elif defined(Q_OS_WINDOWS)
     static const QString dir = windowsDataDir();
     path = dir;
@@ -3115,49 +2760,6 @@ void homeform::startModernForNewInstall() {
 // value left at its default gives the new default. A new key already saved (a downgrade and upgrade, a profile with
 // the new keys) is never overwritten; loadSettings() removes it only for a profile saved by an older version
 void homeform::migrateFloatingSize() {
-#ifdef Q_OS_ANDROID
-    QSettings settings;
-    if (settings.contains(QZSettings::floating_width_v2) && settings.contains(QZSettings::floating_height_v2)) {
-        return;
-    }
-    // the density the floating window uses (FloatingWindowGFG: getResources().getDisplayMetrics().density)
-    float density = 0;
-    QAndroidJniObject context = QtAndroid::androidContext();
-    if (context.isValid()) {
-        QAndroidJniObject metrics =
-            context.callObjectMethod("getResources", "()Landroid/content/res/Resources;")
-                .callObjectMethod("getDisplayMetrics", "()Landroid/util/DisplayMetrics;");
-        if (metrics.isValid()) {
-            density = metrics.getField<jfloat>("density");
-        }
-    }
-    QAndroidJniEnvironment env;
-    if (env->ExceptionCheck()) {
-        env->ExceptionClear();
-    }
-    if (density <= 0) {
-        // not known (not expected on Android): no conversion, the new keys keep their defaults
-        qDebug() << "floating window size: no display density, not converted";
-        return;
-    }
-    auto convert = [&settings, density](const QString &oldKey, int oldDefault, const QString &newKey, int newDefault) {
-        if (settings.contains(newKey)) {
-            return;
-        }
-        const int oldValue = settings.value(oldKey, oldDefault).toInt();
-        int value = newDefault;
-        if (oldValue != oldDefault && oldValue > 0) {
-            value = qMax(1, qRound(oldValue / density));
-        }
-        settings.setValue(newKey, value);
-        qDebug() << "floating window size:" << oldKey << oldValue << "px ->" << newKey << value << "dp, density"
-                 << density;
-    };
-    convert(QZSettings::floating_width, QZSettings::default_floating_width, QZSettings::floating_width_v2,
-            QZSettings::default_floating_width_v2);
-    convert(QZSettings::floating_height, QZSettings::default_floating_height, QZSettings::floating_height_v2,
-            QZSettings::default_floating_height_v2);
-#endif
 }
 
 void homeform::requestModernOffer(bool fromMenu) {
@@ -3200,18 +2802,8 @@ template <typename... Drivers> bool isOneOf(bluetoothdevice *device) {
 // connected() of these drivers says nothing: it is always true (serial, USB, ANT+, ADB, the native iOS code) or
 // always the false of the base class
 bool connectionStateMissing(bluetoothdevice *device) {
-#ifdef Q_OS_IOS
-    if (isOneOf<eliteariafan /* , zwiftclickremote */>(device))
-        return true;
-#if 0 // rowing and cycling
-    if (isOneOf<echelonconnectsport>(device) &&
-        QSettings().value(QZSettings::ios_btdevice_native, QZSettings::default_ios_btdevice_native).toBool())
-        return true;
-#endif
-#else
     // if (isOneOf<computrainerbike, kettlerusbbike, freebeatbike, csaferower>(device))
     //     return true;
-#endif
 #if 0 // rowing and cycling
     // looks for ConnectedState, which lasts only until the services are discovered: false during the ride
     if (isOneOf<kettlerracersbike>(device))
@@ -3310,42 +2902,6 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
     addChosen(CurrentSetup::EliteSterzo, QZSettings::elite_sterzo_smart_name,
               QZSettings::default_elite_sterzo_smart_name, false);
 
-#if defined(Q_OS_ANDROID) || (defined(Q_OS_IOS) && !defined(IO_UNDER_QT))
-    // Heart rate that comes without a connection QZ can see: only its last value is known. The source is chosen as in
-    // bluetoothdevice::update_hr_from_external()
-    const auto addHeart = [&setup](CurrentSetup::SensorKind kind, int lastValue) {
-        CurrentSetup::Sensor sensor;
-        sensor.kind = kind;
-        sensor.link = CurrentSetup::Unknown;
-        sensor.lastValue = lastValue;
-        setup.sensors.append(sensor);
-    };
-    const bool noBelt = settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name)
-                            .toString()
-                            .startsWith(QStringLiteral("Disabled"));
-    const bool garmin = noBelt && isOn(QZSettings::garmin_companion, QZSettings::default_garmin_companion);
-#endif
-#ifdef Q_OS_ANDROID
-    const bool ant = isOn(QZSettings::ant_heart, QZSettings::default_ant_heart);
-    if (ant)
-        addHeart(CurrentSetup::AntHeart, KeepAwakeHelper::heart());
-    if (garmin) {
-        addHeart(CurrentSetup::GarminHeart,
-                 QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/Garmin", "getHR", "()I"));
-    } else if (noBelt && !ant && wearHeartUsed) {
-        const int heart = QAndroidJniObject::callStaticMethod<jint>("org/cagnulen/qdomyoszwift/WearableController",
-                                                                    "getHeart", "()I");
-        if (heart > 0) // without a value there may be no watch at all
-            addHeart(CurrentSetup::WearHeart, heart);
-    }
-#elif defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    lockscreen watch;
-    if (garmin)
-        addHeart(CurrentSetup::GarminHeart, watch.getHR());
-    else if (noBelt && watch.heartRate() > 0)
-        addHeart(CurrentSetup::AppleWatchHeart, int(watch.heartRate()));
-#endif
-
     setup.virtualEnabled = isOn(QZSettings::virtual_device_enabled, QZSettings::default_virtual_device_enabled);
     if (virtualdevice *virtualDevice = device ? device->VirtualDevice() : nullptr) {
         setup.virtualKind = dynamic_cast<virtualbike *>(virtualDevice)        ? CurrentSetup::VirtualBike
@@ -3360,22 +2916,9 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
         // Qt, 6 too, cannot advertise on Windows (qlowenergycontroller_winrt.cpp, startAdvertising)
         setup.virtualProtocol.clear();
 #endif
-#ifdef Q_OS_ANDROID
-        if (!setup.virtualProtocol.isEmpty()) { // its Bluetooth is used
-            setup.virtualBluetoothOff = virtualdevice::bluetoothOff();
-            // the GATT server could not be opened, or bluetooth_relaxed stopped the data
-            setup.virtualStopped = !virtualDevice->connected();
-            QStringList ownLinks{device->bluetoothDevice.address().toString()};
-            for (const auto &accessory : accessories)
-                ownLinks << accessory.second->bluetoothDevice.address().toString();
-            setup.virtualLink =
-                CurrentSetup::appLink(virtualDevice->appLinks(), virtualdevice::linkedDevices(), ownLinks);
-        }
-#else
         setup.virtualLink = !virtualDevice->appConnectionKnown() ? CurrentSetup::Unknown
                             : virtualDevice->appConnected()      ? CurrentSetup::Connected
                                                                  : CurrentSetup::NotConnected;
-#endif
         if (const DirconManager *dircon = virtualDevice->dircon()) {
             setup.dircon.used = true;
             if (const DirconProcessor *service = dircon->serviceInUse()) {
@@ -3385,14 +2928,6 @@ CurrentSetup::Snapshot homeform::currentSetupSnapshot() {
             }
         }
     }
-#ifdef Q_OS_IOS
-    // the drivers, but for the treadmills, then start the native virtual bike themselves
-    // (lockscreen::virtualbike_ios()), without an object, once the trainer is connected
-    else if (device && setup.trainerType != TREADMILL && setup.trainerLink != CurrentSetup::NotConnected &&
-             isOn(QZSettings::ios_peloton_workaround, QZSettings::default_ios_peloton_workaround) &&
-             isOn(QZSettings::bike_cadence_sensor, QZSettings::default_bike_cadence_sensor))
-        setup.virtualKind = CurrentSetup::UnknownVirtual;
-#endif
 
     const MyWhooshLink *openBikeControl = MyWhooshLink::instance();
     if (openBikeControl && openBikeControl->isEnabled()) {
@@ -3512,13 +3047,7 @@ bool homeform::composeSupportEmail(const QString &description, const QString &re
     QString deviceName = device ? device->bluetoothDevice.name() : tr("No device detected");
     deviceName.replace(QRegularExpression(QStringLiteral("[\\r\\n]+")), QStringLiteral(" "));
     const QString issue = reason.isEmpty() ? tr("Support request") : reason;
-#if defined(Q_OS_IOS)
-    const QString platform = QStringLiteral("iOS");
-#elif defined(Q_OS_ANDROID)
-    const QString platform = QStringLiteral("Android");
-#else
     const QString platform = QSysInfo::prettyProductName();
-#endif
 
     const QString subject = tr("QZ issue | %1 | %2 | %3")
                                 .arg(deviceName.left(60), platform, issue.left(60));
@@ -3587,9 +3116,6 @@ bool homeform::composeMachineWorksEmail() {
                                   "QZ version: %4\nPlatform: %5\n")
                        .arg(chosen, name, services.join(QStringLiteral(", ")), QApplication::applicationVersion(),
                             QSysInfo::prettyProductName());
-#ifdef Q_OS_ANDROID
-    body += QStringLiteral("Android gives QZ only the first service of each list in the advertisement\n");
-#endif
     const QString attachmentPath = supportLogAttachment(body);
     return openSupportEmail(QStringLiteral("QZ new machine | %1 | %2").arg(name.left(60), chosen), body,
                             attachmentPath);
@@ -3651,28 +3177,6 @@ QString homeform::supportLogAttachment(QString &body) {
 
 bool homeform::openSupportEmail(const QString &subject, QString body, const QString &attachmentPath) {
     const QString recipient = QStringLiteral("roberto.viola83@gmail.com");
-#if defined(Q_OS_IOS)
-    const QByteArray toUtf8 = recipient.toUtf8();
-    const QByteArray subjectUtf8 = subject.toUtf8();
-    const QByteArray bodyUtf8 = body.toUtf8();
-    const QByteArray attachmentUtf8 = attachmentPath.toUtf8();
-    qzComposeSupportEmail(toUtf8.constData(), subjectUtf8.constData(),
-                          bodyUtf8.constData(), attachmentUtf8.constData());
-    return true;
-#elif defined(Q_OS_ANDROID)
-    const QAndroidJniObject to = QAndroidJniObject::fromString(recipient);
-    const QAndroidJniObject title = QAndroidJniObject::fromString(subject);
-    const QAndroidJniObject text = QAndroidJniObject::fromString(body);
-    const QAndroidJniObject file = QAndroidJniObject::fromString(attachmentPath);
-    const bool opened = QAndroidJniObject::callStaticMethod<jboolean>(
-        "org/cagnulen/qdomyoszwift/SupportEmail", "compose",
-        "(Landroid/app/Activity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z",
-        QtAndroid::androidActivity().object<jobject>(), to.object<jstring>(),
-        title.object<jstring>(), text.object<jstring>(), file.object<jstring>());
-    if (!opened)
-        setToastRequested(tr("Unable to open an email application"));
-    return opened;
-#else
     // Desktop fallback: mailto cannot attach files. Keep the body and report that
     // the user must manually attach the prepared log.
     if (!attachmentPath.isEmpty())
@@ -3683,7 +3187,6 @@ bool homeform::openSupportEmail(const QString &subject, QString body, const QStr
     query.addQueryItem(QStringLiteral("body"), body);
     url.setQuery(query);
     return QDesktopServices::openUrl(url);
-#endif
 }
 
 
@@ -3704,20 +3207,6 @@ homeform::~homeform() {
 void homeform::aboutToQuit() {
     releaseSteeringButtons();
     qDebug() << "homeform::aboutToQuit()";
-
-#ifdef Q_OS_ANDROID
-    // closing floating window
-    if (floating_open)
-        floatingOpen();
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/NotificationClient", "hide", "()V");
-#endif
-
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    // End iOS Live Activity
-    ios_liveactivity::endLiveActivity();
-#endif
-#endif
 
     QSettings settings;
     if (settings.value(QZSettings::fit_file_saved_on_quit, QZSettings::default_fit_file_saved_on_quit).toBool()) {
@@ -4012,33 +3501,13 @@ void homeform::announceForAccessibility(const QString &text) {
     if (text.isEmpty() || saidByTts) {
         return;
     }
-#ifdef Q_OS_ANDROID
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity",
-                                              "announceForAccessibility", "(Ljava/lang/String;)V",
-                                              QAndroidJniObject::fromString(text).object<jstring>());
-#endif
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    lockscreen::announceForAccessibility(text.toUtf8().constData());
-#endif
-#endif
 }
 
 // The page puts TalkBack's focus back after it made its items again (the edit mode of the home page,
 // a tile added or removed: the focused button is gone, and TalkBack went back to the top of the
 // page)
 void homeform::accessibilityFocus(QObject *item) {
-#ifdef Q_OS_ANDROID
-    if (!item || !QAccessible::isActive())
-        return;
-    QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(item);
-    if (!iface || !iface->isValid())
-        return;
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/CustomQtActivity", "accessibilityFocus",
-                                              "(I)V", jint(QAccessible::uniqueId(iface)));
-#else
     Q_UNUSED(item)
-#endif
 }
 
 void homeform::onTrainingProgramIntervalTransition() {
@@ -4377,13 +3846,6 @@ void homeform::setAppLanguage(const QString &language) {
     sortTiles();
     // the web pages took their texts when they were loaded: the open ones ask for them again
     emit appLanguageChanged();
-#ifdef Q_OS_ANDROID
-    // and so did the notification, which is up once a device is connected
-    QSettings settings;
-    if (bluetoothManager && bluetoothManager->device() &&
-        settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
-        android_notification_apply(true);
-#endif
 }
 
 // The tile titles, in the current language and units: set when the tiles are made and again in
@@ -4871,37 +4333,13 @@ void homeform::setHrZoneTileNames(bool individualMode) {
 }
 
 bool homeform::floatingMetricsSupported() {
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    return iosFloatingMetrics::supported();
-#else
     return false;
-#endif
 }
 
 void homeform::toggleFloatingMetrics() {
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    const bool running = iosFloatingMetrics::running();
-    const bool supported = iosFloatingMetrics::supported();
-    qDebug() << "Floating metrics: toggle requested, running" << running << "supported" << supported;
-    if (running) {
-        iosFloatingMetrics::stop();
-    } else if (supported) {
-        updateFloatingMetrics();
-        iosFloatingMetrics::start();
-    }
-#endif
 }
 
 void homeform::updateFloatingMetrics() {
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    QList<iosFloatingMetrics::Metric> metrics;
-    for (QObject *object : dataList) {
-        DataObject *tile = static_cast<DataObject *>(object);
-        if (tile->visibleItem() && !tile->largeButton() && !tile->value().isEmpty())
-            metrics.append(iosFloatingMetrics::Metric{tile->name(), tile->value(), tile->valueFontColor()});
-    }
-    iosFloatingMetrics::update(metrics, tr("No enabled metrics"));
-#endif
 }
 
 QList<double> homeform::metricHistory(const QString &metric, int seconds) const {
@@ -7782,15 +7220,6 @@ void homeform::deviceConnected(QBluetoothDeviceInfo b) {
     emit workoutNameChanged(workoutName());
     emit instructorNameChanged(instructorName());
 
-#ifdef Q_OS_ANDROID
-    if (settings.value(QZSettings::floating_startup, QZSettings::default_floating_startup).toBool()) {
-        floatingOpen();
-    }
-
-    startWearHeart(
-        settings.value(QZSettings::heart_rate_belt_name, QZSettings::default_heart_rate_belt_name).toString());
-#endif
-
     if (settings.value(QZSettings::gears_restore_value, QZSettings::default_gears_restore_value).toBool() ||
         settings.value(QZSettings::restore_specific_gear, QZSettings::default_restore_specific_gear).toBool()) {
         if (bluetoothManager->device()->deviceType() == BIKE) {
@@ -8782,10 +8211,8 @@ void homeform::bluetoothDeviceConnected(bluetoothdevice *b) {
         this->innerTemplateManager->continueSession(Session);
         this->userTemplateManager->continueSession(Session);
     }
-#ifndef Q_OS_IOS
     // heart rate received from apple watch while QZ is running on a different device via TCP socket (iphone_socket)
     connect(this, SIGNAL(heartRate(uint8_t)), b, SLOT(heartRate(uint8_t)));
-#endif
     if (auto csc = dynamic_cast<cscbike *>(b)) {
         connect(this, &homeform::manualCscBikeResistanceAdjusted, csc, &cscbike::onManualResistanceAdjusted,
                 Qt::UniqueConnection);
@@ -9196,16 +8623,6 @@ void homeform::Start_inner(bool send_event_to_device) {
             videoPlaybackHalfPlayer->pause();
         }
     } else {
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        // Keep QZ active in background only when the user explicitly enables it.
-        if (settings.value(QZSettings::ios_background_keepalive, QZSettings::default_ios_background_keepalive)
-                .toBool())
-            iosBackgroundKeepAlive::start();
-        if(h && !h->appleWatchAppInstalled() && bluetoothManager->device())
-            h->startWorkout(bluetoothManager->device()->deviceType());
-#endif
-#endif
         if (bluetoothManager->device() && send_event_to_device) {
             bluetoothManager->device()->start();
         }
@@ -9232,15 +8649,6 @@ void homeform::Start_inner(bool send_event_to_device) {
             emit workoutHistoryChanged();
             chartImagesFilenames.clear();
             mailSent = false;
-
-#ifdef Q_OS_IOS
-            // due to #857
-            if (!settings
-                     .value(QZSettings::peloton_companion_workout_ocr,
-                            QZSettings::default_companion_peloton_workout_ocr)
-                     .toBool())
-                this->innerTemplateManager->start(bluetoothManager->device());
-#endif
 
             if (!pelotonHandler || (pelotonHandler && !pelotonHandler->isWorkoutInProgress())) {
                 stravaPelotonActivityName = QLatin1String("");
@@ -9361,16 +8769,6 @@ void homeform::Stop() {
     // like Start/Pause, Stop gives the load back to the external app or the bike
     clearTargetPowerOverride();
 
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    if(h && !h->appleWatchAppInstalled())
-        h->stopWorkout();
-    // End iOS Live Activity when workout stops
-    ios_liveactivity::endLiveActivity();
-    iosBackgroundKeepAlive::stop();
-#endif
-#endif
-
     qDebug() << QStringLiteral("Stop pressed - paused") << paused << QStringLiteral("stopped") << stopped;
 
     watchActiveAt = QDateTime();
@@ -9397,13 +8795,6 @@ void homeform::Stop() {
             return;
         }
     }
-
-#ifdef Q_OS_IOS
-    // due to #857
-    if (!settings.value(QZSettings::peloton_companion_workout_ocr, QZSettings::default_companion_peloton_workout_ocr)
-             .toBool())
-        this->innerTemplateManager->reinit();
-#endif
 
     if (settings.value(QZSettings::tts_enabled, QZSettings::default_tts_enabled).toBool())
         //: Text-to-speech: spoken when the workout is stopped with the Stop button.
@@ -9529,9 +8920,6 @@ QString homeform::startIcon() {
 }
 
 void homeform::updateGearsValue() {
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    const QString previousGearValue = this->gears->value();
-#endif
     QSettings settings;
     bool gears_zwift_ratio = settings.value(QZSettings::gears_zwift_ratio, QZSettings::default_gears_zwift_ratio).toBool();
     bool gears_custom_table_enabled = settings.value(QZSettings::gears_custom_table_enabled, QZSettings::default_gears_custom_table_enabled).toBool();
@@ -9551,12 +8939,6 @@ void homeform::updateGearsValue() {
         this->gears->setValue(QString::number(gear, 'f', 1));
         this->gears->setSecondLine(QStringLiteral(""));
     }
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-    // Publish shifts when they happen instead of waiting for the 1 Hz homeform timer.
-    // Keep other metrics at their usual cadence and avoid unnecessary PiP frames.
-    if (previousGearValue != this->gears->value() && iosFloatingMetrics::running())
-        updateFloatingMetrics();
-#endif
 }
 
 QString homeform::signal() {
@@ -9624,19 +9006,7 @@ void homeform::handleRestoreDefaultWheelDiameter() {
 // when the machine connects and when Disabled is chosen in the settings, so that no restart is needed.
 // beltName: the sensor chosen, given by the caller (the QML Settings stores a new choice only a moment later).
 void homeform::startWearHeart(const QString &beltName) {
-#ifdef Q_OS_ANDROID
-    QSettings settings;
-    if (wearHeartUsed || beltName.compare(QZSettings::default_heart_rate_belt_name) ||
-        settings.value(QZSettings::ant_heart, QZSettings::default_ant_heart).toBool())
-        return;
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "start",
-                                              "(Landroid/content/Context;)V", QtAndroid::androidContext().object());
-    wearHeartUsed = true;
-    if (watchAutoSleep())
-        setWatchAwake(false); // the watch sleeps until a workout starts
-#else
     Q_UNUSED(beltName);
-#endif
 }
 
 // QZ for Wear OS sends heart rate only during a workout: awake from Start (or the equipment
@@ -9646,24 +9016,8 @@ void homeform::startWearHeart(const QString &beltName) {
 // start: the first Start or movement of a workout, not a resume after a pause or HR sleep.
 // Only a new workout (or one after a break of 30 minutes or more) overrides a manual STOP on the watch.
 void homeform::setWatchAwake(bool awake, bool start) {
-#ifdef Q_OS_ANDROID
-    if (!wearHeartUsed)
-        return;
-    start = awake && start;
-    if (start)
-        watchWorkoutStarted = true;
-    watchAwake = awake;
-    if (awake)
-        watchLastWake = QDateTime::currentDateTime();
-    qDebug() << "watch heart rate" << (awake ? (start ? "start" : "wake") : "sleep");
-    QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/WearableController", "setWatchAwake",
-                                              "(Landroid/content/Context;ZZ)V",
-                                              QtAndroid::androidContext().object(), (jboolean)awake,
-                                              (jboolean)start);
-#else
     Q_UNUSED(awake);
     Q_UNUSED(start);
-#endif
 }
 
 // Off: the watch stays awake whenever QZ runs on the phone (workouts without speed or cadence)
@@ -10197,41 +9551,6 @@ void homeform::update() {
             QString::number(((bike *)bluetoothManager->device())->currentCadence().average(), 'f', 0),
             QString::number(((bike *)bluetoothManager->device())->currentCadence().max(), 'f', 0));
 
-
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-        if (settings.value(QZSettings::volume_change_gears, QZSettings::default_volume_change_gears).toBool()) {
-            lockscreen h;
-            static double volumeLast = -1;
-            double currentVolume = h.getVolume() * 10.0;
-            qDebug() << "volume" << volumeLast << currentVolume;
-            QSettings settings;
-            bool gears_volume_debouncing = settings.value(QZSettings::gears_volume_debouncing, QZSettings::default_gears_volume_debouncing).toBool();
-            if (volumeLast == -1)
-                qDebug() << "volume init";
-            else if (volumeLast > currentVolume) {
-                double diff = volumeLast - currentVolume;
-                for (int i = 0; i < diff; i++) {
-                    Minus(QStringLiteral("gears"));
-                    if(gears_volume_debouncing) {
-                        i = diff;
-                        break;
-                    }
-                }
-            } else if (volumeLast < currentVolume) {
-                double diff = currentVolume - volumeLast;
-                for (int i = 0; i < diff; i++) {
-                    Plus(QStringLiteral("gears"));
-                    if(gears_volume_debouncing) {
-                        i = diff;
-                        break;
-                    }
-                }
-            }
-            volumeLast = currentVolume;
-        }
-#endif
-#endif
 
         if (bluetoothManager->device()->deviceType() == TREADMILL) {
             double _rss = ((treadmill *)bluetoothManager->device())->runningStressScore();
@@ -11355,61 +10674,7 @@ void homeform::update() {
 
         updateTileCharts();
 
-#if defined(Q_OS_IOS) && !defined(IO_UNDER_QT)
-        if (iosFloatingMetrics::running())
-            updateFloatingMetrics();
-#endif
         qDebug() << "homeform::update tiles updated!";
-
-#ifdef Q_OS_ANDROID
-        if (settings.value(QZSettings::ant_cadence, QZSettings::default_ant_cadence).toBool() &&
-            KeepAwakeHelper::antObject(false)) {
-            double v = bluetoothManager->device()->currentSpeed().value();
-            v *= settings.value(QZSettings::ant_speed_gain, QZSettings::default_ant_speed_gain).toDouble();
-            v += settings.value(QZSettings::ant_speed_offset, QZSettings::default_ant_speed_offset).toDouble();
-            KeepAwakeHelper::antObject(false)->callMethod<void>("setCadenceSpeedPower", "(FII)V", (float)v, (int)watts,
-                                                                (int)cadence);
-
-            long distanceMeters = (long)(bluetoothManager->device()->odometer() * 1000.0);
-            
-            // Get heart rate
-            int heartRate = (int)bluetoothManager->device()->currentHeart().value();
-            
-            // Calculate elapsed time in seconds
-            double elapsedTimeSeconds = (double)(bluetoothManager->device()->elapsedTime().second() +
-                (bluetoothManager->device()->elapsedTime().minute() * 60) +
-                (bluetoothManager->device()->elapsedTime().hour() * 3600));
-            
-            // Get resistance and inclination values
-            int resistance = 0;
-            double inclination = 0.0;
-            int antEquipmentType = 0x19; // ANT+ FE Trainer/Stationary Bike
-            int strokeCount = 0;
-            
-            if (bluetoothManager->device()->deviceType() == BIKE) {
-                resistance = (int)((bike*)bluetoothManager->device())->currentResistance().value();
-                inclination = ((bike*)bluetoothManager->device())->currentInclination().value();
-            } else if (bluetoothManager->device()->deviceType() == ELLIPTICAL) {
-                resistance = (int)((elliptical*)bluetoothManager->device())->currentResistance().value();
-                inclination = ((elliptical*)bluetoothManager->device())->currentInclination().value();
-            } else if (bluetoothManager->device()->deviceType() == ROWING) {
-                antEquipmentType = 0x16; // ANT+ FE Rower
-                resistance = (int)((rower*)bluetoothManager->device())->currentResistance().value();
-                strokeCount = (int)((rower*)bluetoothManager->device())->currentStrokesCount().value();
-            }
-            
-            // Call the extended metrics update via JNI
-            KeepAwakeHelper::antObject(false)->callMethod<void>("updateBikeTransmitterExtendedMetrics", 
-                "(JIDIDII)V",
-                distanceMeters, 
-                heartRate, 
-                elapsedTimeSeconds, 
-                resistance, 
-                inclination,
-                antEquipmentType,
-                strokeCount);
-        }
-#endif
 
         if (settings.value(QZSettings::trainprogram_random, QZSettings::default_trainprogram_random).toBool()) {
             if (!paused && !stopped) {
@@ -12379,7 +11644,6 @@ void homeform::update() {
                 lapTrigger = false;
             }
 
-#ifndef Q_OS_IOS
             if (iphone_socket && iphone_socket->state() == QAbstractSocket::ConnectedState) {
                 QSettings mdns_settings;
                 bool activeOnly = mdns_settings.value(QZSettings::calories_active_only, QZSettings::default_calories_active_only).toBool();
@@ -12396,7 +11660,6 @@ void homeform::update() {
                 int write = iphone_socket->write(toSend.toLocal8Bit(), toSend.length());
                 qDebug() << "iphone_socket send " << write << toSend;
             }
-#endif
         }
         emit workoutStartDateChanged(workoutStartDate());
     }
@@ -12430,113 +11693,18 @@ QString homeform::getFileNameFromContentUri(const QString &uriString) {
     if(!uriString.startsWith("content")) {
         return uriString;
     }
-#ifdef Q_OS_ANDROID
-
-    QAndroidJniObject jUriString = QAndroidJniObject::fromString(uriString);
-    QAndroidJniObject jUri = QAndroidJniObject::callStaticObjectMethod("android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;", jUriString.object<jstring>());
-    if (clearAndroidJniException("Uri.parse") || !jUri.isValid()) {
-        return fallbackFileNameFromUri(uriString);
-    }
-    QAndroidJniObject result = QAndroidJniObject::callStaticObjectMethod(
-        "org/cagnulen/qdomyoszwift/ContentHelper",
-        "getFileName",
-        "(Landroid/content/Context;Landroid/net/Uri;)Ljava/lang/String;",
-        QtAndroid::androidContext().object(),
-        jUri.object());
-    if (clearAndroidJniException("ContentHelper.getFileName") || !result.isValid()) {
-        return fallbackFileNameFromUri(uriString);
-    }
-
-    QString fileName = result.toString();
-    if (fileName.isEmpty()) {
-        fileName = fallbackFileNameFromUri(uriString);
-    }
-    return fileName;
-#else
     return uriString;
-#endif
 }
 
 QString homeform::copyAndroidContentsURI(QUrl file, QString subfolder) {
-#ifdef Q_OS_ANDROID        
-    qDebug() << "Android Version:" << QOperatingSystemVersion::current();
-    const QString sourcePath = QQmlFile::urlToLocalFileOrQrc(file);
-    const QString destinationDir = getWritableAppDir() + subfolder + "/";
-    QDir().mkpath(destinationDir);
-
-    if (!sourcePath.isEmpty() && sourcePath.startsWith(destinationDir)) {
-        qDebug() << "no need to copy file, the file is already in QZ subfolder" << file << subfolder;
-        return sourcePath;
-    }
-
-    QString filename;
-    if (file.toString().startsWith(QStringLiteral("content"))) {
-        filename = getFileNameFromContentUri(file.toString());
-    }
-    if (filename.isEmpty() && !sourcePath.isEmpty()) {
-        filename = QFileInfo(sourcePath).fileName();
-    }
-    if (filename.isEmpty()) {
-        filename = QFileInfo(file.fileName()).fileName();
-    }
-    if (filename.isEmpty()) {
-        filename = QStringLiteral("imported_file");
-    }
-
-    const QString dest = destinationDir + filename;
-    qDebug() << file.fileName() << sourcePath << filename;
-    QFile::remove(dest);
-
-    if (file.toString().startsWith(QStringLiteral("content"))) {
-        QAndroidJniObject jUriString = QAndroidJniObject::fromString(file.toString());
-        QAndroidJniObject jUri = QAndroidJniObject::callStaticObjectMethod(
-            "android/net/Uri", "parse", "(Ljava/lang/String;)Landroid/net/Uri;", jUriString.object<jstring>());
-        if (clearAndroidJniException("Uri.parse for copy") || !jUri.isValid()) {
-            qWarning() << "Unable to parse content URI for copy" << file;
-            return QString();
-        }
-
-        QAndroidJniObject jDest = QAndroidJniObject::fromString(dest);
-        jboolean copied = QAndroidJniObject::callStaticMethod<jboolean>(
-            "org/cagnulen/qdomyoszwift/ContentHelper",
-            "copyContentToFile",
-            "(Landroid/content/Context;Landroid/net/Uri;Ljava/lang/String;)Z",
-            QtAndroid::androidContext().object(),
-            jUri.object(),
-            jDest.object<jstring>());
-        if (clearAndroidJniException("ContentHelper.copyContentToFile")) {
-            QFile::remove(dest);
-            return QString();
-        }
-
-        qDebug() << "copyContentToFile" << dest << static_cast<bool>(copied);
-        if (!copied || !QFile::exists(dest)) {
-            QFile::remove(dest);
-            return QString();
-        }
-        return dest;
-    }
-
-    QFile fileFile(sourcePath);
-    bool copy = fileFile.copy(dest);
-    qDebug() << "copy" << dest << copy << fileFile.exists() << fileFile.isReadable();
-    return copy ? dest : QString();
-#endif
     return file.toString();
 }
 
 void homeform::profile_open_clicked(const QUrl &fileName) {
-#ifdef Q_OS_ANDROID
-    const QString copiedFile = copyAndroidContentsURI(fileName, "profiles");
-    if (!copiedFile.isEmpty()) {
-        loadSettings(QUrl::fromLocalFile(copiedFile));
-    }
-#else
     QFile file(QQmlFile::urlToLocalFileOrQrc(fileName));
     QFileInfo fileInfo(file);
     bool r = file.copy(getWritableAppDir() + "profiles/" + fileInfo.fileName());
     qDebug() << "profile copy" << r << getWritableAppDir() + "profiles/" + fileInfo.fileName();
-#endif
 }
 
 void homeform::trainprogram_open_other_folder(const QUrl &fileName) {
@@ -12572,109 +11740,12 @@ bool homeform::startTrainingProgramFromFile(const QString &filePath) {
 }
 
 void homeform::openAndroidDocumentPicker(const QString &kind) {
-#ifdef Q_OS_ANDROID
-    int requestCode = 0;
-    QString mimeType = QStringLiteral("*/*");
-    QString destinationDir;
-    if (kind == QStringLiteral("profile")) {
-        requestCode = AndroidDocumentPickerProfileRequestCode;
-        destinationDir = getWritableAppDir() + QStringLiteral("profiles/");
-    } else if (kind == QStringLiteral("training")) {
-        requestCode = AndroidDocumentPickerTrainingRequestCode;
-        mimeType = QStringLiteral("*/*");
-        destinationDir = getWritableAppDir() + QStringLiteral("training/");
-    } else if (kind == QStringLiteral("gpx")) {
-        requestCode = AndroidDocumentPickerGpxRequestCode;
-        mimeType = QStringLiteral("*/*");
-        destinationDir = getWritableAppDir() + QStringLiteral("gpx/");
-    } else if (kind == QStringLiteral("settings")) {
-        requestCode = AndroidDocumentPickerSettingsRequestCode;
-        destinationDir = getWritableAppDir() + QStringLiteral("settings/");
-    } else if (kind == QStringLiteral("fit")) {
-        requestCode = AndroidDocumentPickerFitRequestCode;
-        destinationDir = getWritableAppDir() + QStringLiteral("fit/");
-    } else {
-        qWarning() << "Unknown Android document picker kind" << kind;
-        return;
-    }
-
-    QAndroidJniObject javaMimeType = QAndroidJniObject::fromString(mimeType);
-    QAndroidJniObject javaDestinationDir = QAndroidJniObject::fromString(destinationDir);
-    QtAndroid::androidActivity().callMethod<void>("openDocumentPicker", "(Ljava/lang/String;ILjava/lang/String;)V",
-                                                  javaMimeType.object<jstring>(), requestCode,
-                                                  javaDestinationDir.object<jstring>());
-    if (clearAndroidJniException("CustomQtActivity.openDocumentPicker")) {
-        return;
-    }
-#else
     Q_UNUSED(kind)
-#endif
 }
 
 void homeform::handleAndroidDocumentPicked(int requestCode, const QString &localPath) {
-#ifdef Q_OS_ANDROID
-    // the Java side already copied the workouts into the fit folder; the folder import
-    // passes one path per line
-    if (requestCode == AndroidDocumentPickerFitRequestCode ||
-        requestCode == AndroidDocumentPickerFitFolderRequestCode) {
-        importFitFilesToHistory(localPath.split(QLatin1Char('\n'), Qt::SkipEmptyParts));
-        return;
-    }
-    if (requestCode == AndroidDocumentPickerRestoreFolderRequestCode) {
-        // the pass is over: the progress the Java side passed before this result goes away
-        setFolderRestoreProgress(0, 0);
-        const int restored = restoredFileCount(localPath);
-        qDebug() << "files of a previous install restored:" << restored;
-        const bool quiet = m_folderRestoreQuiet;
-        m_folderRestoreQuiet = false;
-        // the picker may have saved a grant on the QZ folder: the restore buttons go
-        updateQzFolderGrantSaved();
-        if (restored > 0) {
-            setToastRequested(tr("Files of a previous installation restored: %1.").arg(restored));
-        } else if (!quiet) {
-            // nothing or only deletion markers (.deleted_) restored: the user asked, so say so
-            setToastRequested(tr("No files of a previous installation were found."));
-        } else if (quiet && qzFolderHasLockedFiles()) {
-            // the saved grant restored nothing (folder moved or renamed): the user picks it again
-            emit folderRestoreOfferRequested();
-        }
-        // nothing changed in the folders: the lists keep their place
-        if (!localPath.isEmpty()) {
-            emit folderFilesRestored();
-        }
-        return;
-    }
-    if (localPath.isEmpty()) {
-        qWarning() << "Android document picker returned empty local path for request code" << requestCode;
-        setToastRequested(tr("The file could not be copied to the QZ folder."));
-        return;
-    }
-
-    const QUrl localUrl = QUrl::fromLocalFile(localPath);
-    QString kind;
-    switch (requestCode) {
-    case AndroidDocumentPickerProfileRequestCode:
-        kind = QStringLiteral("profile");
-        break;
-    case AndroidDocumentPickerTrainingRequestCode:
-        kind = QStringLiteral("training");
-        break;
-    case AndroidDocumentPickerGpxRequestCode:
-        kind = QStringLiteral("gpx");
-        break;
-    case AndroidDocumentPickerSettingsRequestCode:
-        kind = QStringLiteral("settings");
-        break;
-    default:
-        qWarning() << "Unknown Android document picker request code" << requestCode << localPath;
-        return;
-    }
-
-    emit androidDocumentPicked(kind, localUrl);
-#else
     Q_UNUSED(requestCode)
     Q_UNUSED(localPath)
-#endif
 }
 
 void homeform::importFitFile(const QUrl &fileUrl) {
@@ -12768,66 +11839,15 @@ QString homeform::historyDatabasePath() {
 // deletion marker of one) that exists and does not open belongs to a previous install.
 // Settings files and profiles have no bundled ones; the same restore pass takes them along.
 bool homeform::qzFolderHasLockedFiles() {
-#ifdef Q_OS_ANDROID
-    const QString trainingDir = getWritableAppDir() + QStringLiteral("training/");
-    QStringList paths;
-    QDirIterator itZwo(QStringLiteral(":/zwo/"));
-    while (itZwo.hasNext()) {
-        itZwo.next();
-        paths << trainingDir + itZwo.fileName() << trainingDir + QStringLiteral(".deleted_") + itZwo.fileName();
-    }
-    const QString gpxDir = getWritableAppDir() + QStringLiteral("gpx/");
-    QDirIterator itGpx(QStringLiteral(":/gpx/"));
-    while (itGpx.hasNext()) {
-        itGpx.next();
-        paths << gpxDir + itGpx.fileName() << gpxDir + QStringLiteral(".deleted_") + itGpx.fileName();
-    }
-    for (const QString &path : paths) {
-        QFile file(path);
-        if (file.exists() && !file.open(QIODevice::ReadOnly)) {
-            qDebug() << "QZ folder: file of a previous install" << path;
-            return true;
-        }
-    }
-#endif
     return false;
 }
 
 bool homeform::startFolderRestore(bool allowPicker) {
-#ifdef Q_OS_ANDROID
-    QAndroidJniObject javaDestinationDir = QAndroidJniObject::fromString(getWritableAppDir());
-    const jboolean started = QtAndroid::androidActivity().callMethod<jboolean>(
-        "openRestoreFolderPicker", "(ILjava/lang/String;Z)Z", AndroidDocumentPickerRestoreFolderRequestCode,
-        javaDestinationDir.object<jstring>(), static_cast<jboolean>(allowPicker));
-    if (clearAndroidJniException("CustomQtActivity.openRestoreFolderPicker")) {
-        return false;
-    }
-    return started;
-#else
     Q_UNUSED(allowPicker)
     return false;
-#endif
 }
 
 void homeform::updateQzFolderGrantSaved() {
-#ifdef Q_OS_ANDROID
-    const jboolean saved = QtAndroid::androidActivity().callMethod<jboolean>("hasQzFolderGrant", "()Z");
-    if (clearAndroidJniException("CustomQtActivity.hasQzFolderGrant")) {
-        return;
-    }
-    // the same choice of folder as getWritableAppDir(); before Android 11 the files of a
-    // previous install stay readable, and the folder in Android/data goes away with the app
-    QSettings settings;
-    const bool documentsFolder =
-        settings.value(QZSettings::android_documents_folder, QZSettings::default_android_documents_folder).toBool() ||
-        QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::Android, 14);
-    const bool restorable = documentsFolder && QtAndroid::androidSdkVersion() >= 30;
-    if (m_qzFolderGrantSaved != static_cast<bool>(saved) || m_qzFolderRestorable != restorable) {
-        m_qzFolderGrantSaved = saved;
-        m_qzFolderRestorable = restorable;
-        emit qzFolderGrantSavedChanged();
-    }
-#endif
 }
 
 // restored files among the paths, one per line, that the Java side passes; deletion markers
@@ -12845,24 +11865,6 @@ int homeform::restoredFileCount(const QString &paths) {
 // A copy that an earlier restore left under its temporary name (the old file already removed)
 // takes its real name; this needs no folder grant, so it runs on every visit of a list.
 void homeform::recoverFolderRestoreCopies() {
-#ifdef Q_OS_ANDROID
-    QAndroidJniObject javaDirectory = QAndroidJniObject::fromString(getWritableAppDir());
-    const QAndroidJniObject recovered = QtAndroid::androidActivity().callObjectMethod(
-        "recoverFolderRestoreCopies", "(Ljava/lang/String;)Ljava/lang/String;", javaDirectory.object<jstring>());
-    if (clearAndroidJniException("CustomQtActivity.recoverFolderRestoreCopies") || !recovered.isValid()) {
-        return;
-    }
-    const QString paths = recovered.toString();
-    if (paths.isEmpty()) {
-        return;
-    }
-    const int restored = restoredFileCount(paths);
-    qDebug() << "files of a previous install recovered from temporary copies:" << restored;
-    if (restored > 0) {
-        setToastRequested(tr("Files of a previous installation restored: %1.").arg(restored));
-    }
-    emit folderFilesRestored();
-#endif
 }
 
 void homeform::folderPageOpened() {
@@ -12909,27 +11911,8 @@ void homeform::restoreFolderFiles() {
 }
 
 bool homeform::startFitFolderImport(bool allowPicker) {
-#ifdef Q_OS_ANDROID
-    // the old database can be removed only through the folder grant
-    const bool removeOldDatabase = m_historyDatabasePath != getWritableAppDir() + QStringLiteral("ddb.sqlite");
-    // the spare database in use sits among the old ones and must survive their removal
-    const QFileInfo database(m_historyDatabasePath);
-    const QString keepDatabase =
-        database.absolutePath() + QStringLiteral("/") == getWritableAppDir() ? database.fileName() : QString();
-    QAndroidJniObject javaDestinationDir = QAndroidJniObject::fromString(getWritableAppDir() + QStringLiteral("fit/"));
-    QAndroidJniObject javaKeepDatabase = QAndroidJniObject::fromString(keepDatabase);
-    const jboolean started = QtAndroid::androidActivity().callMethod<jboolean>(
-        "openFitFolderPicker", "(ILjava/lang/String;ZLjava/lang/String;Z)Z", AndroidDocumentPickerFitFolderRequestCode,
-        javaDestinationDir.object<jstring>(), static_cast<jboolean>(removeOldDatabase),
-        javaKeepDatabase.object<jstring>(), static_cast<jboolean>(allowPicker));
-    if (clearAndroidJniException("CustomQtActivity.openFitFolderPicker")) {
-        return false;
-    }
-    return started;
-#else
     Q_UNUSED(allowPicker)
     return false;
-#endif
 }
 
 // A new spare history database means ddb.sqlite of a previous install sits in the QZ folder
@@ -12964,22 +11947,9 @@ void homeform::maybeOfferHistoryRecovery() {
 }
 
 void homeform::offerHistoryRecovery() {
-#ifdef Q_OS_ANDROID
-    if (m_historyDatabasePath == getWritableAppDir() + QStringLiteral("ddb.sqlite")) {
-        return;
-    }
-    m_fitImportQuiet = true;
-    if (!startFitFolderImport(false)) {
-        m_fitImportQuiet = false;
-        emit historyRecoveryOfferRequested();
-    }
-#endif
 }
 
 void homeform::importFitFolder() {
-#ifdef Q_OS_ANDROID
-    startFitFolderImport(true);
-#else
     // other platforms can read their own folder: take every workout file in it again
     QStringList files;
     QDirIterator it(getWritableAppDir() + QStringLiteral("fit"), QStringList() << QStringLiteral("*.fit")
@@ -12989,7 +11959,6 @@ void homeform::importFitFolder() {
         files << it.next();
     }
     importFitFilesToHistory(files);
-#endif
 }
 
 void homeform::importFitFilesToHistory(const QStringList &files) {
@@ -13393,83 +12362,6 @@ void homeform::saveSessionAsTrainingProgram() {
     }
 }
 
-#ifdef Q_OS_ANDROID
-static void healthConnectWriteWorkout(const QList<SessionLine> &session, bluetoothdevice *dev, const QString &workoutName) {
-    if (!dev || session.isEmpty()) {
-        return;
-    }
-
-    QJsonArray samples;
-    for (const SessionLine &line : session) {
-        if (!line.time.isValid()) {
-            continue;
-        }
-
-        QJsonObject sample;
-        sample.insert(QStringLiteral("time"), static_cast<double>(line.time.toMSecsSinceEpoch()));
-        sample.insert(QStringLiteral("speed"), line.speed);
-        sample.insert(QStringLiteral("inclination"), line.inclination);
-        sample.insert(QStringLiteral("distance"), line.distance);
-        sample.insert(QStringLiteral("watt"), static_cast<int>(line.watt));
-        sample.insert(QStringLiteral("resistance"), line.resistance);
-        sample.insert(QStringLiteral("peloton_resistance"), line.peloton_resistance);
-        sample.insert(QStringLiteral("heart"), static_cast<int>(line.heart));
-        sample.insert(QStringLiteral("pace"), line.pace);
-        sample.insert(QStringLiteral("cadence"), static_cast<int>(line.cadence));
-        sample.insert(QStringLiteral("calories"), line.calories);
-        sample.insert(QStringLiteral("elevationGain"), line.elevationGain);
-        sample.insert(QStringLiteral("negativeElevationGain"), line.negativeElevationGain);
-        sample.insert(QStringLiteral("elapsedTime"), static_cast<int>(line.elapsedTime));
-        sample.insert(QStringLiteral("totalStrokes"), static_cast<int>(line.totalStrokes));
-        sample.insert(QStringLiteral("avgStrokesRate"), line.avgStrokesRate);
-        sample.insert(QStringLiteral("maxStrokesRate"), line.maxStrokesRate);
-        sample.insert(QStringLiteral("avgStrokesLength"), line.avgStrokesLength);
-        sample.insert(QStringLiteral("instantaneousStrideLengthCM"), line.instantaneousStrideLengthCM);
-        sample.insert(QStringLiteral("groundContactMS"), line.groundContactMS);
-        sample.insert(QStringLiteral("verticalOscillationMM"), line.verticalOscillationMM);
-        sample.insert(QStringLiteral("stepCount"), line.stepCount);
-        sample.insert(QStringLiteral("coreTemp"), line.coreTemp);
-        sample.insert(QStringLiteral("bodyTemp"), line.bodyTemp);
-        sample.insert(QStringLiteral("heatStrainIndex"), line.heatStrainIndex);
-        sample.insert(QStringLiteral("hrv"), line.hrv);
-        if (line.afterInterruption) {
-            sample.insert(QStringLiteral("afterInterruption"), true);
-        }
-
-        if (line.coordinate.isValid()) {
-            sample.insert(QStringLiteral("latitude"), line.coordinate.latitude());
-            sample.insert(QStringLiteral("longitude"), line.coordinate.longitude());
-            sample.insert(QStringLiteral("altitude"), line.coordinate.altitude());
-        }
-
-        samples.append(sample);
-    }
-
-    if (samples.isEmpty()) {
-        return;
-    }
-
-    QAndroidJniObject activity = QAndroidJniObject::callStaticObjectMethod(
-        "org/qtproject/qt5/android/QtNative", "activity", "()Landroid/app/Activity;");
-    if (!activity.isValid()) {
-        qDebug() << "Health Connect upload skipped: Android activity is not available";
-        return;
-    }
-
-    const QString title = workoutName.isEmpty() ? QStringLiteral("QZ workout") : workoutName;
-    QAndroidJniObject jTitle = QAndroidJniObject::fromString(title);
-    QAndroidJniObject jDeviceName = QAndroidJniObject::fromString(dev->bluetoothDevice.name());
-    QAndroidJniObject jSamplesJson =
-        QAndroidJniObject::fromString(QString::fromUtf8(QJsonDocument(samples).toJson(QJsonDocument::Compact)));
-
-    QAndroidJniObject::callStaticMethod<void>(
-        "org/cagnulen/qdomyoszwift/HealthConnectHelper", "writeWorkoutJson",
-        "(Landroid/content/Context;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
-        activity.object<jobject>(), jTitle.object<jstring>(), static_cast<jint>(dev->deviceType()),
-        jDeviceName.object<jstring>(), jSamplesJson.object<jstring>());
-}
-#endif
-
 void homeform::fit_save_clicked() {
 
     bluetoothdevice *dev = bluetoothManager->device();
@@ -13522,10 +12414,6 @@ void homeform::fit_save_clicked() {
             fitProcessor->processFile(filename);
             workoutModel->refresh();
         }
-
-#ifdef Q_OS_ANDROID
-        healthConnectWriteWorkout(Session, dev, workoutName);
-#endif
 
         QSettings settings;
 
@@ -14027,7 +12915,7 @@ void homeform::onStravaAuthorizeWithBrowser(const QUrl &url) {
     bool strava_auth_external_webbrowser =
         settings.value(QZSettings::strava_auth_external_webbrowser, QZSettings::default_strava_auth_external_webbrowser)
             .toBool();
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS))
+#if defined(Q_OS_WIN) || defined(Q_OS_MAC)
     strava_auth_external_webbrowser = true;
 #endif
     stravaAuthUrl = url.toString();
@@ -14528,49 +13416,14 @@ void homeform::echelon_dismiss_enable_prompt() {
 }
 
 void homeform::backgroundNetworkLost() {
-#ifdef Q_OS_ANDROID
-    QSettings settings;
-    if (settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool() ||
-        settings.value(QZSettings::android_notification_prompt_disabled,
-                       QZSettings::default_android_notification_prompt_disabled)
-            .toBool()) {
-        return;
-    }
-    qDebug() << "backgroundNetworkLost: Android notification prompt on resume";
-    if (QGuiApplication::applicationState() == Qt::ApplicationActive) {
-        setAndroidNotificationPromptRequested(true);
-    } else {
-        m_androidNotificationPromptPending = true;
-    }
-#endif
 }
 
 void homeform::android_notification_prompt_enable() {
     setAndroidNotificationPromptRequested(false);
-#ifdef Q_OS_ANDROID
-    QSettings settings;
-    settings.setValue(QZSettings::android_notification_v2, true);
-    android_notification_apply(true);
-    setToastRequested(QObject::tr("Android notification enabled"));
-#endif
 }
 
 void homeform::android_notification_apply(bool enabled) {
-#ifdef Q_OS_ANDROID
-    if (enabled) {
-        // same call bluetooth.cpp makes at startup: QZ is in the foreground now, so the service can
-        // start right away and the running workout doesn't need a restart
-        //: Android notification: title shown while QZ works in the background.
-        QAndroidJniObject javaNotification = QAndroidJniObject::fromString(tr("QZ is running"));
-        QAndroidJniObject::callStaticMethod<void>(
-            "org/cagnulen/qdomyoszwift/NotificationClient", "notify", "(Landroid/content/Context;Ljava/lang/String;)V",
-            QtAndroid::androidContext().object(), javaNotification.object<jstring>());
-    } else {
-        QAndroidJniObject::callStaticMethod<void>("org/cagnulen/qdomyoszwift/NotificationClient", "hide", "()V");
-    }
-#else
     Q_UNUSED(enabled);
-#endif
 }
 
 // Android 16 and newer: the text of the Live Update chip for a metric of bluetoothdevice::metrics() - the number
@@ -14682,151 +13535,7 @@ QString homeform::androidLiveUpdateChipText(bluetoothdevice *device, const QStri
 }
 
 void homeform::updateAndroidNotification(QSettings &settings) {
-#ifdef Q_OS_ANDROID
-    if (!settings.value(QZSettings::android_notification_v2, QZSettings::default_android_notification_v2).toBool())
-        return;
-    // the live line replaces "QZ is running" only while a machine is known; when it goes away, the plain title
-    // comes back instead of the last values
-    bluetoothdevice *device = bluetoothManager ? bluetoothManager->device() : nullptr;
-    if (!device) {
-        if (!androidNotificationLastTitle.isEmpty()) {
-            androidNotificationLastTitle.clear();
-            androidNotificationLastText.clear();
-            androidNotificationLastChip.clear();
-            //: Android notification: title shown while QZ works in the background.
-            QAndroidJniObject javaTitle = QAndroidJniObject::fromString(tr("QZ is running"));
-            // no machine, no workout: no Live Update chip (null)
-            QAndroidJniObject::callStaticMethod<void>(
-                "org/cagnulen/qdomyoszwift/NotificationClient", "update",
-                "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
-                QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaTitle.object<jstring>(),
-                static_cast<jlong>(0), static_cast<jboolean>(false), static_cast<jstring>(nullptr));
-        }
-        return;
-    }
-
-    const QDateTime now = QDateTime::currentDateTime();
-    const QTime elapsedTime = device->elapsedTime();
-    const int elapsedSeconds = QTime(0, 0).secsTo(elapsedTime);
-    if (elapsedSeconds != androidNotificationElapsedSeen) {
-        androidNotificationElapsedSeen = elapsedSeconds;
-        androidNotificationElapsedChanged = now;
-    }
-
-    // called every second by update(); the values are enough every other second
-    if (androidNotificationLastPost.isValid() && androidNotificationLastPost.msecsTo(now) < 1900)
-        return;
-
-    // the workout time can stand still while the workout goes on (speed 0 without continuous_moving, the
-    // machine went silent): the system stopwatch would run on, so then the title shows the time instead
-    const bool clockRuns = !paused && !stopped && androidNotificationElapsedChanged.isValid() &&
-                           androidNotificationElapsedChanged.msecsTo(now) < 3000;
-    const QString separator = QStringLiteral(" ") + QChar(0x00B7) + QStringLiteral(" ");
-    QString name = device->bluetoothDevice.name().trimmed();
-    if (name.isEmpty())
-        name = QStringLiteral("QZ");
-    QString title = name + separator;
-    // stopped first: pause_on_start sets both paused and stopped before the first Start
-    if (stopped) {
-        //: Android notification: the workout is stopped (title: machine name, state, time)
-        title += tr("stopped");
-    } else if (paused) {
-        //: Android notification: the workout is paused (title: machine name, state, time)
-        title += tr("paused");
-    } else {
-        //: Android notification: the workout is going on (title: machine name, state; the system shows the time)
-        title += tr("in progress");
-    }
-    if (!clockRuns)
-        title += separator + elapsedTime.toString(elapsedTime.hour() > 0 ? QStringLiteral("h:mm:ss")
-                                                                          : QStringLiteral("mm:ss"));
-
-    const bool miles = settings.value(QZSettings::miles_unit, QZSettings::default_miles_unit).toBool();
-    const double unitConversion = miles ? 0.621371 : 1.0;
-    QStringList values;
-    const BLUETOOTH_TYPE type = device->deviceType();
-    const double watts = device->wattsMetric().value();
-    // machines that measure power show it also at 0 (paused); a treadmill only when it reports power
-    if (type == BIKE || type == ROWING || type == ELLIPTICAL || watts > 0) {
-        //: Android notification: power, %1 is the number
-        values << tr("%1 W").arg(QString::number(watts, 'f', 0));
-    }
-    const double heart = device->currentHeart().value();
-    if (heart > 0) {
-        //: Android notification: heart rate, %1 is the number
-        values << tr("%1 bpm").arg(QString::number(heart, 'f', 0));
-    }
-    const double speed = device->currentSpeed().value() * unitConversion;
-    if (speed > 0) {
-        const QString speedText = QString::number(speed, 'f', 1);
-        if (miles) {
-            //: Android notification: speed in miles per hour, %1 is the number
-            values << tr("%1 mph").arg(speedText);
-        } else {
-            //: Android notification: speed in kilometers per hour, %1 is the number
-            values << tr("%1 km/h").arg(speedText);
-        }
-    }
-    const QString distanceText = QString::number(device->odometer() * unitConversion, 'f', 2);
-    if (miles) {
-        //: Android notification: distance in miles, %1 is the number
-        values << tr("%1 mi").arg(distanceText);
-    } else {
-        //: Android notification: distance in kilometers, %1 is the number
-        values << tr("%1 km").arg(distanceText);
-    }
-    const QString text = values.join(separator);
-
-    // Android 16 and newer: a Live Update chip in the status bar during a workout, not before Start or after Stop.
-    // Its text: on pause the word, else the chosen metric, or the workout time without a value
-    const bool liveUpdate = !stopped;
-    QString chip;
-    if (stopped || QtAndroid::androidSdkVersion() < 36) {
-        // no chip text: nothing to compare - before Android 16 the chip does not exist, and a changing metric (the
-        // workout time without a value) would repost the same notification every update
-    } else if (paused) {
-        //: Android 16 Live Update: the status bar chip while the workout is paused. At most 7 characters, else the
-        //: chip shows only the icon
-        chip = tr("Paused");
-        if (chip.length() > 7)
-            chip.clear();
-    } else {
-        // a treadmill has its own metric: its watts are only an estimate, so the distance by default
-        const QString metric =
-            device->deviceType() == TREADMILL
-                ? settings
-                      .value(QZSettings::android_live_update_chip_metric_treadmill,
-                             QZSettings::default_android_live_update_chip_metric_treadmill)
-                      .toString()
-                : settings
-                      .value(QZSettings::android_live_update_chip_metric,
-                             QZSettings::default_android_live_update_chip_metric)
-                      .toString();
-        chip = androidLiveUpdateChipText(device, metric, miles);
-    }
-
-    // the stopwatch counts by itself, and a paused line does not change: post only when the text changes (the title
-    // tells stopped from the workout, so it covers the chip coming and going)
-    if (title == androidNotificationLastTitle && text == androidNotificationLastText &&
-        chip == androidNotificationLastChip)
-        return;
-    androidNotificationLastPost = now;
-    androidNotificationLastTitle = title;
-    androidNotificationLastText = text;
-    androidNotificationLastChip = chip;
-
-    QAndroidJniObject javaTitle = QAndroidJniObject::fromString(title);
-    QAndroidJniObject javaText = QAndroidJniObject::fromString(text);
-    QAndroidJniObject javaChip = QAndroidJniObject::fromString(chip);
-    QAndroidJniObject::callStaticMethod<void>(
-        "org/cagnulen/qdomyoszwift/NotificationClient", "update",
-        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;JZLjava/lang/String;)V",
-        QtAndroid::androidContext().object(), javaTitle.object<jstring>(), javaText.object<jstring>(),
-        static_cast<jlong>(QTime(0, 0).msecsTo(elapsedTime)), static_cast<jboolean>(clockRuns),
-        liveUpdate ? javaChip.object<jstring>() : static_cast<jstring>(nullptr));
-#else
     Q_UNUSED(settings);
-#endif
 }
 
 void homeform::android_notification_prompt_dismiss(bool dontAskAgain) {
@@ -14875,37 +13584,13 @@ bool homeform::isIntervalsICUUploadConfigured() {
 void homeform::shareWorkoutFile(const QString &filePath) {
     qDebug() << "shareWorkoutFile" << filePath;
     const QString failed = tr("The FIT file of this workout could not be shared");
-#if defined(Q_OS_ANDROID)
-    // FitShare checks the file and says a failure with a toast of Android: the workout page is a
-    // WebView, which covers the toast of QML there
-    QAndroidJniObject jPath = QAndroidJniObject::fromString(filePath);
-    QAndroidJniObject jTitle = QAndroidJniObject::fromString(tr("Share FIT file"));
-    QAndroidJniObject jFailed = QAndroidJniObject::fromString(failed);
-    QAndroidJniObject::callStaticMethod<void>(
-        "org/cagnulen/qdomyoszwift/FitShare", "share",
-        "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V",
-        QtAndroid::androidContext().object(), jPath.object<jstring>(), jTitle.object<jstring>(),
-        jFailed.object<jstring>());
-    QAndroidJniEnvironment env;
-    if (env->ExceptionCheck()) {
-        env->ExceptionDescribe();
-        env->ExceptionClear();
-    }
-#else
     if (filePath.isEmpty() || !QFile::exists(filePath)) {
         qDebug() << "shareWorkoutFile: no such file";
         setToastRequested(failed);
         return;
     }
-#if defined(Q_OS_IOS)
-#ifndef IO_UNDER_QT
-    lockscreen::shareFile(filePath.toUtf8().constData());
-#endif
-#else
     // no share sheet on a computer: the folder of the file, to send it from there
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(filePath).absolutePath()));
-#endif
-#endif
 }
 
 void homeform::uploadHistoricalWorkoutToStrava(const QString &filePath) {
@@ -14998,30 +13683,6 @@ void homeform::intervalsicu_logout() {
 }
 
 void homeform::clearWebViewCache() {
-#ifdef Q_OS_ANDROID
-    QtAndroid::runOnAndroidThread([] {
-        QAndroidJniObject cookieManager = QAndroidJniObject::callStaticObjectMethod(
-            "android/webkit/CookieManager",
-            "getInstance",
-            "()Landroid/webkit/CookieManager;");
-        if (cookieManager.isValid()) {
-            cookieManager.callMethod<void>("removeAllCookies", "(Landroid/webkit/ValueCallback;)V",
-                                          static_cast<jobject>(nullptr));
-            cookieManager.callMethod<void>("flush", "()V");
-        }
-        QAndroidJniEnvironment env;
-        if (env->ExceptionCheck()) {
-            env->ExceptionClear();
-        }
-        qDebug() << "Android: WebView cookies cleared";
-    });
-#endif
-#ifdef Q_OS_IOS
-#ifndef IO_UNDER_QT
-    lockscreen::clearWebViewCache();
-    qDebug() << "iOS: WebView cache cleared";
-#endif
-#endif
 }
 
 void homeform::garmin_upload_file_prepare() {
@@ -15410,12 +14071,6 @@ void homeform::sendMail() {
         }
     }
     textMessage += QStringLiteral("\n\nQZ version: ") + QApplication::applicationVersion();
-#ifdef Q_OS_ANDROID
-    textMessage += " - Android";
-#endif
-#ifdef Q_OS_IOS
-    textMessage += " - iOS";
-#endif
     if (bluetoothManager) {
         textMessage += QStringLiteral("\nDevice: ") + bluetoothManager->device()->bluetoothDevice.name();
 
@@ -15571,82 +14226,6 @@ void homeform::sendMail() {
     mailThread->start();
 }
 
-#if defined(Q_OS_ANDROID)
-
-QString homeform::getBluetoothName()
-{
-    QAndroidJniObject bluetoothAdapter = QAndroidJniObject::callStaticObjectMethod(
-        "android/bluetooth/BluetoothAdapter",
-        "getDefaultAdapter",
-        "()Landroid/bluetooth/BluetoothAdapter;");
-    
-    if (bluetoothAdapter.isValid()) {
-        QAndroidJniObject name = bluetoothAdapter.callObjectMethod(
-            "getName",
-            "()Ljava/lang/String;");
-        // getName() throws a SecurityException without the Nearby devices permission (Android 12+); Qt 5 leaves
-        // it pending and the next JNI call would abort QZ (QTBUG-122135, fixed in Qt 6.7.1)
-        if (clearAndroidJniException("BluetoothAdapter.getName()"))
-            return QString();
-
-        if (name.isValid()) {
-            return name.toString();
-        }
-    }
-    
-    return QString();
-}
-
-QString homeform::getAndroidDataAppDir() {
-    static QString path = "";
-
-    if (path.length()) {
-        return path;
-    }
-
-    QAndroidJniObject filesArr = QtAndroid::androidActivity().callObjectMethod(
-        "getExternalFilesDirs", "(Ljava/lang/String;)[Ljava/io/File;", nullptr);
-    jobjectArray dataArray = filesArr.object<jobjectArray>();
-    QString out;
-    if (dataArray) {
-        QAndroidJniEnvironment env;
-        jsize dataSize = env->GetArrayLength(dataArray);
-        if (dataSize) {
-            QAndroidJniObject mediaPath;
-            QAndroidJniObject file;
-            for (int i = 0; i < dataSize; i++) {
-                file = env->GetObjectArrayElement(dataArray, i);
-                if (!file.isValid())
-                    continue;
-                // isExternalStorageRemovable throws IllegalArgumentException on Waydroid/emulators
-                // where vold can't resolve the storage volume — clear any pending exception.
-                jboolean val = QAndroidJniObject::callStaticMethod<jboolean>(
-                    "android/os/Environment", "isExternalStorageRemovable", "(Ljava/io/File;)Z", file.object());
-                if (env->ExceptionCheck()) {
-                    env->ExceptionClear();
-                    val = JNI_FALSE;
-                }
-                mediaPath = file.callObjectMethod("getAbsolutePath", "()Ljava/lang/String;");
-                out = mediaPath.toString();
-                if (!val)
-                    break;
-            }
-        }
-    }
-    // Fallback to internal storage when external storage is unavailable (e.g. Waydroid)
-    if (out.isEmpty()) {
-        QAndroidJniObject internalDir = QtAndroid::androidActivity().callObjectMethod(
-            "getFilesDir", "()Ljava/io/File;");
-        if (internalDir.isValid()) {
-            QAndroidJniObject internalPath = internalDir.callObjectMethod("getAbsolutePath", "()Ljava/lang/String;");
-            out = internalPath.toString();
-        }
-    }
-    path = out;
-    return out;
-}
-#endif
-
 quint64 homeform::cryptoKeySettingsProfiles() {
     QSettings settings;
     quint64 v = settings.value(QZSettings::cryptoKeySettingsProfiles, QZSettings::default_cryptoKeySettingsProfiles)
@@ -15688,12 +14267,6 @@ void homeform::loadSettings(const QUrl &filename) {
 
     QFile file(QQmlFile::urlToLocalFileOrQrc(filename));
     QString settingsFile = file.fileName();
-#ifdef Q_OS_ANDROID
-    const QString copiedSettingsFile = copyAndroidContentsURI(filename, "settings");
-    if (!copiedSettingsFile.isEmpty()) {
-        settingsFile = copiedSettingsFile;
-    }
-#endif
 
     qDebug() << "homeform::loadSettings" << file.fileName();
 
@@ -15722,24 +14295,6 @@ void homeform::loadSettings(const QUrl &filename) {
             }
         }
     }
-#ifdef Q_OS_ANDROID
-    // A profile saved by a version without the floating window size in dp has only the old size in pixels: the
-    // size of that profile, converted as at the first start, rather than the size kept from the profile before
-    bool convertSize = false;
-    if (settings2Load.contains(QZSettings::floating_width) && !settings2Load.contains(QZSettings::floating_width_v2)) {
-        settings.remove(QZSettings::floating_width_v2);
-        convertSize = true;
-    }
-    if (settings2Load.contains(QZSettings::floating_height) &&
-        !settings2Load.contains(QZSettings::floating_height_v2)) {
-        settings.remove(QZSettings::floating_height_v2);
-        convertSize = true;
-    }
-    if (convertSize) {
-        settings.sync();
-        migrateFloatingSize();
-    }
-#endif
 
     // Emit signal when settings are loaded as they might contain user profile changes
     if (homeform::singleton()) {
@@ -15787,7 +14342,7 @@ void homeform::saveProfile(QString profilename) {
 }
 
 void homeform::restart() {
-#if !defined(Q_OS_DARWIN) && !defined(Q_OS_IOS) && !defined(Q_OS_WINRT)
+#if !defined(Q_OS_DARWIN) && !defined(Q_OS_WINRT)
     // after homeform::aboutToQuit(), which writes the workout under way: the new process looks for it at its start
     connect(qApp, &QCoreApplication::aboutToQuit, qApp,
             [] { QProcess::startDetached(qApp->arguments()[0], qApp->arguments()); });
@@ -15892,7 +14447,7 @@ int homeform::preview_workout_points() {
     return total;
 }
 
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS)) || (defined(Q_OS_ANDROID) && defined(LICENSE))
+#if defined(Q_OS_WIN) || defined(Q_OS_MAC)
 void homeform::licenseReply(QNetworkReply *reply) {
     QString r = reply->readAll();
     qDebug() << r;
@@ -16130,7 +14685,7 @@ void homeform::onIntervalsICUAuthorizeWithBrowser(const QUrl &url) {
     bool strava_auth_external_webbrowser =
         settings.value(QZSettings::strava_auth_external_webbrowser, QZSettings::default_strava_auth_external_webbrowser)
             .toBool();
-#if defined(Q_OS_WIN) || (defined(Q_OS_MAC) && !defined(Q_OS_IOS))
+#if defined(Q_OS_WIN) || defined(Q_OS_MAC)
     strava_auth_external_webbrowser = true;
 #endif
     intervalsicuAuthUrl = url.toString();
@@ -16669,81 +15224,4 @@ void homeform::intervalsicu_download_workout_completed(QNetworkReply *reply) {
 
 // ========== End Intervals.icu Implementation ==========
 
-#ifdef Q_OS_ANDROID
-extern "C" {
-    JNIEXPORT void JNICALL
-    Java_org_cagnulen_qdomyoszwift_ChannelService_nativeSetResistance(JNIEnv *env, jclass clazz, jint resistance) {
-        qDebug() << "Native: ANT+ Setting resistance to:" << resistance;
-        
-        if (homeform::singleton()->bluetoothManager && homeform::singleton()->bluetoothManager->device()) {
-            BLUETOOTH_TYPE deviceType = homeform::singleton()->bluetoothManager->device()->deviceType();
-            
-            if (deviceType == BIKE || 
-                deviceType == ROWING || 
-                deviceType == ELLIPTICAL) {
-                
-                bike* b = dynamic_cast<bike*>(homeform::singleton()->bluetoothManager->device());
-                if (b) {
-                    resistance_t maxRes = b->maxResistance();
-                    resistance_t scaledResistance = (resistance_t)((resistance / 100.0) * maxRes);
-                    if (scaledResistance < 1) scaledResistance = 1;
-                    if (scaledResistance > maxRes) scaledResistance = maxRes;
-
-                    qDebug() << "Native: ANT+ Max resistance:" << maxRes << "Scaled resistance:" << scaledResistance;
-
-                    b->changeResistance(scaledResistance);
-                }
-                qDebug() << "Applied ANT+ resistance change:" << resistance;
-            } else {
-                qDebug() << "Device type does not support resistance change";
-            }
-        } else {
-            qDebug() << "No bluetooth device connected";
-        }
-    }
-
-    JNIEXPORT void JNICALL
-    Java_org_cagnulen_qdomyoszwift_ChannelService_nativeSetPower(JNIEnv *env, jclass clazz, jint power) {
-        qDebug() << "Native: ANT+ Setting power to:" << power << "W";
-        
-        if (homeform::singleton()->bluetoothManager && homeform::singleton()->bluetoothManager->device()) {
-            BLUETOOTH_TYPE deviceType = homeform::singleton()->bluetoothManager->device()->deviceType();
-            
-            if (deviceType == BIKE || 
-                deviceType == ROWING || 
-                deviceType == ELLIPTICAL ||
-                deviceType == TREADMILL) {
-                
-                homeform::singleton()->bluetoothManager->device()->changePower(power);
-                qDebug() << "Applied ANT+ power change:" << power << "W";
-            } else {
-                qDebug() << "Device type does not support power change";
-            }
-        } else {
-            qDebug() << "No bluetooth device connected";
-        }
-    }
-
-    JNIEXPORT void JNICALL
-    Java_org_cagnulen_qdomyoszwift_ChannelService_nativeSetInclination(JNIEnv *env, jclass clazz, jdouble inclination) {
-        qDebug() << "Native: ANT+ Setting inclination to:" << inclination << "%";
-        
-        if (homeform::singleton()->bluetoothManager && homeform::singleton()->bluetoothManager->device()) {
-            BLUETOOTH_TYPE deviceType = homeform::singleton()->bluetoothManager->device()->deviceType();
-            
-            if (deviceType == BIKE || 
-                deviceType == TREADMILL || 
-                deviceType == ELLIPTICAL) {
-                
-                homeform::singleton()->bluetoothManager->device()->changeInclination(inclination, inclination);
-                qDebug() << "Applied ANT+ inclination change:" << inclination << "%";
-            } else {
-                qDebug() << "Device type does not support inclination change";
-            }
-        } else {
-            qDebug() << "No bluetooth device connected";
-        }
-    }
-}
-#endif
 // Force rebuild for Q_INVOKABLE changes
